@@ -255,3 +255,67 @@ details{border-top:1px solid var(--line2);margin-top:18px}details+details{margin
  .note-check,.check-link,.path-tools{display:none}
  .erratum{break-inside:avoid}.sheet .formula-block{background:white}
 }
+
+/* Definitions stay in context, with the lesson's own use of each symbol. */
+.term{display:inline;font:inherit;color:inherit;text-decoration:underline dotted var(--tone,var(--accent));text-underline-offset:.22em;text-decoration-thickness:1.4px;text-align:inherit;max-width:100%;overflow-wrap:anywhere}
+.term:hover,.term:focus-visible{color:var(--tone,var(--accent));text-decoration-style:solid}
+.lesson-ref{position:relative;border-block:1px solid var(--line);margin:22px 0}
+.lesson-ref+.concept{margin-top:25px}
+.symbol-key{margin:0;border:0}
+.symbol-key summary{width:fit-content;max-width:calc(100% - 115px);justify-content:flex-start;gap:9px;min-height:52px;padding:10px 0;font-size:.95rem;color:var(--tone)}
+.symbol-key summary .ico{border-radius:50%;background:color-mix(in srgb,currentColor 12%,transparent);width:22px;height:22px;padding:3px}
+.lesson-ref .lookup{position:absolute;right:0;top:6px}
+.lookup{color:var(--accent);font-size:.92rem;gap:7px}
+.ref-row{flex-wrap:wrap;gap:4px 12px}
+.proof .ref-row,.problem .ref-row{margin-top:-7px}
+.sheet .check-link+.lookup{margin:12px 0 0 23px}
+.formula-block .lookup{margin-bottom:5px}
+.symbol-list{margin:0}
+.symbol-list>div{display:grid;grid-template-columns:minmax(100px,24%) minmax(0,1fr);gap:18px;padding:14px 0;border-top:1px solid var(--line)}
+.symbol-list dd{margin:0}
+.symbol-list .prose,.definition .prose{font-size:1rem;line-height:1.65}
+.symbol-list dt{min-width:0;line-height:1.65}
+.symbol-list dt math{color:var(--tone,var(--accent))}
+.outcomes{border-collapse:collapse;width:100%;margin:16px 0;color:var(--soft);font-variant-numeric:tabular-nums}
+.outcomes th,.outcomes td{padding:10px 5px;border-bottom:1px solid var(--line2);font-weight:400;text-align:center}
+.outcomes thead th{font-size:.9rem;color:var(--muted);font-weight:650}
+.outcomes td>span{font-size:.93rem;color:var(--tone);white-space:nowrap}
+.lab .eq{background:var(--bg)}
+dialog[open]:has(.definitions){display:flex;flex-direction:column;padding:20px 24px 0;width:min(94vw,640px);max-width:none;max-height:88dvh;overflow:hidden}
+dialog:has(.definitions)>.between{flex:none}
+.find-term{display:flex;align-items:center;gap:9px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:0 12px;margin-top:15px;color:var(--muted)}
+.find-term:focus-within{border-color:var(--accent)}
+.find-term input{background:transparent;color:var(--ink);outline:none;min-width:0;flex:1;min-height:44px;border:0;font-family:inherit}
+.find-term input::placeholder{color:var(--muted)}
+.ref-tabs{margin-top:14px}
+.ref-count{margin:14px 0 10px;color:var(--muted);font-size:.9rem}
+.definitions{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 12px 8px 0;flex:1 1 auto}
+.definitions>h3{margin:14px 0 8px;font-size:1.05rem;color:var(--accent)}
+.definition{border-top:1px solid var(--line);padding:19px 0}
+.definition .minilabel{font-size:.72rem}
+.definition h3{margin:5px 0 9px;font-size:1.16rem}
+@media(max-width:650px){
+ .symbol-list>div{grid-template-columns:minmax(0,1fr);gap:4px}
+ .lesson-ref{margin-top:16px}
+ .outcomes th,.outcomes td{padding:8px 2px}
+ .outcomes td>span{display:block;font-size:.88rem}
+ .outcomes thead th{font-size:.8rem}
+ .sheet .check-link+.lookup{display:flex;margin:0}
+ .ref-row .lookup,.lesson-ref .lookup,.symbol-key summary{font-size:.86rem;gap:5px}
+ .symbol-key summary{max-width:calc(100% - 100px)}
+ dialog[open]:has(.definitions){padding:14px 15px 0;max-height:92dvh}
+ .definitions{padding-right:4px}
+ .ref-tabs{gap:5px}
+ .ref-tabs button{font-size:.82rem;padding:8px}
+ .ref-count{margin:10px 0 8px}
+ .ref-row .minilabel{max-width:100%}
+}
+@media(max-width:370px){
+ .symbol-key summary{font-size:.82rem}
+ .outcomes math{font-size:1em}
+ .ref-tabs button{font-size:.78rem;padding:8px 5px}
+}
+@media print{
+ .term{color:inherit;text-decoration:none}
+ .lookup,.lesson-ref,dialog{display:none!important}
+}

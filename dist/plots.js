@@ -188,6 +188,13 @@ function experiment(i){
     inputs[0].parentElement.querySelector('output').textContent=frequency
     inputs[0].setAttribute('aria-valuetext',frequency+' radians')
     const a=1-p+p*co,b=p*si
+    $('#weight0').textContent=' = '+(1-p).toFixed(2)
+    $('#weight1').textContent=' = '+p.toFixed(2)
+    const explain=p===0?'Only X = 0 has positive probability. Its point is 1.'
+      :p===1?'Only X = 1 has positive probability. The average follows the rotating point.'
+      :co===1?'Both outcomes land at 1, so their average is 1 whatever the weights.'
+      :co===-1?'At π the two points are 1 and −1. The average is '+(1-p).toFixed(2)+' − '+p.toFixed(2)+' = '+a.toFixed(2)+'.'
+      :'Start at 1 and move '+Math.round(100*p)+'% of the way to the rotating point along the straight line.'
     const r=Math.min((w-62)/2,(h-60)/2),cx=w/2,cy=h/2
     const at=(x,y)=>[cx+x*r,cy-y*r]
     line(c,[at(-1.18,0),at(1.18,0)],hr);line(c,[at(0,-1.15),at(0,1.15)],hr)
@@ -198,7 +205,7 @@ function experiment(i){
     line(c,[at(0,0),at(a,b)],main,3)
     for(const pt of [at(1,0),at(co,si)])dot(c,...pt,4.6,sec)
     dot(c,...at(a,b),7,bg);dot(c,...at(a,b),5,main)
-    say('<b>φ(t) = '+a.toFixed(3)+(b<0?' − ':' + ')+Math.abs(b).toFixed(3)+'i</b> · |φ(t)| = '+Math.hypot(a,b).toFixed(3)+'. The highlighted point travels along the chord. At p = 0.5 and t = π the contributions cancel exactly.')
+    say('<b>φ(t) = '+a.toFixed(3)+(b<0?' − ':' + ')+Math.abs(b).toFixed(3)+'i</b> · |φ(t)| = '+Math.hypot(a,b).toFixed(3)+'. '+explain)
   }else if(i==1){
     const [n,t]=v,u=t/Math.sqrt(n),f=x=>1-x*x/2
     const {x,y,plot}=chart([-5,5],[-2,1.2],[-5,-2.5,0,2.5,5],[-2,-1,0,1],'u = t / √n','Characteristic function')

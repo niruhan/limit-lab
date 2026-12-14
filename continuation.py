@@ -19,16 +19,16 @@ Its CF limit is $e^{-\sigma^2t^2/2}$. At zero variance every observation equals 
 A law of large numbers says the error vanishes. How much can you magnify that error before it becomes visible again? The answer depends on the moment you can afford.
 ---
 Between the weak law and the CLT
-Let $X_j$ be i.i.d., $\mu=\mathbb E X_1$ and $\mathbb E|X_1|^r<\infty$ for $1\le r<2$. Set $S_n=\sum_{j=1}^n(X_j-\mu)$. Then
+Take $n$ [[iid|i.i.d.]] draws with mean $\mu$. Choose $1\le r<2$ with finite [[moment|absolute moment]] $\mathbb E|X_1|^r$. Here $S_n=\sum_{j=1}^n(X_j-\mu)$ is the sum of the centered draws. Since $S_n=n(\bar X_n-\mu)$, dividing by $n^{1/r}$ gives
 $$\frac{S_n}{n^{1/r}}=n^{1-1/r}(\bar X_n-\mu)\xrightarrow{P}0.$$
-Equivalently, $\bar X_n-\mu=o_p(n^{1/r-1})$. The endpoint $r=1$ gives the WLLN. At $r=2$ with finite positive variance, the CLT gives a nondegenerate limit instead.
+In [[op|little-o notation]], $\bar X_n-\mu=o_p(n^{1/r-1})$ says the error divided by this scale vanishes in probability. The endpoint $r=1$ gives the WLLN. At $r=2$ with finite positive variance, the CLT gives a nondegenerate limit instead.
 ---
 Find the critical scale
-Teaching example. For independent fair signs, compare the exact standard deviation of $S_n/n^{1/r}$ with that of $S_n/\sqrt n$. Move $r$ towards 2. Can either spread shrink at the endpoint?
+Each [[sign|fair sign]] is $+1$ or $-1$ with equal chance. It has mean 0 and variance 1. Independence makes the sum’s variance $n$, so its standard deviation is $\sqrt n$. After division by $n^{1/r}$ the spread is $n^{1/2-1/r}$. At $n=100$ and $r=1$ this is $0.1$. Move $r$ towards 2 to compare with the CLT spread of 1.
 ---
 A fractional remainder :: With $U=X_1-\mu$, the inequality $|U|^r\le 2^{r-1}(|X_1|^r+|\mu|^r)$ gives integrability of $|U|^r$. A fractional moment controls the remainder even though there is no fractional derivative in this argument.
-What the rate leaves open :: This proves convergence in probability. The stronger Marcinkiewicz–Zygmund law gives the almost sure conclusion under these i.i.d. assumptions. The CF calculation alone establishes only the weaker result.
-Other normalizations on photo 18 :: A finite fractional moment alone does not identify a stable limit. A non-Gaussian stable limit requires suitable tail and normalization hypotheses. The unit-root example concerns dependence. In a driftless random walk started at zero with standard normal innovations, the no-intercept least-squares slope has $n(\hat\rho-1)$ converging in law to $(W(1)^2-1)/(2\int_0^1 W(t)^2\,dt)$ for standard Brownian motion $W$. This is a separate model.
+What the rate leaves open :: This proves convergence in probability. The stronger [[mz|Marcinkiewicz–Zygmund law]] gives the almost sure conclusion under these i.i.d. assumptions. The CF calculation alone establishes only the weaker result.
+Other normalizations on photo 18 :: A finite fractional moment alone does not identify a stable limit. A non-Gaussian [[stable|stable limit]] requires suitable tail and normalization hypotheses. The [[walk|unit-root example]] concerns dependence. In a driftless random walk started at zero with standard normal innovations, the no-intercept least-squares slope has $n(\hat\rho-1)$ converging in law to $(W(1)^2-1)/(2\int_0^1 W(t)^2\,dt)$ for standard Brownian motion $W$. This is a separate model.
 ---
 Derive the fractional rate by CFs
 Bound the exponential remainder :: Put $R(v)=e^{iv}-1-iv$. Integrating $i(e^{is}-1)$ gives $|R(v)|\le v^2/2$. For $|v|>1$, $|R(v)|\le 2+|v|\le 3|v|^r$. Thus $|R(v)|\le 3|v|^r$ everywhere.
@@ -51,18 +51,18 @@ Bound the centered exponential remainder separately inside and outside the unit 
 A normal random variable is unbounded, yet one large interval captures almost all its mass. Boundedness in probability asks for an interval that works for the entire late part of a sequence.
 ---
 Two different quantifiers
-For deterministic $a_n>0$, write $Z_n=X_n/a_n$. Then $X_n=o_p(a_n)$ means $\mathbb P(|Z_n|>\varepsilon)\to0$ for every $\varepsilon>0$. In contrast, $X_n=O_p(a_n)$ means that for every $\eta>0$ there exist $M<\infty$ and $N$ such that
+Let $X_n$ be a random quantity at size $n$. Choose a positive, nonrandom scale $a_n$ and take the ratio $Z_n=X_n/a_n$. Then $X_n=o_p(a_n)$ means $\mathbb P(|Z_n|>\varepsilon)\to0$ for every $\varepsilon>0$. In contrast, $X_n=O_p(a_n)$ means that for every $\eta>0$ there exist $M<\infty$ and $N$ such that
 $$\mathbb P(|Z_n|>M)<\eta\quad(n\ge N).$$
 With deterministic sequences these reduce to little-o and big-O. A fixed threshold tests vanishing. An adjustable threshold tests tightness.
 ---
 How wide must the band be?
-Teaching example. Compare $Z_n$ uniform on $[-1,1]$ with $Z_n$ uniform on $[-1/\sqrt n,1/\sqrt n]$. The plot shows $\mathbb P(|Z_n|>M)$ as you vary the cutoff. Hold $M$ below 1 and increase $n$.
+A [[uniform|uniform draw]] gives equal probability to intervals of equal length within its range. Compare a fixed range $[-1,1]$ with $[-1/\sqrt n,1/\sqrt n]$. The chance of landing outside $[-M,M]$ equals the fraction of length outside. At $n=16$ and $M=0.2$, the fixed range leaves 80% outside while the smaller one leaves 20%.
 ---
 Read a rate from the CLT :: If $\sqrt n(\bar X_n-\mu)$ converges to a nondegenerate normal law, then $\bar X_n-\mu=O_p(n^{-1/2})$. It cannot be $o_p(n^{-1/2})$ since that would force a degenerate limit. A bounded sequence in probability times a vanishing deterministic sequence is $o_p(1)$.
 The product rule :: If $U_n=o_p(1)$ and $V_n=O_p(1)$, fix $\varepsilon,\eta>0$. Choose $M>0$ so $\mathbb P(|V_n|>M)<\eta/2$ eventually. Then $$\mathbb P(|U_nV_n|>\varepsilon)\le\mathbb P(|V_n|>M)+\mathbb P(|U_n|>\varepsilon/M).$$ The second term is eventually below $\eta/2$. No independence was used.
 ---
 Prove weak convergence implies tightness
-Choose the tail budget :: Suppose $Z_n\xrightarrow{d}Z$ with $Z$ real. For $\eta>0$, choose $M>0$ large enough that $F_Z(-M)+1-F_Z(M)<\eta/2$.
+Choose the tail budget :: [[tight|Tightness]] means a sufficiently wide fixed interval captures as much probability as requested, uniformly over the sequence. Suppose $Z_n\xrightarrow{d}Z$ with $Z$ real. For $\eta>0$, choose $M>0$ large enough that $F_Z(-M)+1-F_Z(M)<\eta/2$.
 Avoid atoms :: Choose both $-M$ and $M$ to be continuity points of $F_Z$. This is possible because the set of jumps is countable and enlarging $M$ only improves the bound.
 Pass to a fixed threshold :: Use the two CDF tails. $$\mathbb P(|Z_n|>M)\le F_n(-M)+1-F_n(M).$$ The right side converges to a number below $\eta/2$. It is eventually below $\eta$. This proves $O_p(1)$.
 ---
@@ -81,12 +81,12 @@ Choose a large symmetric interval whose two endpoints are continuity points.
 The CLT gives the limiting shape. Berry–Esseen controls the largest vertical discrepancy between the finite-sample CDF and the normal CDF, including near a jump.
 ---
 A uniform error bound
-For i.i.d. observations with $0<\sigma^2<\infty$ and $\rho=\mathbb E|X_1-\mu|^3<\infty$, set $Z_n=\sqrt n(\bar X_n-\mu)/\sigma$. For an absolute constant $C$,
+For [[iid|i.i.d.]] draws with mean $\mu$ and finite positive standard deviation $\sigma$, standardize the mean as $Z_n=\sqrt n(\bar X_n-\mu)/\sigma$. Assume the average cubed absolute deviation $\rho=\mathbb E|X_1-\mu|^3$ is finite. Compare the [[cdf|CDF]] of $Z_n$ with the standard normal CDF $\Phi$ at each cutoff $x$. The [[sup|supremum]] takes the largest gap. For a universal constant $C$,
 $$D_n=\sup_x|F_{Z_n}(x)-\Phi(x)|\le\frac{C\rho}{\sigma^3\sqrt n}.$$
-Here $\Phi$ is the standard normal CDF. Rescaling the horizontal cutoff for both distributions by the same positive standard deviation gives the version for the unstandardized error in the notes.
+Rescaling the horizontal cutoff for both distributions by the same positive standard deviation gives the version for the unstandardized error in the notes.
 ---
 Look on both sides of a jump
-For Bernoulli observations the standardized count has an exact staircase CDF. Change $n$ and the success probability. The highlighted segment marks the largest gap, including a possible left limit.
+Each independent [[bernoulli|Bernoulli trial]] gives 1 with chance $p$ and 0 otherwise. The count $K$ of successes has the [[binomial|binomial distribution]] with mean $np$ and variance $np(1-p)$. The plot uses $(K-np)/\sqrt{np(1-p)}$. Each possible count produces a step. The highlighted segment measures the largest gap, including the height just before a jump.
 ---
 Check the units :: For Bernoulli probability $p$, put $q=1-p$. The variance is $pq$ and $\rho=pq(p^2+q^2)$. The moment ratio $(p^2+q^2)/\sqrt{pq}$ grows near the endpoints. A very rare outcome can make a normal approximation poor.
 What the theorem supplies :: Use the inequality as the lecture theorem. The following proof shows why its order cannot generally be improved. An interval probability computed as a difference of two CDFs incurs at most $2D_n$ error.
@@ -94,7 +94,7 @@ What the theorem supplies :: Use the inequality as the lecture theorem. The foll
 Show that the order can be sharp
 Use a fair coin :: Let $K\sim\mathrm{Binomial}(2m,1/2)$. Its standardized version has an atom at zero with mass $p_m=\binom{2m}{m}4^{-m}$.
 Compare both limits :: At zero the CDF jumps by $p_m$. Any continuous approximating CDF has the same value on both sides in the limit. The triangle inequality forces a supremum error of at least $p_m/2$.
-Evaluate the mass :: Stirling’s formula gives $p_m\sim1/\sqrt{\pi m}$. Thus $\sqrt{2m}\,D_{2m}$ stays bounded away from zero even though every moment exists.
+Evaluate the mass :: [[stirling|Stirling’s formula]] gives $p_m\sim1/\sqrt{\pi m}$. Thus $\sqrt{2m}\,D_{2m}$ stays bounded away from zero even though every moment exists.
 ---
 A third absolute moment permits an $O(n^{-1/2})$ upper bound. It does not imply little-o. For a normal population the discrepancy is exactly zero for every sample size.
 ---
@@ -111,12 +111,12 @@ Compare a left limit with the value at the jump, then use Stirling’s formula.
 In the original experiment the population is unknown. In the bootstrap experiment the observed data are fixed and become the population. Their respective means are $\mu$ and $\bar X_n$.
 ---
 Condition on the observations
-Given i.i.d. data, sample $n$ indices independently and uniformly with replacement. The resampled values have conditional CDF
+In a [[bootstrap|bootstrap]] sample, draw one of the $n$ observed entries at random, put it back, and repeat until you have $n$ independent draws. Given the original data, each draw has the [[empirical|empirical distribution]]. Its CDF at $x$ is the fraction of entries at most $x$. Each [[indicator|indicator]] contributes 1 for a match and 0 otherwise.
 $$F_n(x)=\frac1n\sum_{j=1}^n\mathbf1_{\{X_j\le x\}}.$$
-Write $\mathbb P^*,\mathbb E^*$ for this conditional law. Then $\mathbb E^*X_1^*=\bar X_n$ and $\operatorname{Var}^*(X_1^*)=S_n^2$ with denominator $n$. Use $\sqrt n(\bar X_n^*-\bar X_n)$ to approximate the law of $\sqrt n(\bar X_n-\mu)$.
+A star marks a resampled quantity. $\mathbb P^*$ and $\mathbb E^*$ mean probability and expectation holding the original data fixed. $S_n^2$ is the sample variance. Then $\mathbb E^*X_1^*=\bar X_n$ and $\operatorname{Var}^*(X_1^*)=S_n^2$ with denominator $n$. Use $\sqrt n(\bar X_n^*-\bar X_n)$ to approximate the law of $\sqrt n(\bar X_n-\mu)$.
 ---
 Replace the coin by the data
-The real coin is fair. Choose how many heads were observed in a sample of size $n$. The bootstrap coin has probability $k/n$ of heads. Compare both centered CDFs exactly, without Monte Carlo noise. Try an odd $n$, then try all heads.
+A fair coin has probability $1/2$ of heads. If 2 of 3 observed entries are heads, a fresh pick from them has probability $2/3$ of heads. In general $k$ heads give $k/n$. The count in $n$ new draws has a [[binomial|binomial law]] with probability $1/2$ for the real coin or $k/n$ for the bootstrap. Each graph subtracts its own expected count and divides by $\sqrt n$. Try all heads.
 ---
 Replacement matters :: There are $n^n$ ordered index samples with replacement, versus $n!$ permutations. Each permutation leaves the mean unchanged. Repeated values can yield fewer distinct data sequences. To estimate a variance estimator’s sampling variance, recompute that estimator on each resample and take the sample variance of the replicates.
 Check the claimed refinement :: For odd $n$ with fair coins, the true centered count lies on half-integers while the bootstrap centered count lies on integers, before division by $\sqrt n$. At a central true jump the bootstrap CDF is continuous. The jump mass is of order $n^{-1/2}$ by Stirling, so the uniform gap cannot be $o_p(n^{-1/2})$. Studentization and further regularity matter for higher-order results.
@@ -142,12 +142,12 @@ Insert two normal CDFs, one with the empirical scale and one with the population
 Two variables can have identical histograms and be far apart on every outcome. Probability convergence compares paired values on one space. Distributional convergence sees only the marginal laws.
 ---
 Compare the events
-On a common probability space, $X_n\xrightarrow{P}X$ means $\mathbb P(|X_n-X|>\varepsilon)\to0$ for every $\varepsilon>0$. This implies $X_n\xrightarrow{d}X$. If the target is a constant $c$, both directions hold.
+On a common probability space, $X_n\xrightarrow{P}X$ means $\mathbb P(|X_n-X|>\varepsilon)\to0$ for every $\varepsilon>0$. This implies [[weak|convergence in distribution]] $X_n\xrightarrow{d}X$, which compares the [[cdf|CDFs]] $F_n(x)=\mathbb P(X_n\le x)$ and $F_X(x)$ at continuity points of the latter. If the target is a constant $c$, both directions hold.
 $$\mathbb P(|X_n-c|>\varepsilon)\le F_n(c-\varepsilon)+1-F_n(c+\varepsilon).$$
 Under weak convergence to $c$, these cutoffs are continuity points with limiting CDF values 0 and 1.
 ---
 Move a CDF inside the bounds
-Teaching example. Take $X$ uniform on $[0,1]$ and $X_n=X+1/n$. Choose a tolerance. Compare the shifted CDF with $F_X(x-\varepsilon)$ and $F_X(x+\varepsilon)$. When $1/n>\varepsilon$, the proof also needs an error probability.
+Let $X$ be [[uniform|uniform]] on $[0,1]$. Inside this interval $\mathbb P(X\le x)=x$ because the interval up to $x$ has length $x$. Use the same draw for $X_n=X+1/n$. Then $X_n\le x$ exactly when $X\le x-1/n$. At $n=4$ the distance is always $0.25$, so every draw misses tolerance $0.2$. Compare the shifted CDF with the dashed tolerance bounds.
 ---
 Reverse the signs :: Let $X$ be equally likely to be $-1$ or $1$ and take $Y_n=-X$ for every $n$. Then $Y_n$ has exactly the law of $X$, but $|Y_n-X|=2$ almost surely. Matching laws cannot force closeness on this space.
 Why you cannot subtract a CLT limit :: For a single i.i.d. sequence with finite positive variance write $T_n=\sqrt n(\bar X_n-\mu)/\sigma$. For the next independent block define $T'_n$ in the same way. Then $T_{2n}-T_n=(1/\sqrt2-1)T_n+T'_n/\sqrt2$. Independence factors the CF, so the CLT gives a normal limit of variance $2-\sqrt2>0$. Convergence in probability to any variable would force that difference to vanish.
@@ -173,19 +173,19 @@ On the good event move the cutoff in opposite directions for the two inclusions.
 A rare event can disappear in probability and still carry most of the expected loss. To decide which mode of convergence holds, track both the size of a mistake and how often it occurs.
 ---
 Markov turns size into probability
-For $r>0$ and variables in $L^r$, convergence in $r$th mean means $\mathbb E|X_n-X|^r\to0$. Since $\varepsilon^r\mathbf1_{\{|Z|>\varepsilon\}}\le |Z|^r$, taking expectations yields
+For $r>0$, membership in the [[lr|moment class]] $L^r$ means the average of the absolute value raised to $r$ is finite. For variables in this class, convergence in $r$th mean means $\mathbb E|X_n-X|^r\to0$. Since $\varepsilon^r\mathbf1_{\{|Z|>\varepsilon\}}\le |Z|^r$, taking expectations yields
 $$\mathbb P(|X_n-X|>\varepsilon)\le\frac{\mathbb E|X_n-X|^r}{\varepsilon^r}.$$
-Thus $L^r$ implies probability convergence. For $r=2$ this is mean square convergence. An i.i.d. mean with finite variance has MSE $\sigma^2/n$ about $\mu$.
+Thus $L^r$ implies probability convergence. For $r=2$ this is mean square convergence. An i.i.d. mean with finite variance has mean squared error (MSE) $\sigma^2/n$ about $\mu$.
 ---
 Follow a shrinking spike
-Let $U$ be uniform on $[0,1]$ and use the same draw for every $n$. Set $X_n=n\mathbf1_{\{U\le 1/n\}}$. The shaded area represents $\mathbb E|X_n|^r$. Move $r$ across 1 as the support shrinks.
+Draw one [[uniform|uniform]] number $U$ on $[0,1]$ and keep it for every $n$. The [[indicator|indicator]] in $X_n=n\mathbf1_{\{U\le 1/n\}}$ equals 1 when $U\le1/n$ and 0 otherwise. At $n=4$, the value is 4 with probability $1/4$ and 0 otherwise. The shaded area is height $n^r$ times width $1/n$, the expected powered size.
 ---
 One counterexample, three regimes :: Every fixed $U>0$ eventually lies outside the spike, so $X_n\to0$ almost surely. For $0<\varepsilon<1$, the error probability is $1/n$. But $\mathbb E|X_n|^r=n^{r-1}$. It vanishes for $r<1$, stays one at $r=1$, and diverges for $r>1$.
 Test a moment by tails :: For any $r>0$, the criterion is $$\mathbb E|X|^r<\infty\iff\sum_{n=1}^\infty n^{r-1}\mathbb P(|X|>n)<\infty.$$ For $r=1$ this is exactly the series needed to truncate observations in the strong law.
 Normal tails :: For a standard normal $Z$, $\mathbb P(|Z|>a)\sim\sqrt{2/\pi}\,e^{-a^2/2}/a$ as $a\to\infty$. This follows by l’Hôpital’s rule applied to the tail integral and $e^{-a^2/2}/a$. The missing factor matters for equivalence.
 ---
 Prove the tail-sum criterion
-Write the area :: Let $Y=|X|$. For $r>0$, $Y^r=\int_0^\infty rt^{r-1}\mathbf1_{\{Y>t\}}\,dt$. Tonelli allows expectation inside because the integrand is nonnegative.
+Write the area :: Let $Y=|X|$. For $r>0$, $Y^r=\int_0^\infty rt^{r-1}\mathbf1_{\{Y>t\}}\,dt$. [[tonelli|Tonelli’s theorem]] allows expectation inside because the integrand is nonnegative.
 Separate the origin :: The integral of $rt^{r-1}\mathbb P(Y>t)$ on $[0,1]$ is at most one. For each $n\ge1$ the integral on $[n,n+1]$ lies between the two endpoint tails times $(n+1)^r-n^r$.
 Compare positive series :: By the mean value theorem $(n+1)^r-n^r$ lies between positive constant multiples of $n^{r-1}$. Shifting the index of the lower bound by one preserves convergence because consecutive weights have bounded ratios. This proves both directions.
 ---
@@ -204,12 +204,12 @@ Use Tonelli and partition the integral into unit intervals.
 A different small set can be exceptional at each time. Almost sure convergence asks whether one outcome keeps returning to those sets, however late you start watching.
 ---
 One path, all sufficiently late times
-Write $A_n(\varepsilon)=\{|X_n-X|>\varepsilon\}$. Almost sure convergence means $\mathbb P(\{\omega:X_n(\omega)\to X(\omega)\})=1$. Equivalently, for every $\varepsilon>0$,
+An outcome $\omega$ fixes an entire path of values $X_1(\omega),X_2(\omega),\ldots$. Write $A_n(\varepsilon)=\{|X_n-X|>\varepsilon\}$ for the event of missing tolerance $\varepsilon$ at time $n$. [[as|Almost sure convergence]] means $\mathbb P(\{\omega:X_n(\omega)\to X(\omega)\})=1$. Equivalently, for every $\varepsilon>0$,
 $$\lim_{k\to\infty}\mathbb P\left(\bigcup_{n\ge k}A_n(\varepsilon)\right)=0.$$
-The event includes any later failure. Its probability bounds $\mathbb P(A_k(\varepsilon))$, proving almost sure convergence implies convergence in probability.
+The union means at least one failure at or after $k$. Its probability bounds $\mathbb P(A_k(\varepsilon))$, proving almost sure convergence implies convergence in probability.
 ---
 Run the typewriter sequence
-Scan the dyadic intervals of $[0,1)$ from left to right, halving the width after each pass. At time $n=2^m+j$, $X_n$ is the indicator of the $j$th interval, starting at $j=0$. Follow one fixed outcome through several rows.
+Row $m$ splits $[0,1)$ into $2^m$ equal intervals. Scan left to right. At time $n=2^m+j$, the [[indicator|indicator]] $X_n(u)$ is 1 inside interval $j$ and 0 outside, counting from $j=0$. At $n=5=4+1$ the active interval is $[1/4,1/2)$. A fixed outcome $u=0.41$ is hit. Find its next hit.
 ---
 Why the converse fails :: For $0\le j<2^m$, use $[j/2^m,(j+1)/2^m)$. Exactly one interval per row contains any given outcome. Under uniform measure, $\mathbb E|X_n|^r=2^{-m}\to0$ for every $r>0$. Yet each path hits 1 once in every row and 0 infinitely often.
 Keep the arrows straight :: Almost sure convergence and $L^r$ convergence both imply probability convergence, which implies convergence in law. Neither of the first two implies the other in general. Compare the typewriter with $n\mathbf1_{\{U\le1/n\}}$ at $r=1$. For general $r>0$ replace the height by $n^{1/r}$.
@@ -234,14 +234,14 @@ Write failure as a countable union using tolerances $1/m$.
 If the event probabilities have a finite sum, almost every outcome sees only finitely many hits. If the budget is infinite, dependence determines whether that reasoning can be reversed.
 ---
 Two lemmas for repeated events
-Let $A=\limsup_n A_n$ be the event that infinitely many $A_n$ occur. For arbitrary events,
+$A_n$ is an event at step $n$. Let $A=\limsup_n A_n$ mean that there is another hit however late you start looking. This is “infinitely often,” abbreviated i.o. If the probabilities are [[bound|summable]], their infinite sum is finite. For arbitrary events,
 $$\sum_n\mathbb P(A_n)<\infty\ \Longrightarrow\ \mathbb P(A)=0.$$
 For mutually independent events,
 $$\sum_n\mathbb P(A_n)=\infty\ \Longrightarrow\ \mathbb P(A)=1.$$
 For the first result, bound the probability of each tail union by its tail sum and let the starting index tend to infinity.
 ---
 Same probabilities, different outcomes
-Take $\mathbb P(A_j)=1/(j+1)$. Compare independent events with nested events $\{U\le1/(j+1)\}$ using one uniform $U$. Move the starting time $k$ and number of trials. The curves give exact probabilities of at least one hit.
+At trial $j$ the chance of a hit is $1/(j+1)$. For independent hits draw a fresh [[uniform|uniform]] number on $[0,1]$ each time. For nested hits reuse one number $U$. A hit means the number is at most $1/(j+1)$. At trials 1 and 2 the thresholds are $1/2$ and $1/3$. Reusing $U$ means every second-trial hit was already a first-trial hit. Compare the chance of at least one hit in the chosen window.
 ---
 Why divergence is inconclusive alone :: For nested events, the tail union is the first event in the tail and has probability $1/(k+1)\to0$ despite the divergent series. For independent events the probability of at least one hit from $k$ through $m$ is $1-k/(m+1)$. First fix $k$ and send $m$ to infinity.
 Prove a strong law with four moments :: For i.i.d. centered $Z_i$ with fourth moment $m_4$ and variance $\sigma^2$, independence kills all terms with a singleton index. Four equal indices and two pairs remain. $$\mathbb E\left(\sum_{i=1}^n Z_i\right)^4=nm_4+3n(n-1)\sigma^4.$$ Divide by $n^4$. Markov gives a summable $O(n^{-2})$ bound for each fixed tolerance. The first lemma and countably many thresholds give the strong law. A second-moment bound of order $1/n$ alone cannot finish this proof.
@@ -267,19 +267,19 @@ Fix the starting index and bound the probability of avoiding all events through 
 Knowing two marginal laws leaves their pairing unspecified. That pairing determines the law of their sum. Continuous mapping works once the entire input to the function converges.
 ---
 Continuous mapping
-Let $g$ be measurable and continuous at $X$ almost surely. Then $X_n\to X$ almost surely, in probability or in distribution implies $g(X_n)\to g(X)$ in the same mode. This includes vector inputs. For example, if $Z_n\xrightarrow{d}N(0,1)$,
+A function $g$ transforms the input, for example $g(x)=x^2$. Assume $g$ is [[sigmafield|measurable]] and continuous at $X$ with probability one. Then $X_n\to X$ almost surely, in probability or in distribution implies $g(X_n)\to g(X)$ in the same mode. This includes vector inputs. For example, if $Z_n\xrightarrow{d}N(0,1)$,
 $$Z_n^2\xrightarrow{d}\chi_1^2.$$
-For a ratio, the limiting denominator must be nonzero almost surely for this argument. Define the statistic arbitrarily where a finite-sample denominator vanishes.
+Here $\chi_1^2$ is the [[chisq|chi-square law]] with one degree of freedom, defined by squaring a standard normal draw. For a ratio, the limiting denominator must be nonzero almost surely for this argument. Define the statistic arbitrarily where a finite-sample denominator vanishes.
 ---
 Change only the pairing
-Take a fair sign $X$. Set $Y=X$ with probability $p$ and $Y=-X$ otherwise, using an independent coin. Both marginal laws stay fixed. Compare the sum with its law under independence as you vary $p$.
+A [[sign|fair sign]] $X$ takes $+1$ or $-1$ with equal probability. A separate coin makes $Y=X$ with probability $p$ and $Y=-X$ otherwise. When the signs disagree their sum is 0. When they agree the sum is $+2$ or $-2$, each with unconditional probability $p/2$. The [[joint|marginal laws]] of the two signs stay fixed. Move $p$ to change their joint law.
 ---
 Arithmetic by mode :: For almost sure limits, intersect the two probability-one sets. For probability limits, the probability either coordinate misses by more than $\varepsilon$ is at most the sum of the two error probabilities. Both give joint convergence, hence sums and products. For $L^r$ sums use $$|u+v|^r\le\max(1,2^{r-1})(|u|^r+|v|^r).$$ Products need extra control. If $X_n=Y_n=n^{1/(2r)}\mathbf1_{\{U\le1/n\}}$ for uniform $U$, each $r$th moment tends to zero while the product’s stays one.
 Marginals alone :: Take $X_n=Y_n=X$ a fair sign and target marginals $X,-X$. The sums are always $2X$, while the target sum is zero. If $X_n,Y_n$ are independent within each pair and the target pair is independent, the product of the two marginal CFs converges to the CF of the target sum, proving the desired sum limit.
-Skorokhod’s representation :: For real-valued weak convergence one can construct copies $V_n,V$ on a new common space with the prescribed laws and $V_n\to V$ almost surely. Apply continuity pathwise, then transfer the resulting distributional convergence using equality of laws. This proves continuous mapping in law. The new coupling need not preserve the original dependence.
+Skorokhod’s representation :: For real-valued weak convergence, [[skorokhod|Skorokhod’s theorem]] lets us construct copies $V_n,V$ on a new common space with the prescribed laws and $V_n\to V$ almost surely. Apply continuity pathwise, then transfer the resulting distributional convergence using equality of laws. This proves continuous mapping in law. The new coupling need not preserve the original dependence.
 ---
 Prove continuous mapping in probability by subsequences
-Extract a fast subsequence :: Assume $X_n\xrightarrow{P}X$. From any subsequence choose successively later indices $m_j$ with $\mathbb P(|X_{m_j}-X|>1/j)<2^{-j}$. The first Borel–Cantelli lemma gives $X_{m_j}\to X$ almost surely.
+Extract a fast subsequence :: Assume $X_n\xrightarrow{P}X$. From any subsequence choose successively later indices $m_j$ with $\mathbb P(|X_{m_j}-X|>1/j)<2^{-j}$. The first [[bc|Borel–Cantelli lemma]] gives $X_{m_j}\to X$ almost surely.
 Map each converging path :: On the probability-one intersection with the event that $g$ is continuous at $X$, $g(X_{m_j})\to g(X)$. Hence this subsubsequence also converges in probability.
 Prove the converse criterion :: If the full mapped sequence failed to converge in probability, some fixed tolerance and positive lower bound on the error probability would persist along a subsequence. No further subsequence could then converge in probability. This contradicts the extraction above.
 ---
@@ -298,12 +298,12 @@ Extract a subsubsequence with summable probabilities at shrinking thresholds.
 The proof marked for the exam on photo 42 has three parts. First absorb a small shift. Then control a small multiplier by tightness. Finally subtract the constant coefficients and apply both results.
 ---
 Random coefficients with constant limits
-Suppose $X_n\xrightarrow{d}X$, $A_n\xrightarrow{P}a$ and $B_n\xrightarrow{P}b$, where $a,b$ are constants. Then
+Start with a statistic $X_n$ that [[weak|converges in distribution]] to $X$. Multiply by $A_n$ and shift by $B_n$. Assume $A_n\xrightarrow{P}a$ and $B_n\xrightarrow{P}b$, meaning these two errors relative to the fixed numbers $a,b$ vanish in probability. Then
 $$A_nX_n+B_n\xrightarrow{d}aX+b.$$
 The sequences can be dependent. Division works if the limiting denominator is nonzero, by applying continuous mapping to the reciprocal first.
 ---
 Watch the squeeze tighten
-Teaching example. Let $X_n$ be standard normal and $B_n$ an independent fair sign divided by $\sqrt n$. The solid curve is the exact CDF of their sum. Set $\varepsilon=1/\sqrt n$ so the bad event is empty. Compare the two bounding CDFs at a fixed cutoff.
+Start with a [[normal|standard normal]] draw $X_n$. Independently add or subtract $\varepsilon=1/\sqrt n$ with equal chance. At $n=4$ the shift is $+0.5$ or $-0.5$. Conditional on its sign the CDF at $x$ is $\Phi(x-\varepsilon)$ or $\Phi(x+\varepsilon)$. The solid curve averages the two dashed curves. A shift exactly equal in magnitude to the tolerance never exceeds it.
 ---
 The threshold construction on photos 44–46 :: For $U_n\xrightarrow{P}0$ pick strictly increasing $N_j$ with $\mathbb P(|U_n|>1/j)\le1/j$ for every $n\ge N_j$. Set $k_n=1/j$ on $N_j\le n<N_{j+1}$ and 1 initially. Then $k_n\downarrow0$ and $$\mathbb P(|U_n X_n|>\eta)\le\mathbb P(|U_n|>k_n)+\mathbb P(|X_n|>\eta/k_n).$$ Tightness makes the second term vanish. Compare the moving cutoff to a large fixed one before taking the limit.
 The constant-coefficient step :: For every real $t$, $\varphi_{aX_n+b}(t)=e^{itb}\varphi_{X_n}(at)\to e^{itb}\varphi_X(at)$. Lévy gives the affine limit even if $a=0$. Continuous mapping gives the same result.
@@ -330,15 +330,15 @@ Start with the shift squeeze, control the small product and then decompose the g
 The CLT contains a population standard deviation that we usually do not know. Replacing it by a consistent estimate gives a statistic that can be calculated from the sample.
 ---
 Turn an unknown scale into a statistic
-Weak consistency means $\hat\theta_n\xrightarrow{P}\theta$. Strong consistency means $\hat\theta_n\xrightarrow{\mathrm{a.s.}}\theta$. For i.i.d. observations with $0<\sigma^2<\infty$ let $S_n^2=n^{-1}\sum_i(X_i-\bar X_n)^2$. Then
+A parameter $\theta$ is the fixed quantity of interest. Its [[estimator|estimator]] $\hat\theta_n$ is computed from $n$ observations. Weak consistency means $\hat\theta_n\xrightarrow{P}\theta$. Strong consistency means $\hat\theta_n\xrightarrow{\mathrm{a.s.}}\theta$. For i.i.d. observations with $0<\sigma^2<\infty$ let $S_n^2=n^{-1}\sum_i(X_i-\bar X_n)^2$. Then
 $$\frac{\sqrt n(\bar X_n-\mu)}{S_n}\xrightarrow{d}N(0,1).$$
 Define the ratio to be zero when $S_n=0$. This exception has vanishing probability.
 ---
 Estimate the denominator
-Teaching example. Use the same 2,000 normal samples for both curves. Compare division by the true standard deviation 1 with division by $S_n$. The plotted CDFs include observations outside the visible range. Look at the tails for small samples.
+Each of 2,000 independent samples contains $n$ [[normal|standard normal]] observations, with $\mu=0$ and $\sigma=1$. Both curves start with the same scaled error. One divides by the true standard deviation 1, the other by the [[samplevar|sample standard deviation]] $S_n$. If $S_n=0.5$, this second error doubles in magnitude. Look for heavier tails at small $n$.
 ---
 Strong consistency :: For i.i.d. observations with finite second moment, the strong law applies both to $X_i$ and to $X_i^2$. Consequently $S_n^2=n^{-1}\sum X_i^2-\bar X_n^2\to\sigma^2$ almost surely. The fourth moment is unnecessary.
-A finite-sample distinction :: With normal observations and the denominator $n-1$ in the variance, the usual studentized statistic has an exact Student $t_{n-1}$ law. The lecture uses denominator $n$, multiplying that statistic by $\sqrt{n/(n-1)}$. Both factors give the same asymptotic answer.
+A finite-sample distinction :: With normal observations and the denominator $n-1$ in the variance, the usual studentized statistic has an exact [[student|Student]] $t_{n-1}$ law. The lecture uses denominator $n$, multiplying that statistic by $\sqrt{n/(n-1)}$. Both factors give the same asymptotic answer.
 ---
 Prove the studentized CLT
 Identify the numerator :: The classical CLT gives $T_n=\sqrt n(\bar X_n-\mu)\xrightarrow{d}N(0,\sigma^2)$ under the stated assumptions.
@@ -361,12 +361,12 @@ Separate the root-n numerator and the estimated reciprocal scale.
 A transformation changes a small error by approximately its local slope. At a flat point the first-order term disappears and a different normalization may reveal the limit.
 ---
 Transform a root-n limit
-Suppose $\sqrt n(\hat\theta_n-\theta)\xrightarrow{d}Z$ where $Z\sim N(0,\tau^2)$ and $g$ is differentiable at $\theta$. Then
+Estimate a fixed parameter $\theta$ with $\hat\theta_n$. Suppose the [[root|scaled error]] $\sqrt n(\hat\theta_n-\theta)$ converges in law to $Z\sim N(0,\tau^2)$, a normal variable of mean zero and variance $\tau^2$. If the transformation $g$ has a derivative at $\theta$, its local slope $g'(\theta)$ multiplies the limit.
 $$\sqrt n\{g(\hat\theta_n)-g(\theta)\}\xrightarrow{d}g'(\theta)Z.$$
-The limiting variance is $[g'(\theta)]^2\tau^2$. If the derivative is zero, the first-order limit is the constant zero.
+The [[asymptotic|limiting variance]] is $[g'(\theta)]^2\tau^2$. If the derivative is zero, the first-order limit is the constant zero.
 ---
 Flatten the tangent
-Teaching example. Use $g(x)=x^2$ and $\hat\theta_n=\theta+z/\sqrt n$. Compare the scaled exact change $2\theta z+z^2/\sqrt n$ with the linear prediction $2\theta z$. Try $\theta=0$.
+Use $g(x)=x^2$. Each horizontal value $z$ stands for a possible scaled error, so the estimate is $\theta+z/\sqrt n$. Square it, subtract $\theta^2$ and multiply by $\sqrt n$. This gives $2\theta z+z^2/\sqrt n$. The tangent keeps only $2\theta z$ since the slope of the square at $\theta$ is $2\theta$. Try $\theta=0$.
 ---
 The lecture route :: If $g$ is differentiable in a neighborhood and $g'$ is continuous at $\theta$, the mean value theorem evaluates the slope at an intermediate point. Its distance from $\theta$ is bounded by $|\hat\theta_n-\theta|$. The difference quotient proof below needs only differentiability at the target.
 When the derivative is zero :: At $\theta=0$ and $g(x)=x^2$, the identity $n\hat\theta_n^2=(\sqrt n\hat\theta_n)^2$ gives limit $\tau^2\chi_1^2$. More generally, if $g$ is twice continuously differentiable nearby and $g'(\theta)=0$, Taylor’s formula yields the limit $\tfrac12 g''(\theta)Z^2$ at scale $n$.
@@ -391,14 +391,14 @@ Extend the difference quotient by its limit at the parameter, then use Slutsky.
 Can a single observation keep changing the average by a fixed amount? This question gives the necessary condition for the strong law and suggests how to prove sufficiency.
 ---
 Kolmogorov’s i.i.d. strong law
-For i.i.d. real observations, $\bar X_n$ converges almost surely to some finite constant if and only if $\mathbb E|X_1|<\infty$. The constant is then $\mu=\mathbb E X_1$. A weak law requires convergence in probability, while a strong law requires almost sure convergence. The definitions themselves do not require independence.
+For [[iid|i.i.d.]] real observations, the average $\bar X_n$ [[as|converges almost surely]] to some finite constant if and only if $\mathbb E|X_1|<\infty$. The constant is then $\mu=\mathbb E X_1$. A weak law requires convergence in probability, while a strong law requires almost sure convergence. The definitions themselves do not require independence.
 ---
 Count the discarded observations
-Teaching example. For independent Pareto observations with $\mathbb P(X_i>x)=x^{-a}$ for $x\ge1$, throw away $X_i$ if it exceeds $i$. The expected count through time $n$ is $\sum_{i=1}^n i^{-a}$. Compare doubling the horizon above, below and at $a=1$.
+Each independent [[pareto|Pareto draw]] is at least 1 and exceeds $x\ge1$ with probability $x^{-a}$. The exponent $a>0$ controls how common large values are. At step $i$ replace the draw by zero if it exceeds $i$. For $a=2$, the fourth draw is discarded with probability $4^{-2}=1/16$. Adding these probabilities gives the expected count through $n$.
 ---
 Reduce to nonnegative variables :: Assume integrability. Set $X_i^+=\max(X_i,0)$ and $X_i^-=\max(-X_i,0)$. Each sequence is i.i.d. and both means are finite because $|X_i|=X_i^++X_i^-$. Prove the law separately for both parts, intersect their probability-one events and subtract. The two parts need not be independent.
 Discard only finitely many terms :: Now let $X_i\ge0$ and $Y_i=X_i\mathbf1_{\{X_i\le i\}}$. Then $\sum_i\mathbb P(X_i\ne Y_i)=\sum_i\mathbb P(X_1>i)<\infty$. By the first lemma only finitely many changes occur almost surely. The pathwise sum of their differences eventually stops growing, so $\bar X_n-\bar Y_n\to0$ almost surely.
-Recover the mean :: The $Y_i$ remain independent but usually have different laws. By identical distribution of the original data, $\mathbb E Y_i=\mathbb E[X_1\mathbf1_{\{X_1\le i\}}]\uparrow\mu$ by monotone convergence. Cesàro averaging gives $\mathbb E\bar Y_n\to\mu$. The next lesson handles the random fluctuations.
+Recover the mean :: The $Y_i$ remain independent but usually have different laws. By identical distribution of the original data, $\mathbb E Y_i=\mathbb E[X_1\mathbf1_{\{X_1\le i\}}]\uparrow\mu$ by [[mct|monotone convergence]]. [[cesaro|Cesàro averaging]] gives $\mathbb E\bar Y_n\to\mu$. The next lesson handles the random fluctuations.
 ---
 Prove the necessity of integrability
 Recover a single observation :: Suppose $\bar X_n\to c$ almost surely with $c$ finite. For $n\ge2$, $$\frac{X_n}{n}=\bar X_n-\frac{n-1}{n}\bar X_{n-1}\to0\quad\text{a.s.}$$
@@ -420,12 +420,12 @@ Express $X_n/n$ via two adjacent averages and invoke the second Borel–Cantelli
 The variance of a truncated observation can grow with its index. Check the averages at geometric indices first. Nonnegative partial sums then control every omitted time.
 ---
 The remaining half of the strong law
-Let $X_i\ge0$ be i.i.d. with finite mean $\mu$ and $Y_i=X_i\mathbf1_{\{X_i\le i\}}$. For $\alpha>1$ put $b_k=\lfloor\alpha^k\rfloor$. Our aim is $\bar X_n\to\mu$ almost surely. First show
+Let $X_i$ be nonnegative [[iid|i.i.d.]] observations of finite mean $\mu$. The truncated observation $Y_i=X_i\mathbf1_{\{X_i\le i\}}$ keeps the value up to $i$ and becomes zero above it. Pick a ratio $\alpha>1$. The kth checkpoint $b_k=\lfloor\alpha^k\rfloor$ rounds $\alpha^k$ down to an integer. Our aim is $\bar X_n\to\mu$ almost surely. First show
 $$\sum_{k\ge1}\frac{\mathbb E[X_1^2\mathbf1_{\{X_1\le b_k\}}]}{b_k}<\infty.$$
 The series trades one power of the observation for the reciprocal of its first eligible index.
 ---
 Fill the gaps between checkpoints
-Teaching example. Each dot marks a checkpoint average for a nonnegative sequence with values 0 and 2. Compare all intervening averages with the two bounds obtained from neighboring partial sums. Move $\alpha$ towards one to tighten the envelope.
+With $\alpha=2$ the [[floor|geometric checkpoints]] are 2, 4, 8, 16 and so on. The example alternates 2 and 0. At $n=5$ the first five values add to 6, giving average $6/5$. The sums at 4 and 8 are 4 and 8. Bounding both the sum and its divisor gives $4/8\le6/5\le8/4$. Move $\alpha$ toward one to narrow the bounds.
 ---
 Why a subsequence alone is insufficient :: With finite variance, Chebyshev gives $O(k^{-2})$ along $n=k^2$. The first lemma then yields convergence on those indices. A sequence can behave differently between them, so a separate interpolation step is essential. The geometric argument works with just a first moment.
 Handle the floor explicitly :: For $u\ge1$, $u/2\le\lfloor u\rfloor\le u$. Thus $1/b_k\le2\alpha^{-k}$ and $b_{k+1}/b_k\to\alpha$. Some initial checkpoints can repeat. They eventually increase strictly and repetitions do not affect convergence.
@@ -452,14 +452,14 @@ Freeze $X_1=x$ and sum the geometric tail beginning at the first $b_k$ that reac
 Fix the observations and vary the parameter. The strong law explains the limiting objective, while the score CLT and the curvature of that objective determine how far its maximizer moves.
 ---
 Likelihood, score and information
-Let $X_i$ be i.i.d. from a mass function or density $f_{\theta_0}$. For observed data $x$, the likelihood is $L_n(\theta)=\prod_i f_\theta(x_i)$. Its log is
+Suppose the observations $X_i$ are [[iid|i.i.d.]] under an unknown true parameter $\theta_0$. For a candidate $\theta$ in the allowed set $\Theta$, $f_\theta(x_i)$ gives the [[mass|probability mass]] or [[density|density]] at the observed value $x_i$. Independence lets us multiply these values to obtain the likelihood $L_n(\theta)=\prod_i f_\theta(x_i)$. Taking the natural logarithm turns the product into a sum.
 $$\ell_n(\theta)=\sum_i\log f_\theta(x_i).$$
-An MLE maximizes this function over $\Theta$. A differentiable interior maximizer solves $U_n(\hat\theta_n)=0$ for the score $U_n=\ell_n'$. Check the boundary and global optimality separately.
+A [[mle|maximum likelihood estimate]] (MLE) $\hat\theta_n$ maximizes that sum. The [[score|score]] $U_n=\ell_n'$ is its slope with respect to the candidate. If the function is differentiable at an interior maximum, the slope there is zero. Check the boundary and global optimality separately.
 ---
 Where does the score vanish?
-Teaching example. In 20 Bernoulli trials choose the number of successes $k$ and a candidate probability $p$. The curve is log likelihood relative to its maximum. Try $k=0$ or $20$ to see why an interior score equation is insufficient.
+Each [[bernoulli|Bernoulli trial]] contributes $p$ for a success and $1-p$ for a failure. With 13 successes out of 20 the observed sequence has likelihood $p^{13}(1-p)^7$. The best fit is $13/20=0.65$. Subtracting the maximum log likelihood makes the peak height zero. Change the count $k$ to 0 or 20 and check the boundary.
 ---
-From a pointwise limit to an argmax :: For fixed $\theta$ with integrable log density, the strong law gives $$\frac{\ell_n(\theta)}n\xrightarrow{\mathrm{a.s.}}Q(\theta)=\mathbb E_{\theta_0}\log f_\theta(X).$$ Under common support, Jensen gives $$Q(\theta)-Q(\theta_0)\le\log\mathbb E_{\theta_0}\left[\frac{f_\theta(X)}{f_{\theta_0}(X)}\right]=0.$$ Identifiability gives uniqueness. For strong consistency, assume uniform almost sure convergence and a strictly positive gap between $Q(\theta_0)$ and the supremum outside each neighborhood. Once the uniform error is below one third of that gap, every maximizer lies inside the neighborhood. Use radii $1/m$.
+From a pointwise limit to an argmax :: For fixed $\theta$ with integrable log density, the strong law gives $$\frac{\ell_n(\theta)}n\xrightarrow{\mathrm{a.s.}}Q(\theta)=\mathbb E_{\theta_0}\log f_\theta(X).$$ Under common support, [[jensen|Jensen’s inequality]] gives $$Q(\theta)-Q(\theta_0)\le\log\mathbb E_{\theta_0}\left[\frac{f_\theta(X)}{f_{\theta_0}(X)}\right]=0.$$ [[identifiable|Identifiability]] gives uniqueness. For strong consistency, assume uniform almost sure convergence and a strictly positive gap between $Q(\theta_0)$ and the supremum outside each neighborhood. Once the uniform error is below one third of that gap, every maximizer lies inside the neighborhood. Use radii $1/m$.
 Work the Bernoulli example :: For $k$ successes in $n$ independent trials and $0<p<1$, $$\ell_n(p)=k\log p+(n-k)\log(1-p).$$ Differentiate to obtain $$U_n(p)=\frac{k-np}{p(1-p)}.$$ For $0<k<n$ the score changes from positive to negative at $\hat p=k/n$. On $[0,1]$ the all-failure and all-success samples maximize at endpoints. For true $0<p_0<1$, the strong law gives consistency and $I(p_0)=1/[p_0(1-p_0)]$.
 A regular scalar model :: Assume an interior true value and a consistent MLE that solves the score equation with probability tending to one. Assume twice differentiable log likelihood nearby, mean-zero individual score with finite variance $I(\theta_0)>0$, and local convergence of $-\ell_n''/n$ to a deterministic function continuous at $\theta_0$ with value $I(\theta_0)$, uniformly in probability. These are sufficient conditions for the proof below.
 ---

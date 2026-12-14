@@ -26,8 +26,8 @@ const linkTo=i=>'#lesson/'+lessons[i].id
 function card(l,i){return '<article class="lesson" style="'+cssTone(l)+'"><a href="'+linkTo(i)+'" class="lesson-link"><div class="lesson-label">Lesson '+nLabel(i)+(isDone(i)?I('CircleCheck')+' Done':'')+'</div><canvas data-art="'+i+'" aria-hidden="true" class="art"></canvas><h3>'+l.name+'</h3><div class="meta">'+I('Clock')+l.min+' min <i></i> Photos '+l.pages+'</div></a>'+saveBtn(i)+'</article>'}
 let drawPage=()=>{},cleanup=()=>{},aid,heroN=42
 // Reflow long display equations at a relation sign on phones. Keep native MathML.
-function fitMath(){
- const inline=$$('math[display=inline]')
+function fitMath(root=document){
+ const inline=$$('math[display=inline]',root)
  for(const m of inline)m.style.fontSize=''
  const changes=[]
  for(const m of inline){
@@ -38,7 +38,7 @@ function fitMath(){
  }
  for(const [m,size] of changes)m.style.fontSize=Math.max(14,size-.4)+'px'
 
- for(const box of $$('.eq')){
+ for(const box of $$('.eq',root)){
    if(!box.clientWidth)continue
    if(box.original)box.replaceChildren(box.original)
    const expr=box.firstElementChild
@@ -86,6 +86,7 @@ function dialogBox(title,body){
  modal.innerHTML='<div class="between"><h2 id="dialogTitle">'+title+'</h2><button class="iconbtn" aria-label="Close" data-action="close">'+I('X')+'</button></div>'+body
  modal.setAttribute('aria-labelledby','dialogTitle');modal.showModal()
 }
+modal.addEventListener('close',()=>{if(!modal.open)modal.replaceChildren()})
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}})
 function action(name,btn){
  if(name==='close')modal.close()
@@ -95,6 +96,10 @@ function action(name,btn){
 document.addEventListener('click',e=>{
  const btn=e.target.closest('button')
  if(!btn)return
+ if(btn.dataset.guide!==undefined||btn.dataset.term){
+  const context=btn.closest('article,.problem')?.querySelector('[data-guide]')
+  return openDefinitions(btn.dataset.guide??context?.dataset.guide,btn.dataset.term)
+ }
  if(btn.dataset.save!==undefined){
   const id=lessons[+btn.dataset.save].id,was=state.saved.includes(id)
   state.saved=was?state.saved.filter(k=>k!==id):state.saved.concat(id)
@@ -139,11 +144,13 @@ function lesson(i){
  const l=lessons[i],note=notes[i]
  state.last=l.id;storeState()
  const legends=labs[l.id]?.legend||[['Weighted average','Possible values'],['cos u','Quadratic'],['Normal CF','Pointwise limit'],['Running means','True mean'],['Observations','Selected center'],['Simulated density','Normal density']][i]
- main.innerHTML='<div class="frame reader toned" style="'+cssTone(l)+';--secondary:var(--'+(i==2||i==5?'accent':'warning')+')"><aside class="toc"><a class="toc-label" href="#home">'+I('BookOpen')+' Study path</a>'+progress()+'<div class="toc-list">'+lessons.map((item,j)=>'<a class="item '+(j===i?'chosen':'')+'" '+(j===i?'aria-current="page"':'')+' href="'+linkTo(j)+'"><span>'+(isDone(j)?I('CircleCheck'):nLabel(j))+'</span>'+item.name+'</a>').join('')+'</div><a href="#formulas" class="textbtn">'+I('Sigma')+'Formula sheet</a></aside><article class="article"><div class="between"><div class="minilabel">Lesson '+nLabel(i)+' <span class="dot"></span> '+l.min+' min <span class="dot"></span> Photos '+l.pages+'</div>'+saveBtn(i)+'</div><h1>'+l.name+'</h1><p class="intro">'+note.intro+'</p><section class="concept"><h2>'+note.concept+'</h2><div class="prose">'+note.rule+'</div></section>'+
- '<section class="lab"><div class="between"><span class="minilabel">'+I('Activity')+'Interactive example</span><button id="replot" class="textbtn">'+I(canResample(i)?'RefreshCw':'RotateCcw')+(canResample(i)?'Resample':'Reset')+'</button></div><h2>'+note.lab+'</h2><div class="prose">'+note.prompt+'</div><div class="legend"><span>'+legends[0]+'</span><span>'+legends[1]+'</span></div><canvas role="img" id="labchart"></canvas>'+controls(i)+'<div id="readout" aria-live="polite"></div></section>'+
+ main.innerHTML='<div class="frame reader toned" style="'+cssTone(l)+';--secondary:var(--'+(i==2||i==5?'accent':'warning')+')"><aside class="toc"><a class="toc-label" href="#home">'+I('BookOpen')+' Study path</a>'+progress()+'<div class="toc-list">'+lessons.map((item,j)=>'<a class="item '+(j===i?'chosen':'')+'" '+(j===i?'aria-current="page"':'')+' href="'+linkTo(j)+'"><span>'+(isDone(j)?I('CircleCheck'):nLabel(j))+'</span>'+item.name+'</a>').join('')+'</div><a href="#formulas" class="textbtn">'+I('Sigma')+'Formula sheet</a></aside><article class="article"><div class="between"><div class="minilabel">Lesson '+nLabel(i)+' <span class="dot"></span> '+l.min+' min <span class="dot"></span> Photos '+l.pages+'</div>'+saveBtn(i)+'</div><h1>'+l.name+'</h1><p class="intro">'+note.intro+'</p>'+lessonReference(l.id)+'<section class="concept"><h2>'+note.concept+'</h2><div class="prose">'+note.rule+'</div></section>'+
+ '<section class="lab"><div class="between"><span class="minilabel">'+I('Activity')+'Interactive example</span><button id="replot" class="textbtn">'+I(canResample(i)?'RefreshCw':'RotateCcw')+(canResample(i)?'Resample':'Reset')+'</button></div><h2>'+note.lab+'</h2><div class="prose">'+note.prompt+'</div>'+outcomeTable(note)+'<div class="legend"><span>'+legends[0]+'</span><span>'+legends[1]+'</span></div><canvas role="img" id="labchart"></canvas>'+controls(i)+'<div id="readout" aria-live="polite"></div></section>'+
  note.more.map(([name,txt])=>'<section class="concept"><h2>'+name+'</h2><div class="prose">'+txt+'</div></section>').join('')+
- '<section class="proof"><div class="minilabel">'+I('PencilLine')+'Guided proof</div><h2>'+note.proof+'</h2><ol class="steps" aria-live="polite"></ol><div class="between proof-actions"><button id="showOne" class="btn slim">Next step</button><button id="allSteps" class="textbtn">Show all steps</button></div></section>'+
+ '<section class="proof"><div class="between ref-row"><div class="minilabel">'+I('PencilLine')+'Guided proof</div>'+definitionButton(l.id)+'</div><h2>'+note.proof+'</h2><ol class="steps" aria-live="polite"></ol><div class="between proof-actions"><button id="showOne" class="btn slim">Next step</button><button id="allSteps" class="textbtn">Show all steps</button></div></section>'+
  '<section class="trap"><h3>'+I('Lightbulb')+'Exam reminder</h3><div class="prose">'+note.trap+'</div></section>'+lessonFlags(l.id)+'<section class="review"><span class="minilabel">Check your understanding</span><div id="lessonTest"></div></section><div class="end between"><button class="btn" id="mark"></button><a class="btn primary" href="'+(i<lessons.length-1?linkTo(i+1):'#practice')+'">'+(i<lessons.length-1?'Next lesson':'Practice all topics')+'</a></div><a href="#home" class="textbtn mobile-home">'+I('LayoutGrid')+'Study path</a></article></div>'
+ const key=$('.symbol-key')
+ key.ontoggle=()=>{if(key.open)fitMath(key)}
  const rail=$('.toc-list'),current=$('.toc .chosen')
  rail.scrollTop=Math.max(0,current.offsetTop-rail.offsetTop-rail.clientHeight/2)
  const check=$('.note-check')
@@ -187,8 +194,8 @@ function studyPath(){
 const flagText=([pages,id,type,title,body],link=true)=>'<section class="erratum"><div class="minilabel">'+type+' · '+(pages.includes('–')||pages.includes(',')?'Photos ':'Photo ')+pages+'</div><h3>'+title+'</h3><div class="prose">'+body+'</div>'+(link?'<a class="textbtn" href="#lesson/'+id+'">'+I('BookOpen')+lessons.find(l=>l.id===id).name+'</a>':'')+'</section>'
 function checkNotes(){
  main.innerHTML='<div class="frame sheet">'+inside('Check the notes','Photo 1 is IMG_1552. Add 1,551 to any photo number to find its filename. Crossed-out steps are listed separately from corrections.','SS 9657 · Photos 1–61')+
- '<div class="topics" aria-label="Filter note checks">'+['All checks',...new Set(corrections.map(row=>row[2]))].map((t,i)=>'<button aria-pressed="'+(i===0)+'">'+t+'</button>').join('')+'</div><div class="sheet-content">'+corrections.map(row=>flagText(row)).join('')+'</div><a class="textbtn" href="#formulas">'+I('Sigma')+'Formula sheet</a></div>'
- const buttons=$$('.topics button')
+ definitionButton('','Search definitions')+'<div class="topics" aria-label="Filter note checks">'+['All checks',...new Set(corrections.map(row=>row[2]))].map((t,i)=>'<button aria-pressed="'+(i===0)+'">'+t+'</button>').join('')+'</div><div class="sheet-content">'+corrections.map(row=>flagText(row)).join('')+'</div><a class="textbtn" href="#formulas">'+I('Sigma')+'Formula sheet</a></div>'
+ const buttons=$$('.topics button',main)
  buttons.forEach((b,i)=>b.onclick=()=>{
   buttons.forEach((el,k)=>el.setAttribute('aria-pressed',k===i))
   $$('.erratum').forEach((el,j)=>el.hidden=i>0&&corrections[j][2]!==b.textContent)
@@ -205,13 +212,13 @@ function formulas(){
  const selections={'characteristic-functions':[0,1,2,3],moments:[0,1,2],levy:[0],'weak-law':[1,2],'sample-variance':[0,1],clt:[0,2],
  'stochastic-order':[0,1],'moments-tails':[0,1],'almost-sure':[1],'borel-cantelli':[1],mapping:[0],studentization:[0],delta:[1],'strong-law':[1,2],subsequences:[1],likelihood:[2]}
  main.innerHTML='<section class="frame sheet">'+inside('Formula sheet','Use the conditions beside each result to decide which proof applies.','SS 9657 · Photos 1–61')+
- '<div class="actions"><a class="btn primary" href="SS9657_Convergence_02.pdf" download>'+I('Download')+'Notes & practice · 11–61</a><a class="btn" href="SS9657_Convergence_01.pdf" download>'+I('Download')+'Original PDF · 1–10</a><button class="btn" id="print">'+I('Printer')+'Print sheet</button></div><a class="textbtn check-link" href="#corrections">'+I('AlertTriangle')+'Check the handwritten notes</a>'+
+ '<div class="actions"><a class="btn primary" href="SS9657_Convergence_02.pdf" download>'+I('Download')+'Notes & practice · 11–61</a><a class="btn" href="SS9657_Convergence_01.pdf" download>'+I('Download')+'Original PDF · 1–10</a><button class="btn" id="print">'+I('Printer')+'Print sheet</button></div><a class="textbtn check-link" href="#corrections">'+I('AlertTriangle')+'Check the handwritten notes</a>'+definitionButton('','Search definitions')+
  '<div class="topics" aria-label="Filter formulas">'+filters.map((t,i)=>'<button aria-pressed="'+(i===0)+'">'+t+'</button>').join('')+'</div><div class="sheet-content">'+lessons.map((l,i)=>{
  const d=notes[i],extras=selections[l.id]||[]
- return '<article class="formula-block toned" style="'+cssTone(l)+'"><div class="between"><h2>'+l.name+'</h2><a href="'+linkTo(i)+'" class="textbtn">'+I('BookOpen')+'Lesson '+nLabel(i)+'</a></div><div class="prose">'+d.rule+'</div>'+extras.map(k=>'<h3>'+d.more[k][0]+'</h3><div class="prose">'+d.more[k][1]+'</div>').join('')+
+ return '<article class="formula-block toned" style="'+cssTone(l)+'"><div class="between"><h2>'+l.name+'</h2><a href="'+linkTo(i)+'" class="textbtn">'+I('BookOpen')+'Lesson '+nLabel(i)+'</a></div>'+definitionButton(l.id)+'<div class="prose">'+d.rule+'</div>'+extras.map(k=>'<h3>'+d.more[k][0]+'</h3><div class="prose">'+d.more[k][1]+'</div>').join('')+
  (i===3||i===5?'<h3>Characteristic function argument</h3><ol class="steps">'+proofHTML(d.steps)+'</ol>':i>=6?'<h3>Exam reminder</h3><div class="prose">'+d.trap+'</div>':'')+'</article>'
  }).join('')+'<article class="formula-block"><h2>Tower property</h2><div class="prose">'+recalls[7][2]+'</div><div class="prose">'+recalls[7][4]+'</div></article></div></section>'
- $$('.topics button').forEach((b,j)=>b.onclick=()=>{ $$('.topics button').forEach((n,k)=>n.setAttribute('aria-pressed',k===j));$$('.formula-block').forEach((section,k)=>section.hidden=j!==0&&j!==k+1);fitMath() })
+ $$('.topics button',main).forEach((b,j)=>b.onclick=()=>{ $$('.topics button',main).forEach((n,k)=>n.setAttribute('aria-pressed',k===j));$$('.formula-block').forEach((section,k)=>section.hidden=j!==0&&j!==k+1);fitMath() })
  $('#print').onclick=()=>window.print()
 }
 function shuffled(items){
@@ -250,7 +257,7 @@ function startQuiz(type,items){
  let position=0,missed=[],correct=0
  const show=()=>{
   const item=queue[position]
-  main.innerHTML='<section class="frame test"><div class="between"><span class="tag">Practice</span><a class="textbtn" href="#practice">Exit quiz</a></div><h1>'+caption+'</h1><div class="between tracker"><span>Question '+(position+1)+' of '+queue.length+'</span><span>'+correct+' correct</span></div><progress value="'+position+'" max="'+queue.length+'"></progress><div class="problem"><div class="minilabel">'+lessons[item.i].name+'</div><div id="question"></div><div id="continuation"></div></div></section>'
+  main.innerHTML='<section class="frame test"><div class="between"><span class="tag">Practice</span><a class="textbtn" href="#practice">Exit quiz</a></div><h1>'+caption+'</h1><div class="between tracker"><span>Question '+(position+1)+' of '+queue.length+'</span><span>'+correct+' correct</span></div><progress value="'+position+'" max="'+queue.length+'"></progress><div class="problem"><div class="between ref-row"><div class="minilabel">'+lessons[item.i].name+'</div>'+definitionButton(lessons[item.i].id)+'</div><div id="question"></div><div id="continuation"></div></div></section>'
   mountQuestion($('#question'),item.q,(yes)=>{
    if(!yes)missed.push(item);else correct++
    $('.tracker span:last-child').textContent=correct+' correct';$('progress').value=position+1
@@ -273,8 +280,8 @@ function startQuiz(type,items){
 function recall(arg){
  let pos=recalls[arg-1]?arg-1:0
  function show(){
-  let [i,title,prompt,hint,solution]=recalls[pos]
-  main.innerHTML='<section class="frame test"><div class="between"><span class="tag">Practice</span><a class="textbtn" href="#practice">All practice</a></div><h1>Proof practice</h1><label class="proof-select">Choose a proof<select id="proofList">'+recalls.map((r,j)=>'<option value="'+j+'" '+(pos===j?'selected':'')+'>'+nLabel(j)+' · '+r[1]+'</option>').join('')+'</select></label><div class="select-row">'+recalls.map((r,j)=>'<button aria-label="Prompt '+(j+1)+'" aria-pressed="'+(j===pos)+'">'+(j+1)+'</button>').join('')+'</div><article class="problem"><div class="minilabel">Prompt '+(pos+1)+' of '+recalls.length+'</div><h2>'+title+'</h2><div class="prose">'+prompt+'</div><details><summary>Hint '+I('ChevronDown')+'</summary><div class="prose">'+hint+'</div></details><details><summary>Worked solution '+I('ChevronDown')+'</summary>'+(solution?'<div class="prose">'+solution+'</div>':'<ol class="steps">'+proofHTML(notes[i].steps)+'</ol>')+'</details><div class="between recall-ctrl"><button class="btn" id="prev" '+(!pos?'disabled':'')+'>Previous</button><button class="btn primary" id="next">'+(pos===recalls.length-1?'Finish':'Next prompt')+'</button></div></article></section>'
+  let [i,title,prompt,hint,solution,term]=recalls[pos]
+  main.innerHTML='<section class="frame test"><div class="between"><span class="tag">Practice</span><a class="textbtn" href="#practice">All practice</a></div><h1>Proof practice</h1><label class="proof-select">Choose a proof<select id="proofList">'+recalls.map((r,j)=>'<option value="'+j+'" '+(pos===j?'selected':'')+'>'+nLabel(j)+' · '+r[1]+'</option>').join('')+'</select></label><div class="select-row">'+recalls.map((r,j)=>'<button aria-label="Prompt '+(j+1)+'" aria-pressed="'+(j===pos)+'">'+(j+1)+'</button>').join('')+'</div><article class="problem"><div class="between ref-row"><div class="minilabel">Prompt '+(pos+1)+' of '+recalls.length+'</div>'+definitionButton(lessons[i].id,'Definitions',term)+'</div><h2>'+title+'</h2><div class="prose">'+prompt+'</div><details><summary>Hint '+I('ChevronDown')+'</summary><div class="prose">'+hint+'</div></details><details><summary>Worked solution '+I('ChevronDown')+'</summary>'+(solution?'<div class="prose">'+solution+'</div>':'<ol class="steps">'+proofHTML(notes[i].steps)+'</ol>')+'</details><div class="between recall-ctrl"><button class="btn" id="prev" '+(!pos?'disabled':'')+'>Previous</button><button class="btn primary" id="next">'+(pos===recalls.length-1?'Finish':'Next prompt')+'</button></div></article></section>'
   $$('details').forEach(el=>el.addEventListener('toggle',()=>{if(el.open)fitMath()}))
   function go(k){pos=k;history.replaceState(null,'','#recall/'+(k+1));show();window.scrollTo(0,0);main.focus({preventScroll:true})}
   $('#proofList').onchange=e=>go(+e.target.value)

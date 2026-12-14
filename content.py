@@ -2,36 +2,43 @@ from pathlib import Path
 import json,re,subprocess
 # Short notes, mathematical statements, laboratory prompts and guided proof steps.
 notes=[
-dict(intro=r"""A characteristic function records a probability law by averaging points on a circle. Independence then turns the distribution of a sum into a product you can calculate.""",
- concept="A distribution on a circle", rule=r"""For any real random variable $X$ and real frequency $t$, define
+dict(intro=r"""A [[variable|random variable]] turns an outcome into a number. A characteristic function (CF) turns that number into a point on a circle, then averages the points using their probabilities.""",
+ concept="A distribution on a circle", rule=r"""Let $X$ be a real-valued observation. Choose a real frequency $t$ and write $i$ for the imaginary unit, so $i^2=-1$. The symbol $\mathbb E$ means [[mean|expectation]], a probability-weighted average. The [[cf|characteristic function]] is
 $$\varphi_X(t)=\mathbb E[e^{itX}].$$
-Euler’s identity gives $e^{itX}=\cos(tX)+i\sin(tX)$. Every point has length one, so the expectation exists even if the mean of $X$ does not. Two random variables have the same distribution exactly when their CFs agree for every $t$.""",
- lab="Average two rotating points", prompt=r"""Take $X\sim\mathrm{Bernoulli}(p)$. The possible points are $1$ and $e^{it}$. Move the sliders to see where their weighted average lands. Can you make it reach zero?""",
+For an observed value $x$, [[complex|Euler’s identity]] gives $e^{itx}=\cos(tx)+i\sin(tx)$. Plot the cosine horizontally and the sine vertically. The angle is $tx$ in radians. Every point has distance 1 from the origin, so the average exists even if $X$ has no finite mean. Two random variables have the same distribution exactly when their CFs agree for every $t$.""",
+ lab="Why are there two points?", prompt=r"""Read $X\sim\mathrm{Bernoulli}(p)$ as “$X$ is one [[bernoulli|Bernoulli trial]] with success probability $p$.” A success gives $X=1$ with probability $p$. A failure gives $X=0$ with probability $1-p$. Substitute each value into $e^{itX}$ to see where it lands.""",
+ outcomes=[(r"$X=0$", r"$1-p$", r"$e^{it\cdot 0}=e^0=1$"), (r"$X=1$", r"$p$", r"$e^{it\cdot 1}=e^{it}$")],
+ combine=r"""The first point stays at 1. The second rotates as $t$ changes. When $t$ is a multiple of $2\pi$, the two points coincide. For $p=0$ or $p=1$, only one row has positive probability. Multiply each point by its probability, then add.
+$$\varphi_X(t)=(1-p)\cdot1+p\,e^{it}.$$
+Try $t=\pi$. The second point becomes $-1$. What value of $p$ makes the two contributions cancel?""",
  more=[
- ("The rules for sums",r"""A shift adds a phase and scaling changes the frequency. If $X$ and $Y$ are independent, their CFs multiply.
+ ("The rules for sums",r"""Adding a fixed number $a$ rotates the average by angle $at$. Multiplying $X$ by a fixed number $b$ replaces $t$ by $bt$. For a second variable $Y$, [[iid|independence]] lets us multiply the two CFs.
 $$\varphi_{a+bX}(t)=e^{iat}\varphi_X(bt)$$
 $$\varphi_{X+Y}(t)=\varphi_X(t)\varphi_Y(t)$$
 For independent variables the expectation of the product factors. If the variables also have the same law, every factor is identical. This is why $n$ observations lead to an $n$th power."""),
- ("Recognize the limit",r"""The Fourier transform of the probability law is $\varphi_X(t)=\int_{\mathbb R} e^{itx}\,dF_X(x)$. Keep these two examples ready.
+ ("Recognize the limit",r"""Write $F_X(x)=\mathbb P(X\le x)$ for the [[cdf|cumulative distribution function]] (CDF). The integral $\int_{\mathbb R}e^{itx}\,dF_X(x)$ averages the same points over the whole law of $X$. This is its Fourier transform. For a constant $c$, “a.s.” means $X=c$ with probability one.
 $$X=c\text{ a.s.}\quad\Rightarrow\quad \varphi_X(t)=e^{ict}$$
+For a [[normal|normal distribution]], $\mu$ is the mean and $\sigma^2$ is the variance.
 $$X\sim N(\mu,\sigma^2)\quad\Rightarrow\quad \varphi_X(t)=e^{i\mu t-\sigma^2t^2/2}$$
-Every CF satisfies $\varphi_X(0)=1$, $|\varphi_X(t)|\le 1$ and $\varphi_X(-t)=\overline{\varphi_X(t)}$."""),
- ("Three conditions from Bochner’s theorem",r"""A function on the real line is a CF exactly when it equals 1 at zero, is continuous at zero and is positive definite. In fact, every CF is uniformly continuous. Positive definiteness means that for every finite choice of real $t_j$ and complex $z_j$,
+The vertical bars measure distance from zero and the overbar here denotes the [[modulus|complex conjugate]]. Every CF satisfies $\varphi_X(0)=1$, $|\varphi_X(t)|\le 1$ and $\varphi_X(-t)=\overline{\varphi_X(t)}$."""),
+ ("Three conditions from Bochner’s theorem",r"""[[bochner|Bochner’s theorem]] says a function on the real line is a CF exactly when it equals 1 at zero, is continuous at zero and is positive definite. In fact, every CF is uniformly continuous. Positive definiteness means that for every finite choice of real $t_j$ and complex $z_j$,
 $$\sum_{j,k} z_j\overline{z_k}\varphi(t_j-t_k)\ge0.$$
 To see why, insert the expectation and collect the conjugates. The sum becomes $\mathbb E|\sum_j z_je^{it_jX}|^2$, which is nonnegative."""),
- ("When an MGF is enough",r"""The moment generating function is $M_X(t)=\mathbb E[e^{tX}]$. If finite in an open interval around zero, it determines the law and gives $M_X^{(k)}(0)=\mathbb E[X^k]$. Independence also gives $M_{X+Y}=M_X M_Y$ where finite. A Student t variable has a CF but its MGF diverges for every nonzero real argument.""")],
+ ("When an MGF is enough",r"""The [[mgf|moment generating function]] (MGF) is $M_X(t)=\mathbb E[e^{tX}]$. If finite in an open interval around zero, it determines the law and gives $M_X^{(k)}(0)=\mathbb E[X^k]$. Independence also gives $M_{X+Y}=M_X M_Y$ where finite. A [[student|Student t]] variable has a CF but its MGF diverges for every nonzero real argument.""")],
  proof="Prove uniform continuity",steps=[
- ("Factor the difference",r"""Use linearity of expectation and factor out the complex exponential.
+ ("Factor the difference",r"""Let $h$ be a small change in frequency. [[continuous|Uniform continuity]] asks whether the resulting change in the CF is small for every starting $t$ at once. Subtract the averages, then use $e^{i(t+h)X}=e^{itX}e^{ihX}$.
 $$\varphi_X(t+h)-\varphi_X(t)=\mathbb E[e^{itX}(e^{ihX}-1)].$$"""),
- ("Remove the dependence on t",r"""Use $|\mathbb E Z|\leq\mathbb E|Z|$ and $|e^{itX}|=1$.
+ ("Remove the dependence on t",r"""The distance of an average from zero is at most the average distance. Apply $|\mathbb E Z|\leq\mathbb E|Z|$ to the expression inside the expectation and use $|e^{itX}|=1$. The [[sup|supremum]] takes the worst case over $t$.
 $$\sup_t|\varphi_X(t+h)-\varphi_X(t)|\leq\mathbb E|e^{ihX}-1|.$$"""),
- ("Apply dominated convergence",r"""The integrand tends to zero for each value of $X$ as $h\to0$, and its magnitude is at most 2. Dominated convergence sends the bound to zero for all $t$ at once. No moment assumption is needed.""")],
+ ("Apply dominated convergence",r"""The integrand tends to zero for each value of $X$ as $h\to0$, and its magnitude is at most 2. [[dct|Dominated convergence]] sends the bound to zero for all $t$ at once. No moment assumption is needed.""")],
  trap=r"""For real $u$, $|e^{iu}-1|\le |u|$. The version $|e^z-1|\le|z|$ fails for general complex $z$. Try $z=1$."""),
 dict(intro="For a normalized sum, the characteristic function is evaluated closer and closer to zero. The first two derivatives tell you which terms survive.",
- concept="Read off the moments", rule=r"""For an integer $k\ge1$, if $\mathbb E|X|^k<\infty$, differentiating under the expectation gives
+ concept="Read off the moments", rule=r"""The kth [[moment|absolute moment]] averages $|X|^k$. For an integer $k\ge1$, a finite absolute moment lets us take $k$ derivatives of the CF with respect to frequency $t$ inside the expectation. Each derivative of $e^{itX}$ contributes one factor $iX$.
 $$\varphi_X^{(k)}(t)=\mathbb E[(iX)^k e^{itX}].$$
 At zero the exponential becomes 1, so $\varphi_X^{(k)}(0)=i^k\mathbb E[X^k]$. In particular, $\varphi_X'(0)=i\mu$ and $\varphi_X''(0)=-\mathbb E[X^2]$.""",
- lab="Zoom in near the origin",prompt=r"""Let $X$ take values $-1$ and $1$ with equal probability. Its CF is $\cos u$. Compare the exact value at $u=t/\sqrt n$ with the quadratic approximation $1-u^2/2$. Hold $t$ fixed and increase $n$.""",
+ lab="Zoom in near the origin",prompt=r"""A [[sign|fair sign]] $X$ is $-1$ or $1$, each with probability $1/2$. At frequency $u$ these outcomes give opposite imaginary parts. Their average is real.
+$$\tfrac12 e^{-iu}+\tfrac12 e^{iu}=\cos u.$$
+For a sum of $n$ such draws divided by $\sqrt n$, each draw sees frequency $u=t/\sqrt n$. At $t=3$ and $n=9$, $u=1$. Increase $n$ to see why the [[derivative|Taylor approximation]] $1-u^2/2$ improves.""",
  more=[
  ("Two Taylor expansions",r"""If $\mathbb E|X|^k<\infty$, the expansion about zero is
 $$\varphi_X(u)=\sum_{j=0}^k\frac{(iu)^j}{j!}\mathbb E[X^j]+o(u^k).$$
@@ -40,7 +47,7 @@ $$\varphi_X(u)=1+i\mu u+o(u)$$
 $$\varphi_X(u)=1+i\mu u-\tfrac12\mathbb E[X^2]u^2+o(u^2)$$
 For mean zero and variance one, the second expression simplifies to $1-u^2/2+o(u^2)$."""),
  ("How much does a derivative guarantee?",r"""The converse depends on parity. A finite derivative of order $k$ at zero guarantees a finite absolute moment of order $k$ when $k$ is even. For odd $k$ you can safely conclude finiteness through order $k-1$. A first derivative alone need not give integrability."""),
- ("Why the remainder matters",r"""For eventually nonzero $a_n$, $b_n=o(a_n)$ means $|b_n/a_n|\to0$. With $b_n=O(a_n)$ the ratio need only stay bounded. For example, $1/n^2=o(1/n)$, while $2/n=O(1/n)$ and has ratio 2.
+ ("Why the remainder matters",r"""For a scale $a_n$ that is eventually nonzero, $b_n=o(a_n)$ means $|b_n/a_n|\to0$. With $b_n=O(a_n)$ the ratio need only stay bounded. For example, $1/n^2=o(1/n)$, while $2/n=O(1/n)$ and has ratio 2.
 $$\left[1+z/n+o(1/n)\right]^n\longrightarrow e^z.$$
 A term $2/n$ inside the brackets would change the answer to $e^{z+2}$.""")],
  proof="Justify the first derivative",steps=[
@@ -50,23 +57,23 @@ $$\mathbb E\!\left[e^{itX}\frac{e^{ihX}-1}{h}\right].$$"""),
  ("Pass through the expectation",r"""Dominated convergence gives $\varphi_X'(t)=i\mathbb E[Xe^{itX}]$. At zero this is $i\mu$. The definition of differentiability now gives $\varphi_X(u)=1+i\mu u+o(u)$.""")],
  trap=r"""The second derivative contains the raw second moment $\mathbb E[X^2]=\sigma^2+\mu^2$. You may replace it by the variance only after centering."""),
 dict(intro="A sequence of characteristic functions can converge at every frequency and still fail to describe a probability law. The decisive check is continuity of the limit at zero.",
- concept="Two ways to show convergence in law",rule=r"""By definition $X_n\xrightarrow{d}X$ when $F_{X_n}(x)\to F_X(x)$ at every continuity point of $F_X$. Lévy’s continuity theorem gives an equivalent test for a specified target.
+ concept="Two ways to show convergence in law",rule=r"""Here $X_n$ is the nth variable in a sequence and $X$ is a proposed limit. For any variable $Y$, the [[cdf|CDF]] $F_Y(x)=\mathbb P(Y\le x)$ measures probability up to a cutoff $x$. We say $X_n$ [[weak|converges in distribution]] to $X$, written $X_n\xrightarrow{d}X$, when $F_{X_n}(x)\to F_X(x)$ at every continuity point of $F_X$. Lévy’s continuity theorem gives an equivalent test for a specified target.
 $$X_n\xrightarrow{d}X\iff \varphi_{X_n}(t)\to\varphi_X(t)\quad\forall t\in\mathbb R.$$
 If all you know is a pointwise limit $\varphi$, verify that it is continuous at zero. Then it is a CF, and the laws converge to the law it identifies.""",
- lab="One sequence converges, the other escapes",prompt=r"""Both curves show characteristic functions. Compare normal variables whose variance shrinks with those whose variance grows. Watch the height at $t=0$, then at a fixed nonzero frequency.""",
+ lab="One sequence converges, the other escapes",prompt=r"""A [[normal|normal variable]] with mean zero and variance $v$ has CF $e^{-vt^2/2}$. The switch chooses $v=n$ or $v=1/n$. At $t=0$ both give 1. At $t=1$ and $n=4$, compare $e^{-2}$ with $e^{-1/8}$. Move $n$ to see which limit stays continuous at zero.""",
  more=[
  ("A CDF can fail at a jump",r"""Let $X_n=1/n$ and $X=0$ be constants. For every fixed $x<0$ both CDFs equal zero. For fixed $x>0$ both eventually equal one. At $x=0$ the CDFs disagree for every $n$, since $F_{X_n}(0)=0$ and $F_X(0)=1$. This is allowed because the limit jumps at zero."""),
  ("Why the forward direction works",r"""Convergence in distribution gives convergence of expectations against bounded continuous test functions. For fixed $t$, apply this to $\cos(tx)$ and $\sin(tx)$ and combine their limits. There is no requirement that the $X_n$ be independent.""")],
  proof="Find a pointwise limit that fails",steps=[
  ("Write down the CF",r"""Take $X_n\sim N(0,n)$ with variance $n$. The normal formula gives $\varphi_{X_n}(t)=e^{-nt^2/2}$."""),
- ("Split zero from nonzero frequencies",r"""At $t=0$, the value is always 1. For every fixed $t\ne0$, the exponent tends to $-\infty$. The pointwise limit is $\mathbf 1_{\{t=0\}}$."""),
+ ("Split zero from nonzero frequencies",r"""At $t=0$, the value is always 1. For every fixed $t\ne0$, the exponent tends to $-\infty$. The pointwise limit is the [[indicator|indicator]] $\mathbf 1_{\{t=0\}}$, equal to 1 only at zero."""),
  ("Rule out a limiting law",r"""The limit jumps at zero. Every characteristic function is continuous there. If a weak limit existed, Lévy’s theorem would identify this discontinuous function as its CF, a contradiction.""")],
  trap=r"""For CDFs, inspect continuity points of the limiting CDF. For CFs, check convergence at every real $t$. The continuity condition at zero concerns the limiting CF."""),
 dict(intro="The average of independent observations with a common integrable law concentrates around the population mean. The characteristic function proof still works with infinite variance.",
- concept="What the weak law promises",rule=r"""The variables $X_1,X_2,\ldots$ are i.i.d. when they have the same distribution and their generated σ-algebras are mutually independent. Assume $\mathbb E|X_1|<\infty$ and write $\mu=\mathbb E[X_1]$. Then
+ concept="What the weak law promises",rule=r"""The weak law of large numbers (WLLN) concerns the average of $n$ draws. Write [[iid|i.i.d.]] for independent and identically distributed. Each draw has the same law, and learning the other draws gives no information about this one. Assume $\mathbb E|X_1|<\infty$ and let $\mu=\mathbb E[X_1]$ be the population mean. The [[sample|sample mean]] satisfies
 $$\bar X_n=\frac1n\sum_{j=1}^n X_j\xrightarrow{P}\mu.$$
 This means $\mathbb P(|\bar X_n-\mu|>\varepsilon)\to0$ for every fixed $\varepsilon>0$.""",
- lab="How often does the mean miss?",prompt=r"""Toss a fair coin $n$ times in each of 500 experiments. The lines show five running means. The shaded band is the interval within $\varepsilon$ of 0.5. Increase $n$ and check how many of all 500 final means fall outside.""",
+ lab="How often does the mean miss?",prompt=r"""Code a fair toss as a [[bernoulli|Bernoulli]] draw with $p=1/2$. Heads gives 1 and tails gives 0, so the sum counts heads and the mean is their fraction. For heads, tails, heads, the running means are $1,1/2,2/3$. The lines show five runs from 500 independent experiments. The shaded band is the interval within $\varepsilon$ of 0.5. Increase $n$ and check how many of all 500 final means fall outside.""",
  more=[
  ("Why inspect the CF near zero?",r"""Lévy requires every fixed $t$, but the argument of each factor is $t/n$. As $n$ grows, that argument approaches zero for any fixed frequency. The linear Taylor expansion is enough because there are $n$ factors."""),
  ("Constant limits are special",r"""If $W_n\xrightarrow{d}c$ for a constant $c$, evaluate the CDFs at $c-\varepsilon$ and $c+\varepsilon$. Both are continuity points of the limiting CDF.
@@ -84,14 +91,14 @@ $$\varphi_{\bar X_n}(t)=\left[1+\frac{i\mu t}{n}+o(1/n)\right]^n.$$"""),
  ("Upgrade to convergence in probability",r"""The limit is constant, so the two CDF bounds above give $\bar X_n\xrightarrow{P}\mu$ for any integrable i.i.d. population.""")],
  trap=r"""A single running mean can move farther away on the next toss. The WLLN concerns the probability of a fixed-size error at sample size $n$. It does not require monotone improvement."""),
 dict(intro="The observations are independent, but every squared residual contains the same sample mean. Rewriting the estimator around the population mean restores an i.i.d. average.",
- concept="Separate the average from the error", rule=r"""Let $X_j$ be i.i.d. with $\mathbb E[X_1^2]<\infty$. Using the denominator $n$ from the lecture, expand to get the exact identity
+ concept="Separate the average from the error", rule=r"""Let $X_j$ be [[iid|i.i.d.]] observations with finite second moment. The population [[variance|variance]] $\sigma^2$ is the average squared distance to the true mean $\mu$. Estimate it by averaging the squared residuals $X_j-\bar X_n$ around the observed mean. The hat on $\widehat\sigma_n^2$ marks the estimate. Using divisor $n$ gives
 $$\widehat\sigma_n^2=\frac1n\sum_{j=1}^n(X_j-\bar X_n)^2$$
 $$=\frac1n\sum_{j=1}^n(X_j-\mu)^2-(\bar X_n-\mu)^2.$$
 The first term is an average of i.i.d. variables. The second is the cost of estimating the center.""",
- lab="Change the center of the residuals",prompt=r"""Use the same sample from a standard normal population. Switch between distances from the true mean and distances from the sample mean. The difference in average squared distance is exactly the squared error of the sample mean.""",
+ lab="Change the center of the residuals",prompt=r"""For data 1 and 3 with population mean 0, the observed mean is 2. The average squared distance to 0 is $(1+9)/2=5$. Around 2 it is $(1+1)/2=1$. The drop is $2^2=4$. Now switch centers on a simulated [[normal|standard normal]] sample, whose population mean is 0 and variance is 1.""",
  more=[
  ("A useful estimator pattern",r"""Suppose $\widehat\theta_n=n^{-1}\sum_{j=1}^n g(X_j)+R_n$ for a fixed measurable $g$. If $\mathbb E|g(X_1)|<\infty$, $\mathbb E g(X_1)=\theta$ and $R_n\xrightarrow{P}0$, then $\widehat\theta_n\xrightarrow{P}\theta$. The remainder can depend on the data."""),
- ("Connect to the influence function notation",r"""For variance, the centered form uses $\mathrm{IF}(x)=(x-\mu)^2-\sigma^2$. Then
+ ("Connect to the influence function notation",r"""The [[influence|influence function]] measures one observation’s contribution to the centered error. For variance, the centered form uses $\mathrm{IF}(x)=(x-\mu)^2-\sigma^2$. Then
 $$\widehat\sigma_n^2-\sigma^2=\frac1n\sum_j\mathrm{IF}(X_j)-(\bar X_n-\mu)^2.$$
 Here $\mathbb E[\mathrm{IF}(X_1)]=0$. The parameter belongs on the left when the summand is centered. A useful small remainder must be established for the estimator in question.""")],
  proof="Prove consistency of the sample variance",steps=[
@@ -101,10 +108,10 @@ Here $\mathbb E[\mathrm{IF}(X_1)]=0$. The parameter belongs on the left when the
  ("Combine the terms",r"""By Slutsky’s theorem $\widehat\sigma_n^2\xrightarrow{P}\sigma^2-0=\sigma^2$. The same conclusion holds with denominator $n-1$ since $n/(n-1)\to1$.""")],
  trap=r"""The WLLN needs only $\mathbb E|Y_1|<\infty$. Requiring $Y_1$ to have finite variance would introduce an unnecessary fourth moment condition on $X_1$."""),
 dict(intro="How can the sample mean approach a constant and still look normal? Magnifying the error by the square root of the sample size reveals the fluctuations that survive.",
- concept="Center and scale the error",rule=r"""Assume i.i.d. observations with mean $\mu$ and $0<\sigma^2<\infty$. The classical central limit theorem states
+ concept="Center and scale the error",rule=r"""For $n$ [[iid|i.i.d.]] observations with mean $\mu$ and finite positive variance $\sigma^2$, let $\bar X_n$ be their sample mean. Subtract $\mu$ to measure its error. Divide by the [[root|standard error]] $\sigma/\sqrt n$ to measure that error in units of its usual spread. The central limit theorem (CLT) gives
 $$Z_n=\frac{\sqrt n(\bar X_n-\mu)}{\sigma}\xrightarrow{d}N(0,1).$$
-The unscaled mean approaches $\mu$. Its standard deviation is $\sigma/\sqrt n$, so dividing the error by that quantity keeps its variance at one.""",
- lab="Make a normal curve from skewed data",prompt=r"""Draw 4,000 independent samples from an exponential law with mean 1 and variance 1. Each sample has size $n$. Compare the histogram of the means with the histogram of their standardized errors.""",
+The arrow means [[weak|convergence in distribution]]. $N(0,1)$ is the standard normal law with mean zero and variance one. The unscaled mean approaches $\mu$. Its standard deviation is $\sigma/\sqrt n$, so dividing the error by that quantity keeps its variance at one.""",
+ lab="Make a normal curve from skewed data",prompt=r"""Each draw is a nonnegative waiting time from the rate-one [[exponential|exponential distribution]]. Its mean and variance are both 1, and $\mathbb P(X>x)=e^{-x}$ for $x\ge0$. Each of 4,000 samples contributes one mean. At $n=4$, a mean of 1.5 becomes the standardized error $2(1.5-1)=1$. Switch views to see how the bars change. A bar’s area gives its sample fraction.""",
  more=[
  ("Why a square root?",r"""With $Y_j=(X_j-\mu)/\sigma$, the mean of $Y_j$ is zero and its variance is one. The variance of the sum is $n$. Dividing by $\sqrt n$ gives variance one. The same scale makes the quadratic Taylor term of size $1/n$, just large enough to survive the $n$th power."""),
  ("What can be approximated?",r"""For large $n$, the CLT suggests $\bar X_n$ is approximately $N(\mu,\sigma^2/n)$. For normal observations this formula is exact for every $n$. With a skewed population, the finite-sample distribution can still have a visible tail.""")],
@@ -156,14 +163,15 @@ $$[\cos(t/n)]^n\to1$$
 $$[\cos(t/\sqrt n)]^n\to e^{-t^2/2}$$
 In the first case the total quadratic contribution is order $1/n$. In the second it survives. Lévy gives a constant zero and a standard normal respectively."""),
 (0,"Find the missing MGF hypothesis.",r"Suppose $Y\ge1$ and $\mathbb P(Y>y)=1/y$ for $y\ge1$. Put $X=-Y$. Show that all positive MGF arguments give finite values even though the first absolute moment is infinite.",r"Bound $e^{tX}$ for positive $t$ and use the tail integral for $Y$.",r"""For $t>0$, $e^{tX}=e^{-tY}\le1$. Yet $\mathbb E|X|=1+\int_1^\infty y^{-1}\,dy=\infty$. A positive argument controls only the right tail. Finiteness on an open interval around zero controls both tails."""),
-(4,"Prove the tower property from the definition.",r"Photo 3 review. If $Y\in L^1$ and $\mathcal G\subseteq\mathcal H$, prove $\mathbb E[\mathbb E(Y\mid\mathcal H)\mid\mathcal G]=\mathbb E(Y\mid\mathcal G)$ almost surely.",r"Test the defining identity against any event in the smaller σ-algebra.",r"""Let $U=\mathbb E[Y\mid\mathcal H]$ and $V=\mathbb E[Y\mid\mathcal G]$. For every $A\in\mathcal G$, we also have $A\in\mathcal H$. Hence
+(4,"Prove the tower property from the definition.",r"Let $Y$ be integrable, so $Y\in L^1$. The [[sigmafield|σ-algebras]] $\mathcal G$ and $\mathcal H$ represent available information. [[conditional|Conditioning]] on $\mathcal G$ means averaging using only that information. If $\mathcal G\subseteq\mathcal H$, prove $\mathbb E[\mathbb E(Y\mid\mathcal H)\mid\mathcal G]=\mathbb E(Y\mid\mathcal G)$ almost surely.",r"Test the defining identity against any event in the smaller σ-algebra.",r"""Let $U=\mathbb E[Y\mid\mathcal H]$ and $V=\mathbb E[Y\mid\mathcal G]$. For every $A\in\mathcal G$, we also have $A\in\mathcal H$. Hence
 $$\mathbb E[U\mathbf1_A]=\mathbb E[Y\mathbf1_A]=\mathbb E[V\mathbf1_A].$$
-Since $V$ is integrable and $\mathcal G$-measurable, it satisfies the defining conditions for $\mathbb E[U\mid\mathcal G]$. Uniqueness gives equality almost surely.""")]
+Since $V$ is integrable and $\mathcal G$-measurable, it satisfies the defining conditions for $\mathbb E[U\mid\mathcal G]$. Uniqueness gives equality almost surely.""","conditional")]
 # Convert the curated TeX expressions into self-contained native MathML.
 from continuation import extend
 from corrections import corrections
+from definitions import terms, guides
 extend(notes,checks,recalls)
-data=[notes,checks,recalls,corrections]
+data=[notes,checks,recalls,corrections,terms,guides]
 math=re.compile(r'\$\$[^$]+?\$\$|\$[^$]+?\$')
 all_m=[]
 def walk(obj,fn):
@@ -183,6 +191,15 @@ for s,html in zip(all_m,blocks):
  html=re.sub(r'<annotation .*?</annotation>','',html)
  if s.startswith('$$'):html='<span class="eq">'+html+'</span>'
  mapping[s]=html
-compiled=walk(data,lambda s:math.sub(lambda m:mapping[m[0]],s).replace('\n',' '))
-Path('dist/content.js').write_text(Path('topics.js').read_text()+'\nconst [notes,checks,recalls,corrections]='+json.dumps(compiled,ensure_ascii=False,indent=1)+';\n')
+def term_link(match):
+ key,label=match.groups()
+ if key not in terms:raise ValueError('Unknown definition: '+key)
+ return f'<button type="button" class="term" data-term="{key}" aria-haspopup="dialog">{label}</button>'
+
+def compile_text(txt):
+ txt=re.sub(r'\[\[([a-z]+)\|([^\[\]$<>]+)\]\]',term_link,txt)
+ return math.sub(lambda m:mapping[m[0]],txt).replace('\n',' ')
+
+compiled=walk(data,compile_text)
+Path('dist/content.js').write_text(Path('topics.js').read_text()+'\nconst [notes,checks,recalls,corrections,terms,guides]='+json.dumps(compiled,ensure_ascii=False,indent=1)+';\n')
 print(len(all_m),'expressions')

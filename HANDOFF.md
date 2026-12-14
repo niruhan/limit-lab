@@ -32,6 +32,8 @@ The local site has 21 lessons with interactive examples, guided proofs and exam 
 | `topics.js` | Lesson IDs, order, titles, source page references, estimated minutes and chart colors |
 | `content.py` | Authoring source for explanations, equations, guided proofs, checks and written prompts |
 | `continuation.py` | CLT supplement and lessons 7–21. Each block separates fields with a line of three dashes |
+| `definitions.py` | Searchable terms, aliases and the meaning of symbols in each lesson |
+| `dist/definitions.js` | Lesson symbol keys, definition lookup and the Bernoulli outcome table |
 | `corrections.py` | Note checks linked to photos and permanent lesson IDs |
 | `dist/labs.js` | Experiments and thumbnails for lessons 7–21 keyed by lesson ID |
 | `revision.typ` | Typst source for `dist/SS9657_Convergence_02.pdf` |
@@ -45,6 +47,8 @@ The local site has 21 lessons with interactive examples, guided proofs and exam 
 | `dist/SS9657_Convergence_01.pdf` | First two pages of short notes plus practice and answers |
 
 ## Add the next batch
+
+Introduce each new variable or distribution in the text where it first appears. Add a matching guide in `definitions.py` for “Symbols in this lesson”. In prose, write `[[bernoulli|Bernoulli trial]]` to open a specific definition and include its key in the guide. Keep interactive links out of answer buttons. A written prompt can specify a definition key in its optional sixth field when it needs a different reference from the lesson.
 
 1. Read the new notes carefully. Map sections to their source pages, identify missing assumptions, and distinguish extra teaching examples from lecture content. Preserve correct theorem conditions and notation.
 2. Append stable IDs in `topics.js`. Follow the `lesson()` format in `continuation.py`. Each check stores the correct answer first and the browser shuffles choices. The final field supplies a written prompt and hint. The guided proof is reused as the solution.
@@ -61,6 +65,7 @@ Python 3 and Pandoc on PATH are required to regenerate MathML. The prebuilt site
 python3 content.py
 node verify.cjs
 node --check dist/app.js
+node --check dist/definitions.js
 node --check dist/plots.js
 node --check dist/labs.js
 node --check dist/content.js
