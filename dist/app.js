@@ -1,7 +1,7 @@
 const main=$('#main'),modal=$('#modal')
 const I=(name,fill=false)=>'<svg aria-hidden="true" class="ico '+name.toLowerCase()+'" viewBox="0 0 24 24" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>'
 const read=()=>{try{return JSON.parse(localStorage.getItem('limitlab-v1'))||{}}catch{return {}}}
-const state={saved:[],done:[],last:null,scores:[],...read()}
+const state={saved:[],done:[],last:null,scores:[],plan:{},...read()}
 let localFail=false
 function storeState(){try{localStorage.setItem('limitlab-v1',JSON.stringify(state))}catch{localFail=true;toast('Storage unavailable. Progress will last for this tab only.')}}
 let alertTimer
@@ -13,12 +13,17 @@ function setTheme(){
  redraw()
 }
 function header(current){
- let nav=[['home','Overview','LayoutGrid'],['practice','Practice','Layers'],['formulas','Formula sheet','Sigma'],['saved','Saved','Bookmark']]
+ let nav=[['home','Overview','LayoutGrid'],['plan','Study plan','CalendarDays'],['practice','Practice','Layers'],['formulas','Formula sheet','Sigma'],['saved','Saved','Bookmark']]
  $('#top').innerHTML='<div class="frame toprow"><a class="brand" href="#home"><img src="mark.svg" alt="">Limit Lab</a><nav aria-label="Study tools">'+nav.map(([route,name,icon])=>'<a href="#'+route+'" class="navlink '+(current==route?'active" aria-current="page':'')+'">'+I(icon)+name+'</a>').join('')+'</nav><div class="toptools"><span class="exam">'+I('CalendarDays')+'<span>Exam · Dec 21</span></span><button type="button" class="iconbtn theme" aria-label="Use '+(tone()?'dark':'light')+' mode">'+I(tone()?'Moon':'Sun')+'</button></div></div>'
  $('.theme').onclick=setTheme
 }
 const nLabel=i=>('0'+(i+1)).slice(-2)
 const isDone=i=>state.done.includes(lessons[i].id)
+function setLessonDone(i,done){
+ const id=lessons[i].id
+ if(done!==isDone(i))state.done=done?state.done.concat(id):state.done.filter(key=>key!==id)
+}
+main.addEventListener('change',e=>{if(e.target.matches('input[data-plan-key]'))onPlanChange(e.target)})
 const saveBtn=(i)=>'<button type="button" class="iconbtn save" data-save="'+i+'" aria-label="Save '+lessons[i].name+'" aria-pressed="'+state.saved.includes(lessons[i].id)+'">'+I('Bookmark')+'</button>'
 const cssTone=l=>'--dark:'+l.c+';--day:'+l.l
 function progress(){let count=lessons.filter((l,i)=>isDone(i)).length;return '<div class="progress"><span>'+count+' of '+lessons.length+' complete</span><div class="pips" aria-hidden="true">'+lessons.map((l,i)=>'<i class="'+(isDone(i)?'on':'')+'"></i>').join('')+'</div></div>'}
@@ -72,6 +77,7 @@ function home(){
  const last=lessons.findIndex(l=>l.id==state.last&&!state.done.includes(l.id)),next=last>=0?last:lessons.findIndex((l,i)=>!isDone(i))
  const resume=!!state.last||state.done.length>0
  main.innerHTML='<section class="hero"><div class="frame hero-in"><div class="hero-copy"><div class="tag">SS 9657 <span class="dot"></span> Notes 1–61</div><h1>Convergence</h1><p>Explore convergence, test the limits of each theorem, and practice the proofs.</p><div class="actions"><a href="'+linkTo(Math.max(0,next))+'" class="btn primary">'+I('Play',true)+(next<0?'Review lessons':resume?'Resume learning':'Start learning')+'</a><a href="#quiz/quick" class="btn">'+I('Shuffle')+'Quick quiz</a></div></div><figure class="demo"><canvas id="terrain" role="img"></canvas><figcaption class="hero-ctrl"><button id="run" class="run" aria-label="Animate sample size">'+I('Play',true)+'</button><label for="sample">Sample size</label><input type="range" id="sample" min="1" max="64" value="'+heroN+'"><output for="sample" id="sampleNum">n = '+heroN+'</output><button class="iconbtn info" title="About this graph" aria-label="About this graph" data-action="model">'+I('Info')+'</button></figcaption></figure></div></section><section class="frame" aria-label="Study path"><div class="between lesson-bar"><h2>Study path</h2>'+progress()+'</div><div class="grid">'+lessons.map(card).join('')+'</div></section>'
+ $('.lesson-bar').insertAdjacentHTML('beforebegin',planSummary())
  studyPath()
  const inp=$('#sample'),run=$('#run')
  let time=0,playing=false
@@ -111,16 +117,17 @@ document.addEventListener('click',e=>{
 function render(scroll=true){
  if(modal.open)modal.close()
  cleanup();drawPage=()=>{};cleanup=()=>{}
- const [page,arg]=location.hash.slice(1).split('/')
- header(page==='corrections'?'formulas':['saved','formulas','practice'].includes(page)?page:['quiz','recall'].includes(page)?'practice':'home')
+ const [page,arg,date]=location.hash.slice(1).split('/')
+ header(page==='corrections'?'formulas':['saved','formulas','practice','plan'].includes(page)?page:['quiz','recall'].includes(page)?'practice':'home')
  const i=lessons.findIndex(l=>l.id===arg)
  if(page=='lesson'&&i>=0)lesson(i)
+ else if(page=='plan')studyPlan(arg)
  else if(page=='saved')saved()
  else if(page=='formulas')formulas()
  else if(page=='corrections')checkNotes()
  else if(page=='practice')practice()
  else if(page=='quiz')startQuiz(arg)
- else if(page=='recall')recall(arg)
+ else if(page=='recall')recall(arg,planDay(date))
  else home()
  document.title=($('h1')?.textContent||'Convergence')+' · Limit Lab'
  if(scroll){window.scrollTo(0,0);main.focus({preventScroll:true})}
@@ -149,6 +156,8 @@ function lesson(i){
  note.more.map(([name,txt])=>'<section class="concept"><h2>'+name+'</h2><div class="prose">'+txt+'</div></section>').join('')+
  '<section class="proof"><div class="between ref-row"><div class="minilabel">'+I('PencilLine')+'Guided proof</div>'+definitionButton(l.id)+'</div><h2>'+note.proof+'</h2><ol class="steps" aria-live="polite"></ol><div class="between proof-actions"><button id="showOne" class="btn slim">Next step</button><button id="allSteps" class="textbtn">Show all steps</button></div></section>'+
  '<section class="trap"><h3>'+I('Lightbulb')+'Exam reminder</h3><div class="prose">'+note.trap+'</div></section>'+lessonFlags(l.id)+'<section class="review"><span class="minilabel">Check your understanding</span><div id="lessonTest"></div></section><div class="end between"><button class="btn" id="mark"></button><a class="btn primary" href="'+(i<lessons.length-1?linkTo(i+1):'#practice')+'">'+(i<lessons.length-1?'Next lesson':'Practice all topics')+'</a></div><a href="#home" class="textbtn mobile-home">'+I('LayoutGrid')+'Study path</a></article></div>'
+ const day=lessonDay(i)
+ if(day) $('.end').insertAdjacentHTML('beforebegin','<div class="lesson-plan">'+readiness(i)+planReturn(day)+'</div>')
  const key=$('.symbol-key')
  key.ontoggle=()=>{if(key.open)fitMath(key)}
  const rail=$('.toc-list'),current=$('.toc .chosen')
@@ -169,7 +178,7 @@ function lesson(i){
  mark()
  $('#mark').onclick=()=>{
   const was=isDone(i)
-  state.done=was?state.done.filter(id=>id!==l.id):state.done.concat(l.id)
+  setLessonDone(i,!was)
   $('.toc .progress').outerHTML=progress();$('.toc .chosen span').innerHTML=was?nLabel(i):I('CircleCheck')
   mark();toast(was?'Lesson marked incomplete':state.done.length===lessons.length?'Study path complete':'Lesson complete');storeState()
  }
@@ -249,15 +258,16 @@ function practice(){
 }
 function startQuiz(type,items){
  const unit=/^unit-\d+$/.test(type)?Number(type.slice(5)):-1
- const full=type==='full'||!!units[unit]
- const caption=items?'Review missed questions':units[unit]||(full?'Full review':'Quick quiz')
- const indices=lessons.map((l,i)=>i).filter(i=>!units[unit]||lessons[i].unit===unit)
+ const day=planQuiz(type)
+ const full=type==='full'||!!units[unit]||!!day
+ const caption=items?'Review missed questions':day?'Dec '+day.date+' · '+day.label:units[unit]||(full?'Full review':'Quick quiz')
+ const indices=day?quizIndices(day):lessons.map((l,i)=>i).filter(i=>!units[unit]||lessons[i].unit===unit)
  const chosen=full?indices:shuffled(indices).slice(0,6)
  const queue=shuffled(items||chosen.flatMap(i=>(full?checks[i]:[shuffled(checks[i])[0]]).map(q=>({q,i}))))
  let position=0,missed=[],correct=0
  const show=()=>{
   const item=queue[position]
-  main.innerHTML='<section class="frame test"><div class="between"><span class="tag">Practice</span><a class="textbtn" href="#practice">Exit quiz</a></div><h1>'+caption+'</h1><div class="between tracker"><span>Question '+(position+1)+' of '+queue.length+'</span><span>'+correct+' correct</span></div><progress value="'+position+'" max="'+queue.length+'"></progress><div class="problem"><div class="between ref-row"><div class="minilabel">'+lessons[item.i].name+'</div>'+definitionButton(lessons[item.i].id)+'</div><div id="question"></div><div id="continuation"></div></div></section>'
+  main.innerHTML='<section class="frame test"><div class="between"><span class="tag">Practice</span><a class="textbtn" href="'+(day?planLink(day):'#practice')+'">Exit quiz</a></div><h1>'+caption+'</h1><div class="between tracker"><span>Question '+(position+1)+' of '+queue.length+'</span><span>'+correct+' correct</span></div><progress value="'+position+'" max="'+queue.length+'"></progress><div class="problem"><div class="between ref-row"><div class="minilabel">'+lessons[item.i].name+'</div>'+definitionButton(lessons[item.i].id)+'</div><div id="question"></div><div id="continuation"></div></div></section>'
   mountQuestion($('#question'),item.q,(yes)=>{
    if(!yes)missed.push(item);else correct++
    $('.tracker span:last-child').textContent=correct+' correct';$('progress').value=position+1
@@ -268,25 +278,26 @@ function startQuiz(type,items){
   })
  }
  function results(){
+  if(day&&!items)recordPlanScore(day,queue,missed)
   state.scores.unshift({date:Date.now(),mode:caption,correct,total:queue.length});state.scores.length=Math.min(5,state.scores.length);storeState()
   main.innerHTML='<section class="frame test">'+inside(correct+' of '+queue.length+' correct',missed.length?'Review the explanations below, then try the missed questions again.':'You got every question right. Try reconstructing a proof from memory next.',caption+' · Results')+
-  '<div class="actions">'+(missed.length?'<button id="retry" class="btn primary">Retry missed ('+missed.length+')</button>':'<a class="btn primary" href="#recall">Practice proofs</a>')+'<a href="#practice" class="btn">All practice</a></div>'+missed.map(({i,q})=>'<article class="mistake"><h3>'+q[0]+'</h3><p class="success">'+q[1][0]+'</p><p>'+q[2]+'</p><a class="textbtn" href="'+linkTo(i)+'">'+I('BookOpen')+lessons[i].name+'</a></article>').join('')+'</section>'
+  '<div class="actions">'+(missed.length?'<button id="retry" class="btn primary">Retry missed ('+missed.length+')</button>':'<a class="btn primary" href="#recall">Practice proofs</a>')+(day?planReturn(day):'<a href="#practice" class="btn">All practice</a>')+'</div>'+missed.map(({i,q})=>'<article class="mistake"><h3>'+q[0]+'</h3><p class="success">'+q[1][0]+'</p><p>'+q[2]+'</p><a class="textbtn" href="'+linkTo(i)+'">'+I('BookOpen')+lessons[i].name+'</a></article>').join('')+'</section>'
   window.scrollTo(0,0)
   fitMath()
-  if(missed.length)$('#retry').onclick=()=>startQuiz('retry',missed)
+  if(missed.length)$('#retry').onclick=()=>startQuiz(type,missed)
  }
  show()
 }
-function recall(arg){
+function recall(arg,day){
  let pos=recalls[arg-1]?arg-1:0
  function show(){
   let [i,title,prompt,hint,solution,term]=recalls[pos]
-  main.innerHTML='<section class="frame test"><div class="between"><span class="tag">Practice</span><a class="textbtn" href="#practice">All practice</a></div><h1>Proof practice</h1><label class="proof-select">Choose a proof<select id="proofList">'+recalls.map((r,j)=>'<option value="'+j+'" '+(pos===j?'selected':'')+'>'+nLabel(j)+' · '+r[1]+'</option>').join('')+'</select></label><div class="select-row">'+recalls.map((r,j)=>'<button aria-label="Prompt '+(j+1)+'" aria-pressed="'+(j===pos)+'">'+(j+1)+'</button>').join('')+'</div><article class="problem"><div class="between ref-row"><div class="minilabel">Prompt '+(pos+1)+' of '+recalls.length+'</div>'+definitionButton(lessons[i].id,'Definitions',term)+'</div><h2>'+title+'</h2><div class="prose">'+prompt+'</div><details><summary>Hint '+I('ChevronDown')+'</summary><div class="prose">'+hint+'</div></details><details><summary>Worked solution '+I('ChevronDown')+'</summary>'+(solution?'<div class="prose">'+solution+'</div>':'<ol class="steps">'+proofHTML(notes[i].steps)+'</ol>')+'</details><div class="between recall-ctrl"><button class="btn" id="prev" '+(!pos?'disabled':'')+'>Previous</button><button class="btn primary" id="next">'+(pos===recalls.length-1?'Finish':'Next prompt')+'</button></div></article></section>'
+  main.innerHTML='<section class="frame test"><div class="between"><span class="tag">Practice</span>'+(day?planReturn(day):'<a class="textbtn" href="#practice">All practice</a>')+'</div><h1>Proof practice</h1><label class="proof-select">Choose a proof<select id="proofList">'+recalls.map((r,j)=>'<option value="'+j+'" '+(pos===j?'selected':'')+'>'+nLabel(j)+' · '+r[1]+'</option>').join('')+'</select></label><div class="select-row">'+recalls.map((r,j)=>'<button aria-label="Prompt '+(j+1)+'" aria-pressed="'+(j===pos)+'">'+(j+1)+'</button>').join('')+'</div><article class="problem"><div class="between ref-row"><div class="minilabel">Prompt '+(pos+1)+' of '+recalls.length+'</div>'+definitionButton(lessons[i].id,'Definitions',term)+'</div><h2>'+title+'</h2><div class="prose">'+prompt+'</div><details><summary>Hint '+I('ChevronDown')+'</summary><div class="prose">'+hint+'</div></details><details><summary>Worked solution '+I('ChevronDown')+'</summary>'+(solution?'<div class="prose">'+solution+'</div>':'<ol class="steps">'+proofHTML(notes[i].steps)+'</ol>')+'</details><div class="between recall-ctrl"><button class="btn" id="prev" '+(!pos?'disabled':'')+'>Previous</button><button class="btn primary" id="next">'+(pos===recalls.length-1?'Finish':'Next prompt')+'</button></div></article></section>'
   $$('details').forEach(el=>el.addEventListener('toggle',()=>{if(el.open)fitMath()}))
-  function go(k){pos=k;history.replaceState(null,'','#recall/'+(k+1));show();window.scrollTo(0,0);main.focus({preventScroll:true})}
+  function go(k){pos=k;history.replaceState(null,'','#recall/'+(k+1)+(day?'/'+day.date:''));show();window.scrollTo(0,0);main.focus({preventScroll:true})}
   $('#proofList').onchange=e=>go(+e.target.value)
   $('#prev').onclick=()=>go(pos-1)
-  $('#next').onclick=()=>{if(pos===recalls.length-1)location.hash='practice';else go(pos+1)}
+  $('#next').onclick=()=>{if(pos===recalls.length-1)location.hash=day?planLink(day):'practice';else go(pos+1)}
   $$('.select-row button').forEach((b,k)=>b.onclick=()=>go(k))
   fitMath()
  }
@@ -294,5 +305,6 @@ function recall(arg){
 }
 
 $('.skip').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()}
+watchPlanDate()
 render()
 document.fonts.ready.then(redraw)

@@ -1,6 +1,6 @@
 const fs=require('node:fs'), assert=require('node:assert/strict')
 const read=f=>fs.readFileSync('dist/'+f,'utf8')
-const data=read('content.js'),app=read('app.js'),definitions=read('definitions.js')
+const data=read('content.js'),app=read('app.js'),definitions=read('definitions.js'),plan=read('plan.js')
 const api=Function(data+'\n'+read('plots.js')+'\n'+read('labs.js')+'\n'+definitions+
  '\nreturn {lessons,notes,checks,recalls,corrections,units,controls,labs,labControls,rng,Phi,binomialLaw,largestGap,terms,guides,searchText,searchDefinitions,outcomeTable}')()
 const {terms,guides,searchText,searchDefinitions,outcomeTable}=api
@@ -69,7 +69,47 @@ for(const [i,title,q,hint,answer,term] of recalls){
 }
 for(const [pages,id,type,title,body] of corrections)assert.ok(pages&&ids.includes(id)&&type&&title&&body)
 const icons=Function(read('icons.js')+';return icons')()
-for(const [_,name] of (app+definitions).matchAll(/\bI\('([A-Za-z]+)'/g))assert.ok(icons[name],name)
+for(const [_,name] of (app+definitions+plan).matchAll(/\bI\('([A-Za-z]+)'/g))assert.ok(icons[name],name)
+const planAPI=Function(data+'\n'+plan+`
+ const state={done:[],plan:{}}
+ const isDone=i=>state.done.includes(lessons[i].id)
+ return {state,studyDays,currentPlan,planQuiz,quizIndices,dayStatus,recordCheck,taskKey,recordPlanScore,readinessKey}
+`)()
+const {studyDays,currentPlan,planQuiz,quizIndices,dayStatus,recordCheck,taskKey,recordPlanScore,readinessKey,state}=planAPI
+assert.deepEqual(studyDays.flatMap(day=>day.indices),lessons.map((_,i)=>i))
+assert.deepEqual(studyDays.map(day=>day.indices.length),[4,4,4,3,3,3,0,0])
+assert.deepEqual(studyDays.map(day=>day.minutes),[300,300,300,300,300,300,300,30])
+for(const [now,date] of [['2026-12-12T12:00Z',14],['2026-12-15T04:59Z',14],['2026-12-15T05:00Z',15],['2026-12-20T10:00Z',20],['2026-12-22T18:00Z',21]])
+ assert.equal(currentPlan(new Date(now)).date,date)
+assert.equal(planQuiz('day-21'),null)
+assert.equal(planQuiz('quick'),null)
+for(const d of studyDays){
+ assert.equal(dayStatus(d).done,0)
+ const questions=d.tasks.find(t=>t.key==='quiz')
+ if(questions){
+  const day=planQuiz(questions.link.split('/')[1])
+  assert.equal(day,d)
+  const queue=quizIndices(d).flatMap(i=>checks[i].map(q=>({q,i})))
+  assert.equal(queue.length,d.date===20?63:3*d.indices.length)
+  recordPlanScore(d,queue,[queue[0]])
+  if(d.indices.length)assert.ok(!state.plan[readinessKey(d.indices[0],'quiz')])
+  assert.ok(state.plan[readinessKey(queue.at(-1).i,'quiz')])
+  assert.equal(dayStatus(d).done,1)
+ }
+ for(const t of d.tasks){
+  if(t.link?.startsWith('#recall/')){
+   const [,num,day]=t.link.split('/')
+   assert.equal(+day,d.date)
+   assert.ok(d.date===20||d.indices.includes(recalls[num-1][0]))
+  }
+  recordCheck(taskKey(d,t),true)
+ }
+ state.done.push(...d.indices.map(i=>lessons[i].id))
+ assert.ok(dayStatus(d).complete)
+ recordCheck(taskKey(d,d.tasks[0]),false)
+ assert.ok(!dayStatus(d).complete)
+}
+console.log('Verified the eight-day plan, Toronto date boundaries, lesson coverage, daily quizzes and checklist counts.')
 for(const [_,path] of read('index.html').matchAll(/(?:href|src)="([^"#?]+)/g))assert.ok(fs.existsSync('dist/'+path),path)
 for(const name of ['SS9657_Convergence_01.pdf','SS9657_Convergence_02.pdf']){
  assert.ok(app.includes(name)&&read(name).startsWith('%PDF-'))
