@@ -26,7 +26,7 @@ const lessons=[
  return {id,name,pages,min,short,unit,c,l}
 })
 
-const [notes,checks,recalls,corrections,terms,guides]=[
+const [notes,checks,recalls,corrections,terms,guides,paper]=[
  [
   {
    "intro": "A <button type=\"button\" class=\"term\" data-term=\"variable\" aria-haspopup=\"dialog\">random variable</button> turns an outcome into a number. A characteristic function (CF) turns that number into a point on a circle, then averages the points using their probabilities.",
@@ -127,6 +127,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "A distribution can have no mean at all. Can its characteristic function still be free of jumps? Uniform continuity gives that guarantee without requiring any moments.",
     "idea": "Rotating a point does not change its distance from zero. Factor out the rotation that depends on <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>t</mi></semantics></math> and bound the remaining displacement by the diameter of the circle.",
     "connections": "<a class=\"lesson-ref-link\" href=\"#lesson/levy\">Lesson 3</a> uses continuity at zero to reject an impossible limit. <a class=\"lesson-ref-link\" href=\"#lesson/moments\">Lesson 2</a> asks a stronger question about slopes, where the size of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>X</mi></semantics></math> matters."
+   },
+   "start": {
+    "hook": "How could you recognize a distribution without listing all its possible values? Imagine running a test on every output of a randomized program and keeping the average result.",
+    "example": "Suppose a request succeeds 1 time in 4 on average. Encode success as <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>X</mi><mo>=</mo><mn>1</mn></mrow></semantics></math> and failure as <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>X</mi><mo>=</mo><mn>0</mn></mrow></semantics></math>. Choose an angle <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>t</mi></semantics></math> and turn an arrow by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>t</mi><mi>X</mi></mrow></semantics></math> radians from the right. Take <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>t</mi><mo>=</mo><mi>π</mi></mrow></semantics></math>, a half turn. A failure leaves the arrow pointing right at <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>+</mo><mn>1</mn></mrow></semantics></math>. A success sends it left to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>−</mo><mn>1</mn></mrow></semantics></math>. The average position is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mfrac displaystyle=\"false\"><mn>3</mn><mn>4</mn></mfrac><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>+</mo><mfrac displaystyle=\"false\"><mn>1</mn><mn>4</mn></mfrac><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mo>−</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mfrac displaystyle=\"false\"><mn>1</mn><mn>2</mn></mfrac></mrow></semantics></math>.",
+    "question": "Where does the average land for an even split?",
+    "answer": "At zero. The arrows point in opposite directions with equal weights. Changing <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>t</mi></semantics></math> gives a new test. Together the answers for all real <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>t</mi></semantics></math> determine the entire distribution.",
+    "read": "Read <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msup><mi>e</mi><mrow><mi>i</mi><mi>t</mi><mi>X</mi></mrow></msup></semantics></math> as the coordinates of one arrow and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>𝔼</mi></semantics></math> as a weighted average over possible outputs. The horizontal coordinate is the cosine and the vertical coordinate is the sine. The frequency <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>t</mi></semantics></math> is a setting you choose. The observation <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>X</mi></semantics></math> is random."
    }
   },
   {
@@ -208,6 +215,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "Every characteristic function equals 1 at zero, whatever the mean. As <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>t</mi></semantics></math> increases from zero, the point for <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>x</mi></semantics></math> starts moving vertically at rate <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>x</mi></semantics></math>. If we can average those rates, the vertical component of the slope tells us the mean.",
     "idea": "Differentiating an expectation means moving a limit through an average. That exchange needs a reason. We will bound the size of the difference quotient inside the expectation by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>X</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow></semantics></math> and use <button type=\"button\" class=\"term\" data-term=\"dct\" aria-haspopup=\"dialog\">dominated convergence</button>.",
     "connections": "<a class=\"lesson-ref-link\" href=\"#lesson/characteristic-functions\">Lesson 1</a> gives the circle picture. <a class=\"lesson-ref-link\" href=\"#lesson/weak-law\">Lesson 4</a> uses the linear term near zero for the sample mean. <a class=\"lesson-ref-link\" href=\"#lesson/clt\">Lesson 6</a> centers the observations, so the quadratic term takes over."
+   },
+   "start": {
+    "hook": "All characteristic functions give the same answer at zero. How can you tell two coins with different success probabilities apart? Watch what happens just after you turn the frequency dial.",
+    "example": "Encode heads as 1 and tails as 0. Only the heads arrow moves. For a tiny positive angle <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>u</mi></semantics></math>, its height <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>sin</mo><mi>u</mi></mrow></semantics></math> is close to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>u</mi></semantics></math>. With heads probability <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.8</mn></semantics></math>, the average height is about <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0.8</mn><mi>u</mi></mrow></semantics></math>. With probability <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.2</mn></semantics></math>, it is about <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0.2</mn><mi>u</mi></mrow></semantics></math>. The two curves start together but leave at different rates.",
+    "question": "At 0.01 radians, what height would you predict for a fair coin?",
+    "answer": "About <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0.5</mn><mo>×</mo><mn>0.01</mn><mo>=</mo><mn>0.005</mn></mrow></semantics></math>. Exactly half the probability moves, so the exact height is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mfrac displaystyle=\"false\"><mn>1</mn><mn>2</mn></mfrac><mo>sin</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>0.01</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. The slope at zero is the mean in this vertical direction.",
+    "read": "Taylor expansion means keeping a few local features of a curve. Its value, slope and curvature give the constant, linear and quadratic terms. A moment is an average of a power. Here <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>i</mi></semantics></math> is the imaginary unit, with <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>i</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><mn>1</mn></mrow></semantics></math>. Each derivative brings down <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>i</mi><mi>X</mi></mrow></semantics></math>, so at zero the <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math>th derivative reveals the <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math>th moment when <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><msup><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>X</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mi>k</mi></msup></mrow></semantics></math> is finite."
    }
   },
   {
@@ -247,6 +261,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "With each increase in variance, more probability escapes any fixed interval. A pointwise calculation alone could make us mistake the resulting function for a probability law.",
     "idea": "Check <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></semantics></math> separately from every fixed <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>t</mi><mo>≠</mo><mn>0</mn></mrow></semantics></math>. Then ask whether the limiting function is continuous at zero.",
     "connections": "<a class=\"lesson-ref-link\" href=\"#lesson/characteristic-functions\">Lesson 1</a> supplies the continuity test. <a class=\"lesson-ref-link\" href=\"#lesson/weak-law\">Lesson 4</a> and <a class=\"lesson-ref-link\" href=\"#lesson/clt\">Lesson 6</a> use the other side of Lévy’s theorem when the limiting function really is a CF."
+   },
+   "start": {
+    "hook": "Suppose each version of a simulator produces a different distribution. How could you tell whether the outputs are approaching a particular law?",
+    "example": "Ask what fraction of outputs fall at or below a cutoff <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>x</mi></semantics></math>. This is the cumulative distribution function, or CDF. Suppose version <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> always returns <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></semantics></math> and the target always returns 0. At cutoff <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.01</mn></semantics></math>, every version from 100 onward passes. At cutoff 0, none ever passes, although its output gets arbitrarily close to zero.",
+    "question": "Which cutoff creates the apparent contradiction?",
+    "answer": "Exactly zero. The target puts all its probability there, so its CDF jumps there. Moving a value by an arbitrarily small amount can flip a comparison at a jump. This is why the definition tests continuity points of the target.",
+    "read": "Keep two checks separate. For CDFs test each continuous cutoff of the limit. For characteristic functions test every fixed frequency. If you obtained a new function by taking a limit, continuity at zero ensures it describes a probability distribution."
    }
   },
   {
@@ -298,6 +319,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "A few very large observations can make the variance infinite. Does averaging still give a reliable estimate of the mean? The usual Chebyshev bound cannot answer that case.",
     "idea": "Independence turns the CF of the average into a power. As <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>t</mi><mi>/</mi><mi>n</mi></mrow></semantics></math> shrinks, keep the linear term and check that even <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> copies of the error vanish.",
     "connections": "Use the derivative from <a class=\"lesson-ref-link\" href=\"#lesson/moments\">Lesson 2</a> and Lévy’s theorem from <a class=\"lesson-ref-link\" href=\"#lesson/levy\">Lesson 3</a>. The limit is a constant, so we can conclude more than convergence in law. <a class=\"lesson-ref-link\" href=\"#lesson/probability-law\">Lesson 11</a> explains why this distinction matters."
+   },
+   "start": {
+    "hook": "If you benchmark a randomized algorithm, how many runs can you trust to give a representative average? First decide what counts as a bad estimate.",
+    "example": "Suppose each independent run succeeds with probability <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.7</mn></semantics></math>. Record success as 1 and failure as 0. The mean of the first <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> values is the observed success fraction. Allow an error of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.05</mn></semantics></math>. A batch with 62 successes out of 100 misses the allowed range because <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mn>0.62</mn><mo>−</mo><mn>0.7</mn><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>=</mo><mn>0.08</mn></mrow></semantics></math>.",
+    "question": "Does one bad batch of 100 runs contradict the law?",
+    "answer": "No. Imagine repeating the whole batch many times. The fraction of batches missing by more than <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.05</mn></semantics></math> estimates the error probability at size 100. The weak law says that probability tends to zero as the batch size grows.",
+    "read": "First fix any positive tolerance <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>ε</mi></semantics></math>. Then increase <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math>. The probability outside the band <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>μ</mi><mo>±</mo><mi>ε</mi></mrow></semantics></math> tends to zero. The proof below works even with infinite variance, provided the observations are i.i.d. and their absolute mean is finite."
    }
   },
   {
@@ -341,6 +369,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "In real data we center every observation using the same estimated mean. This ties the residuals together, so we cannot simply treat their squares as independent observations.",
     "idea": "Expand around the true mean <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>μ</mi></semantics></math>. This leaves an average of independent squares and a correction equal to the squared error of the sample mean.",
     "connections": "Apply the weak law from <a class=\"lesson-ref-link\" href=\"#lesson/weak-law\">Lesson 4</a> to both averages. <a class=\"lesson-ref-link\" href=\"#lesson/studentization\">Lesson 17</a> uses this consistency to replace an unknown scale by one computed from the data."
+   },
+   "start": {
+    "hook": "Two servers can have the same mean response time and very different reliability. How can you estimate the spread when you have to estimate the center from the same log?",
+    "example": "Take two response times, 10 and 14 milliseconds (ms). Their average is 12. The deviations from 12 are <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>−</mo><mn>2</mn></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>2</mn></semantics></math>. Squaring and averaging gives 4 square milliseconds. If the long-run mean were 11 instead, the same calculation around 11 would give <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo>+</mo><mn>9</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>/</mi><mn>2</mn><mo>=</mo><mn>5</mn></mrow></semantics></math>.",
+    "question": "Why is the second answer larger by exactly 1?",
+    "answer": "The centers differ by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>12</mn><mo>−</mo><mn>11</mn><mo>=</mo><mn>1</mn></mrow></semantics></math>. The average squared distance drops by the square of this difference when you center at the sample mean. The mixed term vanishes because the deviations from 12 add up to zero.",
+    "read": "The hat means estimated from data. This lesson divides by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math>. The identity below says that estimating the center subtracts a squared error that goes to zero. Using <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></semantics></math> instead multiplies the estimate by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mi>/</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>, which also leaves its limit unchanged."
    }
   },
   {
@@ -388,6 +423,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "The weak law tells us the error shrinks. How large is it typically, and what shape do the fluctuations have? Multiplying by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msqrt><mi>n</mi></msqrt></semantics></math> keeps the variance of the rescaled error fixed.",
     "idea": "Centering removes the linear CF term. Dividing each standardized draw by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msqrt><mi>n</mi></msqrt></semantics></math> makes its quadratic contribution of order <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></semantics></math>, just large enough to survive the product of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> factors.",
     "connections": "Combine the second derivative in <a class=\"lesson-ref-link\" href=\"#lesson/moments\">Lesson 2</a> with <a class=\"lesson-ref-link\" href=\"#lesson/levy\">Lesson 3</a>. Compare the <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></semantics></math> scaling in <a class=\"lesson-ref-link\" href=\"#lesson/weak-law\">Lesson 4</a>. <a class=\"lesson-ref-link\" href=\"#lesson/berry-esseen\">Lesson 9</a> then asks how accurate the normal approximation is."
+   },
+   "start": {
+    "hook": "Your benchmark average gets more accurate as you collect data. If you zoom in on the remaining error, what does its distribution look like?",
+    "example": "Suppose independent runs from the same distribution have mean 50 ms and standard deviation 10 ms. For 100 runs the mean has standard deviation <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>10</mn><mi>/</mi><msqrt><mn>100</mn></msqrt><mo>=</mo><mn>1</mn></mrow></semantics></math> ms. An observed mean of 52 is two standard errors above 50. The standard error is the standard deviation of the mean across repeated batches. Repeat this whole experiment and plot the resulting scores.",
+    "question": "What changes if you collect 400 runs?",
+    "answer": "The standard error halves to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.5</mn></semantics></math> ms. An observed mean of 51 now gives the same score of 2. Four times the data buys a factor of two in precision.",
+    "read": "Subtract the true mean to move the center to zero. Divide by the standard error to make the spread one. The central limit theorem predicts a bell-shaped distribution for these scores in the limit. It does not require individual latencies to have a normal distribution."
    }
   },
   {
@@ -436,6 +478,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "The mean may exist while the variance is infinite. A moment between orders one and two can still tell us how fast the error shrinks. For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi><mo>=</mo><mn>3</mn><mi>/</mi><mn>2</mn></mrow></semantics></math>, even multiplying the error by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msup><mi>n</mi><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow></msup></semantics></math> leaves a vanishing quantity.",
     "idea": "Subtract the constant and linear terms of the complex exponential. Bound the remaining error differently for small and large inputs, then use the available moment to justify taking a limit inside the expectation.",
     "connections": "At <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow></semantics></math> this recovers <a class=\"lesson-ref-link\" href=\"#lesson/weak-law\">Lesson 4</a>. At <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi><mo>=</mo><mn>2</mn></mrow></semantics></math> the quadratic term can survive, exactly as in <a class=\"lesson-ref-link\" href=\"#lesson/clt\">Lesson 6</a>. <a class=\"lesson-ref-link\" href=\"#lesson/stochastic-order\">Lesson 8</a> gives shorthand for these rates."
+   },
+   "start": {
+    "hook": "A few extremely long jobs can dominate a running time average. If the variance might be infinite, how much accuracy can you still guarantee?",
+    "example": "Take independent draws from the same distribution. Imagine magnifying the sample mean’s error on a graph. A finite mean lets us watch the error shrink without any zoom. If the average of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msup><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>X</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup></semantics></math> is finite, we can zoom by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msup><mi>n</mi><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow></msup></semantics></math> and still see the error vanish in probability. At <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>=</mo><mn>1000</mn></mrow></semantics></math> that zoom is 10.",
+    "question": "Does a zoom of 10 guarantee an error below 0.1 at 1,000 runs?",
+    "answer": "No. The statement describes a limit as the sample size increases. It supplies no numerical failure probability for a particular sample size. A finite sample guarantee would need more information.",
+    "read": "The exponent <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mi>r</mi></mrow></semantics></math> is the zoom power. At <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow></semantics></math> it is zero. As <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>r</mi></semantics></math> approaches 2 it approaches one half. The proof needs <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi><mo>&lt;</mo><mn>2</mn></mrow></semantics></math> because at the square-root scale the fluctuations can have a nonzero spread, as in <a class=\"lesson-ref-link\" href=\"#lesson/clt\">Lesson 6</a>."
    }
   },
   {
@@ -476,6 +525,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "A normal limit has unbounded support. We still need to know that extremely large values have uniformly small probability before multiplying by an estimation error.",
     "idea": "First choose how much tail probability you can tolerate. Find a wide interval for the limit law whose endpoints have no atoms. Only then use convergence of the CDFs at those endpoints.",
     "connections": "<a class=\"lesson-ref-link\" href=\"#lesson/clt\">Lesson 6</a> gives an example of a sequence with a weak limit. <a class=\"lesson-ref-link\" href=\"#lesson/slutsky\">Lesson 16</a> and <a class=\"lesson-ref-link\" href=\"#lesson/delta\">Lesson 18</a> use this bound to control products involving errors that vanish in probability."
+   },
+   "start": {
+    "hook": "Big O in algorithms compares costs with a scale. Here the cost can change on every run. We also have to say how often an unusually large value is allowed.",
+    "example": "Let <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>Z</mi></semantics></math> be a standard normal draw with mean zero and variance one. Compare <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>Z</mi></semantics></math> with <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>Z</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></semantics></math>. The first keeps the same spread, so a large fixed band catches nearly all draws. The second shrinks, so even a narrow fixed band eventually catches nearly all draws.",
+    "question": "Can a quantity be bounded in probability without going to zero?",
+    "answer": "Yes. The constant 5 always fits inside <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><mo>−</mo><mn>6</mn><mo>,</mo><mn>6</mn><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow></semantics></math>, so it is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>O</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. It never fits inside <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow></semantics></math>, so it is not <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>o</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. A standard normal draw illustrates the same distinction with unbounded possible values.",
+    "read": "For little-o, someone gives you the size cutoff and the chance of exceeding it must vanish. For big-O, someone gives you a small allowed probability and you choose a cutoff large enough. Divide by the proposed scale first, just as you would when comparing two running times."
    }
   },
   {
@@ -516,6 +572,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "Berry–Esseen gives an upper bound. Could a better universal rate be hiding behind a loose inequality? Even a fair coin, which has every moment, gives an obstruction.",
     "idea": "With an even number of tosses, exactly half heads has positive probability. A continuous curve cannot follow both sides of the resulting jump. Estimate the jump to get a lower bound on the error.",
     "connections": "<a class=\"lesson-ref-link\" href=\"#lesson/clt\">Lesson 6</a> establishes the limit without a rate. Compare a bounded ratio with a vanishing ratio in <a class=\"lesson-ref-link\" href=\"#lesson/stochastic-order\">Lesson 8</a>. <a class=\"lesson-ref-link\" href=\"#lesson/bootstrap\">Lesson 10</a> uses the Berry–Esseen upper bound conditionally."
+   },
+   "start": {
+    "hook": "At a finite sample size, how far off could a normal approximation be? Think of checking a model at every possible decision threshold.",
+    "example": "For a score <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>T</mi></semantics></math>, suppose the exact probability of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>T</mi><mo>≤</mo><mn>0</mn></mrow></semantics></math> is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.60</mn></semantics></math> and the normal approximation gives <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.50</mn></semantics></math>. The error there is 0.10. Checking all cutoffs could reveal a bigger gap, so this one measurement gives a lower bound on the worst error.",
+    "question": "If the sample size quadruples, must the actual error halve?",
+    "answer": "No. For a fixed population satisfying the moment assumptions, the theorem’s upper bound halves because it contains <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></semantics></math>. The actual error may already be much smaller or even zero.",
+    "read": "The symbol <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mo>sup</mo></semantics></math> asks for the least upper bound over cutoffs. The third absolute centered moment gives extra weight to extreme observations. Dividing it by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msup><mi>σ</mi><mn>3</mn></msup></semantics></math> makes the bound independent of whether you used seconds or milliseconds."
    }
   },
   {
@@ -560,6 +623,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "We usually see just one sample. If we resample from it, can the spread of the new means stand in for the uncertainty we would see across independent experiments?",
     "idea": "Hold the observed data fixed. Compare each distribution to a normal curve, then show that the empirical and population scales agree in the limit.",
     "connections": "<a class=\"lesson-ref-link\" href=\"#lesson/berry-esseen\">Lesson 9</a> controls both approximation errors. <a class=\"lesson-ref-link\" href=\"#lesson/sample-variance\">Lesson 5</a> explains the scale estimate. For the almost sure conclusion we use the stronger law proved in <a class=\"lesson-ref-link\" href=\"#lesson/subsequences\">Lesson 20</a>."
+   },
+   "start": {
+    "hook": "You have one log file and cannot rerun the experiment. How much would the average change if you could collect another log of the same size?",
+    "example": "Treat the three recorded times <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>9</mn><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow></semantics></math> as an array. Draw a random index uniformly three times, replacing the index each time. One possible resample is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><mn>9</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>9</mn><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow></semantics></math>. Its mean is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>20</mn><mi>/</mi><mn>3</mn></mrow></semantics></math>. The original mean is 5, so the resampled mean is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>5</mn><mi>/</mi><mn>3</mn></mrow></semantics></math> above it.",
+    "question": "Why would shuffling the rows fail?",
+    "answer": "A shuffle keeps each row exactly once, so its average is always 5. Sampling with replacement allows duplicates and omissions. Repeating the resampling gives a distribution of errors conditional on the observed log.",
+    "read": "A star means a draw or quantity from resampling. The real sample mean is compared with the population mean. The resampled mean is compared with the original sample mean, because the observed data serve as the population in the resampling experiment."
    }
   },
   {
@@ -604,6 +674,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "The first statement compares two values on the same outcome. The second compares the proportions lying below a threshold. How can a bound on the distance between two values control those proportions?",
     "idea": "Except on a rare event, the values differ by at most <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>ε</mi></semantics></math>. Move the threshold left and right by that amount to obtain two bounds. Take the sample-size limit before shrinking the tolerance.",
     "connections": "<a class=\"lesson-ref-link\" href=\"#lesson/weak-law\">Lesson 4</a> treats the special reverse implication for a constant limit. <a class=\"lesson-ref-link\" href=\"#lesson/slutsky\">Lesson 16</a> reuses this threshold argument to absorb a small random shift."
+   },
+   "start": {
+    "hook": "Two classifiers report the same fraction of positive predictions. Do they agree on individual inputs? This is the difference between looking at a histogram and comparing paired outputs.",
+    "example": "Run both on four equally likely inputs. Classifier A returns <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow></semantics></math>. Classifier B returns <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow></semantics></math>. Each gives a 1 half the time. Yet the absolute difference on every input is 1. Repeating this pattern at every sample size keeps the laws identical and the disagreement permanent.",
+    "question": "What if the target always outputs zero?",
+    "answer": "Every pairing then uses the same target. The probability of missing it by more than a fixed amount can be read directly from the output distribution. This is why a constant limit makes the two modes equivalent.",
+    "read": "The arrow marked <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>P</mi></semantics></math> asks whether the chance of a large paired error tends to zero. The arrow marked <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>d</mi></semantics></math> compares distributions at fixed cutoffs. For the first, keep the row IDs. For the second, the two distributions suffice."
    }
   },
   {
@@ -648,6 +725,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "Sometimes we know how frequently extreme observations occur but have no convenient density to integrate. This test turns that tail information into a moment condition.",
     "idea": "Express the moment as an area under a weighted tail curve. Split the area into unit intervals. Because the tail probability decreases, its endpoint values give upper and lower sums.",
     "connections": "When <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow></semantics></math> the weights disappear. <a class=\"lesson-ref-link\" href=\"#lesson/borel-cantelli\">Lesson 14</a> turns summable probabilities into statements about entire paths. <a class=\"lesson-ref-link\" href=\"#lesson/strong-law\">Lesson 19</a> combines the two tools to control extreme observations."
+   },
+   "start": {
+    "hook": "A system can fail less often each year while its expected cost rises. To understand why, keep track of the cost of a failure as well as its probability.",
+    "example": "At size <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math>, a job incurs a loss of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> with probability <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></semantics></math> and zero otherwise. At size 100 it fails only 1% of the time. The average loss is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>100</mn><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>0.01</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mn>1</mn></mrow></semantics></math>. The average squared loss is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mn>100</mn><mn>2</mn></msup><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>0.01</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mn>100</mn></mrow></semantics></math>.",
+    "question": "What happens to the average loss at size 1,000?",
+    "answer": "It is still 1. Raising the loss to a power <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math> gives average <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>n</mi><mi>r</mi></msup><mi>/</mi><mi>n</mi><mo>=</mo><msup><mi>n</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow></semantics></math>. That tends to zero only when <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi><mo>&lt;</mo><mn>1</mn></mrow></semantics></math>. A rare mistake can dominate a metric that penalizes large errors.",
+    "read": "Read <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msup><mi>L</mi><mi>r</mi></msup></semantics></math> convergence as a test on the average powered error. Put the absolute value and the power inside the expectation. Markov’s inequality converts this average into a bound on how often a tolerance can be exceeded."
    }
   },
   {
@@ -688,6 +772,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "A measurement can be accurate at any single late time and still fail again and again along a path. Almost sure convergence asks whether the path eventually stays accurate.",
     "idea": "Group all future errors into one event. As the cutoff advances these events shrink. Their intersection captures errors that recur forever. The tolerances <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>3</mn><mo>,</mo><mi>…</mi></mrow></semantics></math> suffice to test every positive tolerance.",
     "connections": "Compare the single-time condition in <a class=\"lesson-ref-link\" href=\"#lesson/probability-law\">Lesson 11</a>. <a class=\"lesson-ref-link\" href=\"#lesson/borel-cantelli\">Lesson 14</a> gives ways to decide whether those repeated errors occur, and <a class=\"lesson-ref-link\" href=\"#lesson/subsequences\">Lesson 20</a> applies them to averages."
+   },
+   "start": {
+    "hook": "Imagine a table of training runs. Each row is one random seed and each column is one training step. Does a small fraction of bad runs in every late column mean each run eventually stays good?",
+    "example": "At step <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math>, flag a run if its error exceeds a chosen tolerance. Convergence in probability looks down column <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math>. Almost sure convergence follows a row across time. A moving band of failures can be narrow in every late column and still revisit every row forever.",
+    "question": "Must every successful row settle at the same time?",
+    "answer": "No. Each row that settles can have its own last bad step for each tolerance. Almost sure convergence allows a set of exceptional rows with probability zero. The table represents a population of possible runs that can be infinite.",
+    "read": "In the tail union, <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mo>⋃</mo><mrow><mi>n</mi><mo>≥</mo><mi>k</mi></mrow></msub></semantics></math> means at least one failure from time <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math> onward. Moving <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math> to the right makes the test stricter. The intersection over all <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math> means there is always another failure, however late you start."
    }
   },
   {
@@ -732,6 +823,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "Each event can become very unlikely while there are still enough independent chances for it to recur forever. Divergence alone cannot settle the question when the events are dependent.",
     "idea": "Study the opposite event. If hits ever stop, some cutoff has no hits after it. For a fixed cutoff, independence lets us multiply the probabilities of missing each chance in a finite block.",
     "connections": "<a class=\"lesson-ref-link\" href=\"#lesson/almost-sure\">Lesson 13</a> identifies infinitely many errors as the obstacle to pathwise convergence. <a class=\"lesson-ref-link\" href=\"#lesson/strong-law\">Lesson 19</a> uses the contrapositive to deduce a finite mean from stable averages."
+   },
+   "start": {
+    "hook": "A monitoring system sends an alert at random times. If alerts get rarer, will they eventually stop? The answer depends on their probabilities and on how the trials are related.",
+    "example": "At time <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math>, suppose an alert has chance <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. Fresh independent draws give infinitely many alerts almost surely because the probabilities have a divergent sum. Now draw one uniform number <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>U</mi></semantics></math> from <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow></semantics></math> and reuse it. Alert when <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>U</mi><mo>≤</mo><mn>1</mn><mi>/</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. Each time has exactly the same alert probability as before.",
+    "question": "If the reused number is 0.2, when do the alerts stop?",
+    "answer": "The last alert is at <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>=</mo><mn>4</mn></mrow></semantics></math>, since <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mn>5</mn><mo>=</mo><mn>0.2</mn></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mn>6</mn><mo>&lt;</mo><mn>0.2</mn></mrow></semantics></math>. For every <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>U</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math> the threshold eventually falls below <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>U</mi></semantics></math>. The exceptional value zero has probability zero. Reusing the draw changes the dependence.",
+    "read": "Sum the probabilities first. A finite sum rules out infinitely many hits almost surely, even with dependence. If the sum diverges, check independence before using the second lemma. A divergent sum alone leaves the answer open."
    }
   },
   {
@@ -776,6 +874,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "We often need the square, logarithm or reciprocal of an estimate. Ordinary continuity acts on converging numbers, but convergence in probability alone need not give convergence along whole paths.",
     "idea": "Start with any subsequence. Extract a further one whose error probabilities are summable. On almost every path we can now apply ordinary continuity. Explain why this rules out every possible bad subsequence.",
     "connections": "<a class=\"lesson-ref-link\" href=\"#lesson/borel-cantelli\">Lesson 14</a> supplies the extraction argument. <a class=\"lesson-ref-link\" href=\"#lesson/studentization\">Lesson 17</a> applies the result to an inverse standard deviation, and <a class=\"lesson-ref-link\" href=\"#lesson/delta\">Lesson 18</a> applies it to a slope."
+   },
+   "start": {
+    "hook": "Suppose an estimator gets close to the right input. Can you safely pass it through the next function in a pipeline?",
+    "example": "Squaring <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>1.01</mn></semantics></math> gives <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>1.0201</mn></semantics></math>, close to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msup><mn>1</mn><mn>2</mn></msup></semantics></math>. A threshold can behave differently. Define <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>g</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mn>1</mn></mrow></semantics></math> for positive <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>x</mi></semantics></math> and 0 otherwise. Inputs <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></semantics></math> approach 0 but their outputs stay at 1, while <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>g</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>0</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mn>0</mn></mrow></semantics></math>.",
+    "question": "Does one discontinuity always ruin the result?",
+    "answer": "No. The limit must avoid the discontinuities with probability one. For this threshold, any limiting variable with zero probability of being exactly zero passes that test. A continuous normal density is one example.",
+    "read": "Check where the input lands, then check continuity there. A function of two inputs needs the pair as its input. Two separate distributional limits can lose the pairing information. For almost sure convergence or convergence in probability on one space, coordinatewise convergence does give convergence of the pair."
    }
   },
   {
@@ -824,6 +929,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "We usually estimate a scale or a shift from the same sample as the main statistic. This makes them dependent. We need to know when using those estimates preserves the limiting law.",
     "idea": "First deal with a small additive error. Then show that a small error in a multiplier still produces a small product. These two facts let us replace the random coefficients by their limits.",
     "connections": "Use the CDF bounds from <a class=\"lesson-ref-link\" href=\"#lesson/probability-law\">Lesson 11</a> and the tightness result from <a class=\"lesson-ref-link\" href=\"#lesson/stochastic-order\">Lesson 8</a>. <a class=\"lesson-ref-link\" href=\"#lesson/studentization\">Lesson 17</a> and <a class=\"lesson-ref-link\" href=\"#lesson/likelihood\">Lesson 21</a> both use the resulting replacement rule."
+   },
+   "start": {
+    "hook": "You know the limiting behavior of a score, but your program also estimates a calibration multiplier and offset. When can you replace those estimates by constants?",
+    "example": "Write a calibrated score as <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>A</mi><mi>n</mi></msub><msub><mi>X</mi><mi>n</mi></msub><mo>+</mo><msub><mi>B</mi><mi>n</mi></msub></mrow></semantics></math>. Suppose <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>A</mi><mi>n</mi></msub></semantics></math> is near 2 and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>B</mi><mi>n</mi></msub></semantics></math> near 1. For a raw score of 3, using 2.01 and 0.98 gives 7.01 instead of 7. The multiplier error contributes <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0.01</mn><mo>×</mo><mn>3</mn></mrow></semantics></math>, while the offset error contributes <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>−</mo><mn>0.02</mn></mrow></semantics></math>.",
+    "question": "Why do we need to control the raw score?",
+    "answer": "A multiplier error of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></semantics></math> vanishes. If the raw score were <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math>, their product would stay at 1. A finite limit in distribution makes the score bounded in probability, which prevents that persistent amplification.",
+    "read": "Find the part with a limiting distribution and the parts that approach constants in probability. A random scale and the score may share data. Check that a limiting divisor is nonzero before taking a ratio."
    }
   },
   {
@@ -868,6 +980,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "The classical CLT divides by the true standard deviation. We rarely know it. Can the same observations supply both the numerator and the scale for a normal approximation?",
     "idea": "Separate the numerator from the reciprocal scale. The numerator has a limiting distribution and the reciprocal approaches a constant. Check why a sample with zero spread becomes negligible.",
     "connections": "Combine variance consistency from <a class=\"lesson-ref-link\" href=\"#lesson/sample-variance\">Lesson 5</a>, the CLT from <a class=\"lesson-ref-link\" href=\"#lesson/clt\">Lesson 6</a>, and the replacement rule from <a class=\"lesson-ref-link\" href=\"#lesson/slutsky\">Lesson 16</a>. <a class=\"lesson-ref-link\" href=\"#lesson/mapping\">Lesson 15</a> justifies taking the reciprocal square root."
+   },
+   "start": {
+    "hook": "A standardized benchmark score uses the true variability of the system. You only have a sample. Can you estimate the variability from those same observations?",
+    "example": "Suppose 100 observations have average 52 ms and sample standard deviation 10 ms. Test a proposed population mean of 50 ms. The estimated standard error is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>10</mn><mi>/</mi><msqrt><mn>100</mn></msqrt><mo>=</mo><mn>1</mn></mrow></semantics></math> ms. The observed difference is 2 ms, so the studentized score is 2.",
+    "question": "Why divide by 1 ms when the sample spread is 10 ms?",
+    "answer": "The 10 ms measures variation in individual observations. The 1 ms estimates the variation in a mean of 100 independent observations. A score of 2 counts standard errors of the mean.",
+    "read": "Studentization means dividing an error by an estimated standard error. The CLT handles the numerator, consistency makes the sample spread approach the population spread, and Slutsky combines them. These are three distinct checks."
    }
   },
   {
@@ -908,6 +1027,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "A study may estimate a probability but report its log odds. A small error can grow or shrink under that transformation. The local slope tells us how much.",
     "idea": "Write the transformed error as the original error times a slope. Define the slope even when the estimate equals the target. This makes it continuous at the one point that matters.",
     "connections": "<a class=\"lesson-ref-link\" href=\"#lesson/stochastic-order\">Lesson 8</a> supplies consistency from the scaled limit. <a class=\"lesson-ref-link\" href=\"#lesson/mapping\">Lesson 15</a> and <a class=\"lesson-ref-link\" href=\"#lesson/slutsky\">Lesson 16</a> handle the slope and the product. The estimator in <a class=\"lesson-ref-link\" href=\"#lesson/likelihood\">Lesson 21</a> is one possible input."
+   },
+   "start": {
+    "hook": "Suppose you estimate a quantity accurately, then report its square. How much does the transformation amplify the original error?",
+    "example": "The target is 3 and the estimate is 3.01. The input error is 0.01. The output error is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mn>3.01</mn><mn>2</mn></msup><mo>−</mo><msup><mn>3</mn><mn>2</mn></msup><mo>=</mo><mn>0.0601</mn></mrow></semantics></math>. The slope of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>g</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></semantics></math> at 3 is 6, so multiplying the input error by the slope predicts <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.06</mn></semantics></math>. The leftover <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.0001</mn></semantics></math> is the squared input error.",
+    "question": "What changes if the target is zero?",
+    "answer": "At zero the slope is zero. An input error of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.01</mn></semantics></math> gives an output error of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.0001</mn></semantics></math>. If the original error has scale <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></semantics></math>, the square has scale <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></semantics></math>. We must zoom in further to see those fluctuations.",
+    "read": "The derivative multiplies the limiting random variable. Its square multiplies the limiting variance. The proof checks that replacing the exact slope between the estimate and target by the derivative has negligible effect."
    }
   },
   {
@@ -952,6 +1078,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "The weak law uses a finite first absolute moment. Is it really necessary? A single observation comparable in size to the entire sample can move the average by a fixed amount.",
     "idea": "Compare two consecutive averages to isolate the newest observation. A convergent path cannot keep making large jumps. Independence converts that observation into a restriction on the tail probabilities.",
     "connections": "Use <a class=\"lesson-ref-link\" href=\"#lesson/borel-cantelli\">Lesson 14</a> and the tail-sum test in <a class=\"lesson-ref-link\" href=\"#lesson/moments-tails\">Lesson 12</a> to deduce integrability. <a class=\"lesson-ref-link\" href=\"#lesson/weak-law\">Lesson 4</a> identifies the constant. <a class=\"lesson-ref-link\" href=\"#lesson/subsequences\">Lesson 20</a> proves the converse."
+   },
+   "start": {
+    "hook": "Imagine computing a running average on a stream that never ends. Could an occasional enormous observation keep knocking the average away from its target?",
+    "example": "If the first 99 values average 2 and the next value is 102, the new average is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>99</mn><mo>×</mo><mn>2</mn><mo>+</mo><mn>102</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>/</mi><mn>100</mn><mo>=</mo><mn>3</mn></mrow></semantics></math>. One observation 100 above the old average moved it by 1. At step <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math>, an observation <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> above the previous average does exactly the same thing.",
+    "question": "Could jumps of size 1 continue forever on a convergent path?",
+    "answer": "No. Once all later averages are within 0.4 of the same limit, any two of them differ by at most 0.8. Repeated large jumps contradict convergence. This explains why we study observations comparable to their index.",
+    "read": "The proof has two directions. For necessity, use consecutive averages to show that large jumps eventually stop. For sufficiency, truncate the data by setting extreme observations to zero, show that only finitely many were changed, then control the remaining fluctuations in <a class=\"lesson-ref-link\" href=\"#lesson/subsequences\">Lesson 20</a>."
    }
   },
   {
@@ -1000,6 +1133,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "Truncation controls isolated large observations. We still have to stop the many smaller fluctuations from accumulating. Summing a separate variance bound at every sample size can fail.",
     "idea": "Check a sequence of geometrically spaced sample sizes first. For nonnegative data, the partial sums can only increase, so neighboring checkpoints bound the intervening sums. Then let the spacing ratio approach one.",
     "connections": "<a class=\"lesson-ref-link\" href=\"#lesson/strong-law\">Lesson 19</a> shows why truncating a few large observations preserves the limit. <a class=\"lesson-ref-link\" href=\"#lesson/borel-cantelli\">Lesson 14</a> controls the checkpoint errors. Compare this guarantee along almost every path with the single-time probability bound in <a class=\"lesson-ref-link\" href=\"#lesson/weak-law\">Lesson 4</a>."
+   },
+   "start": {
+    "hook": "You check a streaming algorithm at sample sizes 4, 8, 16 and so on. Even if every checkpoint looks right, what can you say about the steps in between?",
+    "example": "Suppose all inputs are nonnegative. The running total is 12 at time 4 and 20 at time 8. At time 5 the total must be between 12 and 20, so the average lies between <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>12</mn><mi>/</mi><mn>5</mn></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>20</mn><mi>/</mi><mn>5</mn></mrow></semantics></math>. The total can only increase even though the average can go down.",
+    "question": "Why bring neighboring checkpoints closer together?",
+    "answer": "The bounds compare different denominators. With checkpoints that double, the ratio between them stays near 2, leaving a wide gap. We prove the result for each of a countable collection of ratios approaching 1. That makes both bounds approach the same mean.",
+    "read": "Use sparse checkpoints to make the error probabilities summable. Then use increasing partial sums to fill the gaps. For signed inputs apply the argument to positive and negative parts separately. The floor symbol rounds a checkpoint down to a whole number of observations."
    }
   },
   {
@@ -1048,6 +1188,13 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "why": "Consistency says the estimate approaches the true parameter. To report uncertainty we need its typical error. A steeply curved log likelihood moves its maximizer less in response to the same random change in slope.",
     "idea": "Expand the score between the true value and its estimated zero. Solve for the error as a ratio. Check separately that the score has a normal limit after scaling and that the normalized curvature stabilizes even at a random intermediate point.",
     "connections": "<a class=\"lesson-ref-link\" href=\"#lesson/clt\">Lesson 6</a> supplies the score limit. <a class=\"lesson-ref-link\" href=\"#lesson/slutsky\">Lesson 16</a> combines it with the curvature limit. <a class=\"lesson-ref-link\" href=\"#lesson/delta\">Lesson 18</a> then lets us report a smooth transformation of the fitted parameter."
+   },
+   "start": {
+    "hook": "Training a model by minimizing negative log likelihood is familiar in machine learning. What does that loss tell you about the true parameter and the uncertainty of the fitted value?",
+    "example": "Suppose a model predicts the same success probability <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>p</mi></semantics></math> for every trial. In four independent trials we observe three successes and one failure. The probability of this exact sequence is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>p</mi><mn>3</mn></msup><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. At <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.5</mn></mrow></semantics></math> it is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.0625</mn></semantics></math>. At <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.75</mn></mrow></semantics></math> it is about <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mn>0.1055</mn></semantics></math>. We hold the data fixed and vary the candidate <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>p</mi></semantics></math>.",
+    "question": "Would setting the probability to 1 fit even better?",
+    "answer": "No. The observed failure would become impossible. The likelihood is zero there. In this example the maximum occurs at <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>3</mn><mi>/</mi><mn>4</mn></mrow></semantics></math>, the observed success fraction. With all successes the maximum over the closed interval would be at the boundary.",
+    "read": "The score is the gradient of log likelihood, which is a derivative for one parameter. At a smooth interior maximum the score vanishes. Curvature tells us how quickly the score changes. The proof divides a random score by a stabilizing curvature to quantify estimation error."
    }
   }
  ],
@@ -2375,6 +2522,24 @@ const [notes,checks,recalls,corrections,terms,guides]=[
    "body": "For a differentiable <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>g</mi></semantics></math>, the first-order limit of a scaled estimation error is multiplied by the slope <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>g</mi><mi>′</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>θ</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> after transformation. The variance multiplier is its square. If the slope vanishes, a quadratic term may determine the next scale.",
    "category": "Limits"
   },
+  "maximal": {
+   "title": "Kolmogorov’s maximal inequality",
+   "aliases": "maximum independent partial sums maximal inequality",
+   "body": "For independent mean-zero <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>Z</mi><mi>i</mi></msub></semantics></math> with finite variances, let <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>S</mi><mi>k</mi></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></msubsup><msub><mi>Z</mi><mi>i</mi></msub></mrow></semantics></math>. For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math> the probability that any of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>S</mi><mn>1</mn></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>,</mo><mi>…</mi><mo>,</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>S</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow></mrow></semantics></math> reaches <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>a</mi></semantics></math> is at most <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mo>Var</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>Z</mi><mi>i</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>/</mi><msup><mi>a</mi><mn>2</mn></msup></mrow></semantics></math>. A one-time variance bound on the last sum alone could miss an earlier excursion.",
+   "category": "Proof tools"
+  },
+  "cauchy": {
+   "title": "Cauchy criterion",
+   "aliases": "series convergence Cauchy sequence completeness",
+   "body": "A real sequence converges to a finite number exactly when, for every <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, there is an index <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>m</mi></semantics></math> after which any two terms differ by at most <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>ε</mi></semantics></math>. For a series, apply the test to its partial sums. Their difference is the sum of just the intervening terms.",
+   "category": "Proof tools"
+  },
+  "truncation": {
+   "title": "Truncation",
+   "aliases": "truncate bounded heavy tails WLLN SLLN",
+   "body": "Replace draws beyond a cutoff by zero. For example <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>X</mi><msub><mn>𝟏</mn><mrow><mo stretchy=\"false\" form=\"prefix\">{</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>X</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>≤</mo><mn>10</mn><mo stretchy=\"false\" form=\"postfix\">}</mo></mrow></msub></mrow></semantics></math> keeps 8 and replaces 12 by 0. This makes <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>Y</mi></semantics></math> bounded. You still need to account for the chance or size of what you discarded. The cutoff can grow with sample size.",
+   "category": "Proof tools"
+  },
   "bound": {
    "title": "Union bound and summability",
    "aliases": "Boole subadditivity sum series tail union countable",
@@ -3231,7 +3396,8 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "bc",
     "indicator",
     "mct",
-    "cesaro"
+    "cesaro",
+    "truncation"
    ],
    "symbols": [
     [
@@ -3266,7 +3432,10 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     "tonelli",
     "cesaro",
     "limsup",
-    "squeeze"
+    "squeeze",
+    "maximal",
+    "cauchy",
+    "truncation"
    ],
    "symbols": [
     [
@@ -3338,5 +3507,519 @@ const [notes,checks,recalls,corrections,terms,guides]=[
     ]
    ]
   }
- }
+ },
+ [
+  {
+   "code": "1a",
+   "marks": 4,
+   "title": "Which cutoffs count?",
+   "lessons": [
+    "levy",
+    "probability-law"
+   ],
+   "prompt": "Define convergence in distribution using cumulative distribution functions. Explain why testing at every real cutoff would be too demanding.",
+   "hint": "Try a deterministic sequence just to the right of zero. What happens when you use zero itself as the cutoff?",
+   "method": "A CDF counts the probability on one side of a cutoff. A tiny movement can carry a whole point mass across that cutoff.",
+   "steps": [
+    [
+     "Write the test",
+     "Let <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>F</mi><mi>n</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>X</mi><mi>n</mi></msub><mo>≤</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>F</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>X</mi><mo>≤</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. We write <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mover><mo>→</mo><mi>d</mi></mover><mi>X</mi></mrow></semantics></math> if <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>F</mi><mi>n</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>→</mo><mi>F</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> at every continuity point <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>x</mi></semantics></math> of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>F</mi></semantics></math>."
+    ],
+    [
+     "Show why jumps are special",
+     "Let <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><mn>1</mn><mi>/</mi><mi>n</mi></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>X</mi><mo>=</mo><mn>0</mn></mrow></semantics></math> with probability one. For fixed <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi><mo>&lt;</mo><mn>0</mn></mrow></semantics></math>, both CDFs are zero. For fixed <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, both eventually equal one. Thus the laws converge."
+    ],
+    [
+     "Test the jump",
+     "At <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></semantics></math>, <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>F</mi><mi>n</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>0</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mn>0</mn></mrow></semantics></math> for every <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> while <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>F</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>0</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mn>1</mn></mrow></semantics></math>. Requiring this cutoff would reject even this sequence of constants approaching its target."
+    ]
+   ],
+   "check": "Convergence at a jump can happen. The definition simply does not require it."
+  },
+  {
+   "code": "1b",
+   "marks": 4,
+   "title": "Two meanings of a small error",
+   "lessons": [
+    "stochastic-order",
+    "rates"
+   ],
+   "prompt": "Write the probability definitions of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><msub><mi>o</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><msub><mi>O</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. Give an example that separates them.",
+   "hint": "Who gets to choose the size cutoff? Keep the cutoff separate from the allowed probability of missing it.",
+   "method": "Both definitions ask about the tail of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow></semantics></math>. What changes is which threshold must work.",
+   "steps": [
+    [
+     "Vanishing in probability",
+     "<math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><msub><mi>o</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> means that for every <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>→</mo><mn>0</mn></mrow></semantics></math>. Even the smallest fixed tolerance must eventually be met with high probability."
+    ],
+    [
+     "Bounded in probability",
+     "<math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><msub><mi>O</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> means that for every <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>η</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math> there are a finite <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>M</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math> and an index <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>N</mi></semantics></math> such that <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>M</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>&lt;</mo><mi>η</mi></mrow></semantics></math> for all <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>≥</mo><mi>N</mi></mrow></semantics></math>. The cutoff may depend on <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>η</mi></semantics></math>."
+    ],
+    [
+     "Separate them",
+     "A constant sequence <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><mn>1</mn></mrow></semantics></math> satisfies the second test with <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>M</mi><mo>=</mo><mn>2</mn></mrow></semantics></math> but fails the first at <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow></semantics></math>. Any sequence passing the first test passes the second, by taking <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>M</mi><mo>=</mo><mn>1</mn></mrow></semantics></math>."
+    ]
+   ],
+   "check": "Do not choose a new <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>M</mi></semantics></math> at every sample size. One cutoff must work for the entire tail of the sequence."
+  },
+  {
+   "code": "1c",
+   "marks": 4,
+   "title": "Small average error, recurring mistakes",
+   "lessons": [
+    "almost-sure",
+    "moments-tails"
+   ],
+   "prompt": "Define almost sure convergence. Construct a sequence converging to zero in <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>r</mi></semantics></math>th mean for <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math> but failing to converge to zero almost surely.",
+   "hint": "Scan short intervals across the unit interval. Each position gets visited once per pass, even as the window gets narrower.",
+   "method": "To make average error small, shrink the flagged fraction of outcomes. To defeat pathwise convergence, arrange for each outcome to be flagged repeatedly.",
+   "steps": [
+    [
+     "State the pathwise condition",
+     "Almost sure convergence means <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mo stretchy=\"false\" form=\"prefix\">{</mo><mi>ω</mi><mo>:</mo><msub><mi>X</mi><mi>n</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>ω</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>→</mo><mi>X</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>ω</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo stretchy=\"false\" form=\"postfix\">}</mo><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mn>1</mn></mrow></semantics></math>. The outcome <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>ω</mi></semantics></math> is held fixed along a path."
+    ],
+    [
+     "Build the scan",
+     "Draw <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>U</mi></semantics></math> uniformly on <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\" form=\"prefix\">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy=\"false\" form=\"postfix\">)</mo></mrow></semantics></math> once. In row <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi><mo>≥</mo><mn>0</mn></mrow></semantics></math>, for <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>j</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><msup><mn>2</mn><mi>m</mi></msup><mo>−</mo><mn>1</mn></mrow></semantics></math>, set <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>=</mo><msup><mn>2</mn><mi>m</mi></msup><mo>+</mo><mi>j</mi></mrow></semantics></math>. Let <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>X</mi><mi>n</mi></msub></semantics></math> be 1 when <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>j</mi><mi>/</mi><msup><mn>2</mn><mi>m</mi></msup><mo>≤</mo><mi>U</mi><mo>&lt;</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>/</mi><msup><mn>2</mn><mi>m</mi></msup></mrow></semantics></math> and 0 otherwise. Row 1 scans two halves. Row 2 scans four quarters."
+    ],
+    [
+     "Compute both tests",
+     "Since <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>X</mi><mi>n</mi></msub></semantics></math> is zero or one, <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><msup><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mi>r</mi></msup><mo>=</mo><msup><mn>2</mn><mrow><mo>−</mo><mi>m</mi></mrow></msup><mo>→</mo><mn>0</mn></mrow></semantics></math> for every <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>. But each fixed <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>U</mi></semantics></math> is hit once in every row and missed infinitely often. Its values keep switching, so no path converges."
+    ]
+   ],
+   "check": "Use the same draw throughout. This dependence is what makes the moving-window argument work."
+  },
+  {
+   "code": "1d",
+   "marks": 4,
+   "title": "How the four modes fit together",
+   "lessons": [
+    "probability-law",
+    "moments-tails",
+    "almost-sure",
+    "weak-law"
+   ],
+   "prompt": "Relate convergence almost surely, in <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>r</mi></semantics></math>th mean, in probability and in distribution. Identify special conditions under which an implication reverses.",
+   "hint": "Draw two arrows entering convergence in probability and one leaving it. Think about constant targets and bounded errors.",
+   "method": "Track what each test controls. Entire paths and average powered errors each control the chance of a large error. That probability can in turn control CDFs.",
+   "steps": [
+    [
+     "Draw the implications",
+     "Almost sure convergence implies convergence in probability by applying dominated convergence to the indicators of errors larger than <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>ε</mi></semantics></math>. For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, convergence in <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msup><mi>L</mi><mi>r</mi></msup></semantics></math> implies convergence in probability by Markov’s inequality. Convergence in probability implies convergence in distribution by squeezing CDFs around a continuity point."
+    ],
+    [
+     "Reverse an arrow for constants",
+     "If <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mover><mo>→</mo><mi>d</mi></mover><mi>c</mi></mrow></semantics></math> for a constant <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>c</mi></semantics></math>, then for any <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math> the CDFs at <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>c</mi><mo>−</mo><mi>ε</mi></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>c</mi><mo>+</mo><mi>ε</mi></mrow></semantics></math> tend to 0 and 1 respectively. Their tail bounds give <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mover><mo>→</mo><mi>P</mi></mover><mi>c</mi></mrow></semantics></math>."
+    ],
+    [
+     "Reverse another under a bound",
+     "If <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo>−</mo><mi>X</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>≤</mo><mi>B</mi></mrow></semantics></math> almost surely for a fixed finite <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>B</mi></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mover><mo>→</mo><mi>P</mi></mover><mi>X</mi></mrow></semantics></math>, split the expectation at <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>ε</mi></semantics></math>. It is at most <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>ε</mi><mi>r</mi></msup><mo>+</mo><msup><mi>B</mi><mi>r</mi></msup><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo>−</mo><mi>X</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. First send <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> to infinity, then <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>ε</mi></semantics></math> to zero. For variables in <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msup><mi>L</mi><mi>r</mi></msup></semantics></math> this gives convergence in <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msup><mi>L</mi><mi>r</mi></msup></semantics></math>."
+    ],
+    [
+     "Keep the missing arrows in mind",
+     "The moving window in 1(c) passes the moment test but fails the path test. Conversely, for one uniform <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>U</mi></semantics></math> on <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow></semantics></math>, set <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><msup><mi>n</mi><mrow><mn>1</mn><mi>/</mi><mi>r</mi></mrow></msup><msub><mn>𝟏</mn><mrow><mo stretchy=\"false\" form=\"prefix\">{</mo><mi>U</mi><mo>≤</mo><mn>1</mn><mi>/</mi><mi>n</mi><mo stretchy=\"false\" form=\"postfix\">}</mo></mrow></msub></mrow></semantics></math>. It tends to zero almost surely but its <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>r</mi></semantics></math>th absolute moment is always 1. Finally, if <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>X</mi></semantics></math> is a fair sign and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><mo>−</mo><mi>X</mi></mrow></semantics></math>, the laws match but the paired error is always 2."
+    ]
+   ],
+   "check": "A constant limit makes convergence in law and in probability equivalent. It does not automatically give almost sure convergence."
+  },
+  {
+   "code": "1e",
+   "marks": 4,
+   "title": "Derive a normal limit with characteristic functions",
+   "lessons": [
+    "characteristic-functions",
+    "moments",
+    "levy",
+    "clt"
+   ],
+   "prompt": "State Lévy’s continuity theorem. Use it to obtain the central limit theorem for independent, identically distributed observations with a finite second moment.",
+   "hint": "Center the draws first. Which term in the expansion of the characteristic function survives after multiplying <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> factors?",
+   "method": "A characteristic function converts the standardized sum into a power. Recognize the function obtained in the limit and use Lévy to return to distributions.",
+   "steps": [
+    [
+     "State the theorem",
+     "Convergence in law to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>X</mi></semantics></math> is equivalent to pointwise convergence of characteristic functions to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>φ</mi><mi>X</mi></msub></semantics></math> on the real line. More generally, if the pointwise limit exists everywhere and is continuous at zero, it is a characteristic function and the laws converge to its law."
+    ],
+    [
+     "Standardize",
+     "Write <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>μ</mi><mo>=</mo><mi>𝔼</mi><msub><mi>X</mi><mn>1</mn></msub></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mo>Var</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>σ</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, set <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>Y</mi><mi>j</mi></msub><mo>=</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>X</mi><mi>j</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>/</mi><mi>σ</mi></mrow></semantics></math>. Then <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><msub><mi>Y</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><msubsup><mi>Y</mi><mi>j</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn></mrow></semantics></math>. The second-order expansion gives <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>φ</mi><mi>Y</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>u</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>u</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo>+</mo><mi>o</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msup><mi>u</mi><mn>2</mn></msup><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> near zero."
+    ],
+    [
+     "Multiply the factors",
+     "For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>Z</mi><mi>n</mi></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msub><mi>Y</mi><mi>j</mi></msub><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></semantics></math>, independence gives <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>φ</mi><msub><mi>Z</mi><mi>n</mi></msub></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>t</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><msub><mi>φ</mi><mi>Y</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>t</mi><mi>/</mi><msqrt><mi>n</mi></msqrt><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow><mi>n</mi></msup></mrow></semantics></math>. At fixed <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>t</mi></semantics></math> this is <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><mn>1</mn><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup><mi>/</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>2</mn><mi>n</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>+</mo><mi>o</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mi>/</mi><mi>n</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow><mi>n</mi></msup><mo>→</mo><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></msup><mi>.</mi></mrow></semantics></math></span>"
+    ],
+    [
+     "Identify the law",
+     "This is the characteristic function of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>N</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. Lévy gives <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>Z</mi><mi>n</mi></msub><mover><mo>→</mo><mi>d</mi></mover><mi>N</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>, equivalently <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msqrt><mi>n</mi></msqrt><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mover><mi>X</mi><mo accent=\"true\">‾</mo></mover><mi>n</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mover><mo>→</mo><mi>d</mi></mover><mi>N</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>0</mn><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. If <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>0</mn></mrow></semantics></math>, the centered observations are zero almost surely and the latter limit is the constant zero."
+    ]
+   ],
+   "check": "State the positive variance condition before dividing. Finite second moment alone allows zero variance."
+  },
+  {
+   "code": "1f",
+   "marks": 5,
+   "title": "Use Slutsky in a statistical example",
+   "lessons": [
+    "slutsky",
+    "sample-variance",
+    "studentization"
+   ],
+   "prompt": "State Slutsky’s theorem and show how to obtain a useful statistic when the population standard deviation is unknown.",
+   "hint": "Take the standard central limit theorem and multiply by a ratio that approaches one.",
+   "method": "One factor keeps a nontrivial distribution. A second factor approaches a constant, even if it uses the same data.",
+   "steps": [
+    [
+     "State the rule",
+     "If <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>T</mi><mi>n</mi></msub><mover><mo>→</mo><mi>d</mi></mover><mi>T</mi></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>V</mi><mi>n</mi></msub><mover><mo>→</mo><mi>P</mi></mover><mi>v</mi></mrow></semantics></math> for constant <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>v</mi></semantics></math>, then <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>T</mi><mi>n</mi></msub><mo>+</mo><msub><mi>V</mi><mi>n</mi></msub><mover><mo>→</mo><mi>d</mi></mover><mi>T</mi><mo>+</mo><mi>v</mi></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>T</mi><mi>n</mi></msub><msub><mi>V</mi><mi>n</mi></msub><mover><mo>→</mo><mi>d</mi></mover><mi>v</mi><mi>T</mi></mrow></semantics></math>. If <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>v</mi><mo>≠</mo><mn>0</mn></mrow></semantics></math>, the ratio converges in law to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>T</mi><mi>/</mi><mi>v</mi></mrow></semantics></math> with any convention for zero denominators."
+    ],
+    [
+     "Set up the sample",
+     "For i.i.d. observations of mean <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>μ</mi></semantics></math> and variance <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>&lt;</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>&lt;</mo><mi>∞</mi></mrow></semantics></math>, let <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi>S</mi><mi>n</mi><mn>2</mn></msubsup><mo>=</mo><msup><mi>n</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∑</mo><mi>j</mi></msub><msup><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>X</mi><mi>j</mi></msub><mo>−</mo><msub><mover><mi>X</mi><mo accent=\"true\">‾</mo></mover><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mn>2</mn></msup></mrow></semantics></math>. The weak law on <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>X</mi><mi>j</mi></msub></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msubsup><mi>X</mi><mi>j</mi><mn>2</mn></msubsup></semantics></math> gives <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi>S</mi><mi>n</mi><mn>2</mn></msubsup><mover><mo>→</mo><mi>P</mi></mover><msup><mi>σ</mi><mn>2</mn></msup></mrow></semantics></math>. Continuity gives <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>σ</mi><mi>/</mi><msub><mi>S</mi><mi>n</mi></msub><mover><mo>→</mo><mi>P</mi></mover><mn>1</mn></mrow></semantics></math>."
+    ],
+    [
+     "Combine the pieces",
+     "By the CLT the first factor tends in law to a standard normal. Slutsky gives <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mfrac><mrow><msqrt><mi>n</mi></msqrt><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mover><mi>X</mi><mo accent=\"true\">‾</mo></mover><mi>n</mi></msub><mo>−</mo><mi>μ</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow><mi>σ</mi></mfrac><mfrac><mi>σ</mi><msub><mi>S</mi><mi>n</mi></msub></mfrac><mover><mo>→</mo><mi>d</mi></mover><mi>N</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>.</mi></mrow></semantics></math></span> The statistic uses <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>S</mi><mi>n</mi></msub></semantics></math> in place of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>σ</mi></semantics></math>. Assign zero when <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mn>0</mn></mrow></semantics></math>, an event whose probability tends to zero."
+    ]
+   ],
+   "check": "Independence between the sample mean and sample variance is unnecessary. State exactly which quantity approaches a constant."
+  },
+  {
+   "code": "2a",
+   "marks": 7,
+   "title": "Multiply two pathwise limits",
+   "lessons": [
+    "almost-sure",
+    "mapping"
+   ],
+   "prompt": "On one probability space suppose <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mo>→</mo><mi>X</mi></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>Y</mi><mi>n</mi></msub><mo>→</mo><mi>Y</mi></mrow></semantics></math> almost surely, with finite real limits. Prove almost sure convergence of their product to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow></semantics></math>.",
+   "hint": "Before doing algebra, find one set of outcomes where both ordinary numerical limits hold.",
+   "method": "Fix the randomness first. On a path where both limits exist this is an ordinary calculus problem.",
+   "steps": [
+    [
+     "Find the common paths",
+     "Let <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>A</mi></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>B</mi></semantics></math> be the events on which the first and second sequences converge to their stated targets. Both have probability one. The complement of their intersection has probability at most <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msup><mi>A</mi><mi>c</mi></msup><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>+</mo><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msup><mi>B</mi><mi>c</mi></msup><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mn>0</mn></mrow></semantics></math>."
+    ],
+    [
+     "Fix a path",
+     "For any <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ω</mi><mo>∈</mo><mi>A</mi><mo>∩</mo><mi>B</mi></mrow></semantics></math>, write <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>x</mi><mi>n</mi></msub><mo>=</mo><msub><mi>X</mi><mi>n</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>ω</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>, <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>=</mo><msub><mi>Y</mi><mi>n</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>ω</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> and similarly <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow></semantics></math> for the limits. The convergent sequence <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>x</mi><mi>n</mi></msub></semantics></math> is bounded."
+    ],
+    [
+     "Control the difference",
+     "Add and subtract <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>x</mi><mi>n</mi></msub><mi>y</mi></mrow></semantics></math> to obtain <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>x</mi><mi>n</mi></msub><msub><mi>y</mi><mi>n</mi></msub><mo>−</mo><mi>x</mi><mi>y</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>≤</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>x</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>y</mi><mi>n</mi></msub><mo>−</mo><mi>y</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>+</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>y</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>x</mi><mi>n</mi></msub><mo>−</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mi>.</mi></mrow></semantics></math></span> Both terms vanish. This proves the product limit on a probability-one event."
+    ]
+   ],
+   "check": "The bounds on individual paths may differ. No independence or common deterministic bound is required."
+  },
+  {
+   "code": "2b",
+   "marks": 6,
+   "title": "Add two estimates that converge in probability",
+   "lessons": [
+    "probability-law",
+    "mapping"
+   ],
+   "prompt": "Assume <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mover><mo>→</mo><mi>P</mi></mover><mi>X</mi></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>Y</mi><mi>n</mi></msub><mover><mo>→</mo><mi>P</mi></mover><mi>Y</mi></mrow></semantics></math> on one probability space. Prove <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mo>+</mo><msub><mi>Y</mi><mi>n</mi></msub><mover><mo>→</mo><mi>P</mi></mover><mi>X</mi><mo>+</mo><mi>Y</mi></mrow></semantics></math> directly.",
+   "hint": "Give each estimate half the total error allowance.",
+   "method": "If both errors stay within their own allowances, the sum stays within its allowance. A failure of the sum therefore implies a failure of at least one part.",
+   "steps": [
+    [
+     "Fix a tolerance",
+     "Take <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math> and set <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>U</mi><mi>n</mi></msub><mo>=</mo><msub><mi>X</mi><mi>n</mi></msub><mo>−</mo><mi>X</mi></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>V</mi><mi>n</mi></msub><mo>=</mo><msub><mi>Y</mi><mi>n</mi></msub><mo>−</mo><mi>Y</mi></mrow></semantics></math>. The error of the sum is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>U</mi><mi>n</mi></msub><mo>+</mo><msub><mi>V</mi><mi>n</mi></msub></mrow></semantics></math>."
+    ],
+    [
+     "Compare the events",
+     "By the triangle inequality, if <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>U</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>≤</mo><mi>ε</mi><mi>/</mi><mn>2</mn></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>V</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>≤</mo><mi>ε</mi><mi>/</mi><mn>2</mn></mrow></semantics></math>, then <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>U</mi><mi>n</mi></msub><mo>+</mo><msub><mi>V</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>≤</mo><mi>ε</mi></mrow></semantics></math>."
+    ],
+    [
+     "Bound the probability",
+     "Write <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>p</mi><mi>n</mi></msub><mo>=</mo><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>U</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mi>/</mi><mn>2</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>q</mi><mi>n</mi></msub><mo>=</mo><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>V</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mi>/</mi><mn>2</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. The union bound gives <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>U</mi><mi>n</mi></msub><mo>+</mo><msub><mi>V</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>≤</mo><msub><mi>p</mi><mi>n</mi></msub><mo>+</mo><msub><mi>q</mi><mi>n</mi></msub><mi>.</mi></mrow></semantics></math></span> Both probabilities tend to zero by assumption. This holds for every positive tolerance."
+    ]
+   ],
+   "check": "Add the two upper bounds. The two failure events may overlap."
+  },
+  {
+   "code": "2c",
+   "marks": 7,
+   "title": "Can a sequence have two probability limits?",
+   "lessons": [
+    "probability-law",
+    "almost-sure"
+   ],
+   "prompt": "Suppose the same sequence <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>X</mi><mi>n</mi></msub></semantics></math> converges in probability both to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>X</mi></semantics></math> and to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>Y</mi></semantics></math>. Prove that <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>X</mi><mo>=</mo><mi>Y</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mn>1</mn></mrow></semantics></math>.",
+   "hint": "Imagine the two proposed targets separated by a gap. Insert the common estimate between them.",
+   "method": "The distance between the targets is bounded by two approximation errors. Its distribution stays fixed while those errors shrink.",
+   "steps": [
+    [
+     "Insert the same estimate",
+     "For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, use <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>X</mi><mo>−</mo><mi>Y</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>≤</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>X</mi><mo>−</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>+</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo>−</mo><mi>Y</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow></mrow></semantics></math>. A gap larger than <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>ε</mi></semantics></math> forces at least one term above <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mi>/</mi><mn>2</mn></mrow></semantics></math>."
+    ],
+    [
+     "Let the sample size grow",
+     "The two error probabilities are <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>X</mi><mo>−</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mi>/</mi><mn>2</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo>−</mo><mi>Y</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mi>/</mi><mn>2</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. Their sum bounds <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>X</mi><mo>−</mo><mi>Y</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> from above by the union bound. That sum tends to zero. The probability of the gap stays fixed as <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> varies, so it must be zero."
+    ],
+    [
+     "Remove the tolerance",
+     "Every positive gap exceeds <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mi>m</mi></mrow></semantics></math> for some positive integer <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>m</mi></semantics></math>. Thus <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\" form=\"prefix\">{</mo><mi>X</mi><mo>≠</mo><mi>Y</mi><mo stretchy=\"false\" form=\"postfix\">}</mo><mo>=</mo><msub><mo>⋃</mo><mrow><mi>m</mi><mo>≥</mo><mn>1</mn></mrow></msub><mo stretchy=\"false\" form=\"prefix\">{</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>X</mi><mo>−</mo><mi>Y</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mn>1</mn><mi>/</mi><mi>m</mi><mo stretchy=\"false\" form=\"postfix\">}</mo></mrow></semantics></math> is a countable union of probability-zero events. Its probability is zero."
+    ]
+   ],
+   "check": "Conclude equality almost surely. Two versions can differ on a null event."
+  },
+  {
+   "code": "3a",
+   "marks": 6,
+   "title": "From average size to a tail bound",
+   "lessons": [
+    "moments-tails",
+    "weak-law"
+   ],
+   "prompt": "State and prove Markov’s inequality. Explain which assumption lets the pointwise comparison work.",
+   "hint": "Replace each outcome above the threshold by the threshold itself, and the others by zero.",
+   "method": "The original average pays at least the threshold for every outcome in the upper tail. An indicator lets us count those outcomes.",
+   "steps": [
+    [
+     "State the result",
+     "If <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>Y</mi><mo>≥</mo><mn>0</mn></mrow></semantics></math> almost surely and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, then <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>Y</mi><mo>≥</mo><mi>a</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>≤</mo><mi>𝔼</mi><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><mi>Y</mi><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow><mi>/</mi><mi>a</mi></mrow></semantics></math>. The bound is useful when the expectation is finite."
+    ],
+    [
+     "Check both cases",
+     "Let <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>A</mi><mo>=</mo><mo stretchy=\"false\" form=\"prefix\">{</mo><mi>Y</mi><mo>≥</mo><mi>a</mi><mo stretchy=\"false\" form=\"postfix\">}</mo></mrow></semantics></math>. On <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>A</mi></semantics></math> we know <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>Y</mi><mo>≥</mo><mi>a</mi></mrow></semantics></math>. Elsewhere <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>Y</mi><mo>≥</mo><mn>0</mn></mrow></semantics></math>. Together these give <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>Y</mi><mo>≥</mo><mi>a</mi><msub><mn>𝟏</mn><mi>A</mi></msub></mrow></semantics></math> almost surely."
+    ],
+    [
+     "Take expectations",
+     "Monotonicity and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><msub><mn>𝟏</mn><mi>A</mi></msub><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow><mo>=</mo><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>A</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> give <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><mi>Y</mi><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow><mo>≥</mo><mi>a</mi><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>A</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. Divide by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math> to finish."
+    ]
+   ],
+   "check": "For a signed error use its absolute value or square. Applying this to the squared centered error gives Chebyshev’s inequality."
+  },
+  {
+   "code": "3b",
+   "marks": 8,
+   "title": "Why small coefficient errors disappear",
+   "lessons": [
+    "stochastic-order",
+    "slutsky"
+   ],
+   "prompt": "Given <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mover><mo>→</mo><mi>d</mi></mover><mi>X</mi></mrow></semantics></math> with a real limit, prove <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><msub><mi>O</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. Then justify Slutsky’s theorem using <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>o</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>O</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>.",
+   "hint": "Choose two continuity points in the tails of the limiting distribution. Split the error of a random multiplier from its constant part.",
+   "method": "Most of the probability remains in a fixed interval. Inside that interval a small coefficient error can only move a value a little.",
+   "steps": [
+    [
+     "Get a fixed cutoff",
+     "Write <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>F</mi><mi>n</mi></msub><mo>,</mo><mi>F</mi></mrow></semantics></math> for the CDFs. For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>η</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, pick <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>M</mi></semantics></math> so large that <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>F</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mo>−</mo><mi>M</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>+</mo><mn>1</mn><mo>−</mo><mi>F</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>M</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>&lt;</mo><mi>η</mi><mi>/</mi><mn>2</mn></mrow></semantics></math>, choosing both endpoints away from the countably many jumps. The two tails give <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>M</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>≤</mo><msub><mi>F</mi><mi>n</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mo>−</mo><mi>M</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>+</mo><mn>1</mn><mo>−</mo><msub><mi>F</mi><mi>n</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>M</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>.</mi></mrow></semantics></math></span> By CDF convergence the right side is eventually below <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>η</mi></semantics></math>. This is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>O</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>."
+    ],
+    [
+     "Control a product",
+     "If <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>U</mi><mi>n</mi></msub><mo>=</mo><msub><mi>o</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>, fix <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>. On <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>≤</mo><mi>M</mi></mrow></semantics></math> the product can exceed <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>ε</mi></semantics></math> in magnitude only when <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>U</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mi>/</mi><mi>M</mi></mrow></semantics></math>. So <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>U</mi><mi>n</mi></msub><msub><mi>X</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> is bounded by the sum of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>M</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>U</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mi>/</mi><mi>M</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. Make the first term arbitrarily small by choosing <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>M</mi></semantics></math>, then send <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> to infinity with <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>M</mi></semantics></math> fixed. Hence <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>U</mi><mi>n</mi></msub><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><msub><mi>o</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>."
+    ],
+    [
+     "Separate the constants",
+     "For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>A</mi><mi>n</mi></msub><mover><mo>→</mo><mi>P</mi></mover><mi>a</mi></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>B</mi><mi>n</mi></msub><mover><mo>→</mo><mi>P</mi></mover><mi>b</mi></mrow></semantics></math>, subtract <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>W</mi><mi>n</mi></msub><mo>=</mo><mi>a</mi><msub><mi>X</mi><mi>n</mi></msub><mo>+</mo><mi>b</mi></mrow></semantics></math> from <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>A</mi><mi>n</mi></msub><msub><mi>X</mi><mi>n</mi></msub><mo>+</mo><msub><mi>B</mi><mi>n</mi></msub></mrow></semantics></math>. The remainder <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>R</mi><mi>n</mi></msub><mo>=</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>A</mi><mi>n</mi></msub><mo>−</mo><mi>a</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><msub><mi>X</mi><mi>n</mi></msub><mo>+</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>B</mi><mi>n</mi></msub><mo>−</mo><mi>b</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>o</mi><mi>p</mi></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> by the product bound and the sum argument in 2(b)."
+    ],
+    [
+     "Justify the final shift",
+     "By continuous mapping <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>W</mi><mi>n</mi></msub><mover><mo>→</mo><mi>d</mi></mover><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi></mrow></semantics></math>. For any <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>δ</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, the CDF of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>W</mi><mi>n</mi></msub><mo>+</mo><msub><mi>R</mi><mi>n</mi></msub></mrow></semantics></math> at <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>x</mi></semantics></math> lies between <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>F</mi><msub><mi>W</mi><mi>n</mi></msub></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>x</mi><mo>−</mo><mi>δ</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>−</mo><msub><mi>p</mi><mi>n</mi></msub></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>F</mi><msub><mi>W</mi><mi>n</mi></msub></msub><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>x</mi><mo>+</mo><mi>δ</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>+</mo><msub><mi>p</mi><mi>n</mi></msub></mrow></semantics></math>, where <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>p</mi><mi>n</mi></msub><mo>=</mo><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>R</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>δ</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>→</mo><mn>0</mn></mrow></semantics></math>. At a continuity point <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>x</mi></semantics></math> of the limit, first let <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> grow, then shrink <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>δ</mi></semantics></math> through values with both endpoints continuous. Both bounds approach the required CDF."
+    ]
+   ],
+   "check": "Avoid using Slutsky to justify its own last step. The CDF bounds supply that step independently."
+  },
+  {
+   "code": "3c",
+   "marks": 8,
+   "title": "A weak law for dependent observations",
+   "lessons": [
+    "weak-law",
+    "moments-tails"
+   ],
+   "prompt": "Suppose <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><msub><mi>X</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow></semantics></math>, <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><msubsup><mi>X</mi><mi>i</mi><mn>2</mn></msubsup><mo>≤</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>&lt;</mo><mi>∞</mi></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mo>Cov</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>,</mo><msub><mi>X</mi><mi>j</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>≤</mo><mi>C</mi><mi>/</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>j</mi><mo>−</mo><mi>i</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> for <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></semantics></math> and a fixed <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>C</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>. Prove that their sample mean tends to zero in probability.",
+   "hint": "Index pairs by their separation <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>h</mi><mo>=</mo><mi>j</mi><mo>−</mo><mi>i</mi></mrow></semantics></math>. In an array of length <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math>, how many pairs are <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>h</mi></semantics></math> positions apart?",
+   "method": "Independence would erase the covariance terms. Here we keep them and show that even their combined contribution becomes small after division by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msup><mi>n</mi><mn>2</mn></msup></semantics></math>.",
+   "steps": [
+    [
+     "Expand the variance",
+     "For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msub><mi>X</mi><mi>i</mi></msub></mrow></semantics></math>, the diagonal terms sum to at most <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow></semantics></math>. Each off-diagonal pair appears twice. Thus <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>Var</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>S</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>≤</mo><mi>n</mi><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>C</mi><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi><mo>≤</mo><mi>n</mi></mrow></munder><mfrac><mn>1</mn><mrow><mi>j</mi><mo>−</mo><mi>i</mi></mrow></mfrac><mi>.</mi></mrow></semantics></math></span>"
+    ],
+    [
+     "Count by distance",
+     "For lag <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>h</mi></semantics></math>, pairs start at <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>n</mi><mo>−</mo><mi>h</mi></mrow></semantics></math>. For example, with five entries there are three pairs at distance two. For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow></semantics></math>, <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><munderover><mo>∑</mo><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><mfrac><mrow><mi>n</mi><mo>−</mo><mi>h</mi></mrow><mi>h</mi></mfrac><mo>≤</mo><mi>n</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo>+</mo><mo>log</mo><mi>n</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>.</mi></mrow></semantics></math></span> This uses the integral bound on the harmonic sum."
+    ],
+    [
+     "Divide by the squared sample size",
+     "The variance of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mi>/</mi><mi>n</mi></mrow></semantics></math> is at most <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>C</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo>+</mo><mo>log</mo><mi>n</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow><mi>/</mi><mi>n</mi></mrow></semantics></math>, which tends to zero. Its mean is zero."
+    ],
+    [
+     "Turn variance into probability",
+     "For every <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, Chebyshev gives <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>S</mi><mi>n</mi></msub><mi>/</mi><mi>n</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>≤</mo><mfrac><mrow><mo>Var</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>S</mi><mi>n</mi></msub><mi>/</mi><mi>n</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow><msup><mi>ε</mi><mn>2</mn></msup></mfrac><mo>→</mo><mn>0</mn><mi>.</mi></mrow></semantics></math></span>"
+    ]
+   ],
+   "check": "Covariance measures how centered values vary together. The bound applies to its absolute value, so it controls both positive and negative terms. Do not drop the off-diagonal terms."
+  },
+  {
+   "code": "4a",
+   "marks": 7,
+   "title": "Prove both Borel–Cantelli lemmas",
+   "lessons": [
+    "borel-cantelli",
+    "almost-sure"
+   ],
+   "prompt": "For events <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>A</mi><mn>1</mn></msub><mo>,</mo><msub><mi>A</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi></mrow></semantics></math>, state and prove both Borel–Cantelli lemmas. Specify exactly where independence enters.",
+   "hint": "In the finite-sum case study another hit after time <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math>. In the divergent case study no hits at all after time <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math>.",
+   "method": "An infinite sequence of hits means every tail contains a hit. That lets us replace a statement about an entire path with limits of event probabilities.",
+   "steps": [
+    [
+     "Name the event",
+     "Write <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>H</mi><mo>=</mo><msub><mo>⋂</mo><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow></msub><msub><mo>⋃</mo><mrow><mi>n</mi><mo>≥</mo><mi>k</mi></mrow></msub><msub><mi>A</mi><mi>n</mi></msub></mrow></semantics></math> for infinitely many hits. The union is a hit at some time from <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math> onward. The intersection requires this for every <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math>."
+    ],
+    [
+     "First lemma",
+     "If <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mo>∑</mo><mi>n</mi></msub><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>A</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>&lt;</mo><mi>∞</mi></mrow></semantics></math>, then <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>H</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mn>0</mn></mrow></semantics></math>. Indeed, for every <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math>, <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>H</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>≤</mo><msub><mo>∑</mo><mrow><mi>n</mi><mo>≥</mo><mi>k</mi></mrow></msub><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>A</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> by the union bound. This tail tends to zero. No independence is needed."
+    ],
+    [
+     "Second lemma",
+     "If the events are mutually independent and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mo>∑</mo><mi>n</mi></msub><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>A</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mi>∞</mi></mrow></semantics></math>, then <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>H</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mn>1</mn></mrow></semantics></math>. Fix <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math> and write <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>p</mi><mi>n</mi></msub><mo>=</mo><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>A</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. Independence gives the probability of no hits from <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math> to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>m</mi></semantics></math> as <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><munderover><mo>∏</mo><mrow><mi>n</mi><mo>=</mo><mi>k</mi></mrow><mi>m</mi></munderover><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>≤</mo><mo>exp</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mi>k</mi></mrow><mi>m</mi></munderover><msub><mi>p</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>.</mi></mrow></semantics></math></span> Here <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>−</mo><mi>x</mi><mo>≤</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi></mrow></msup></mrow></semantics></math>."
+    ],
+    [
+     "Finish the infinite tail",
+     "For fixed <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math> the exponent tends to minus infinity as <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>m</mi></semantics></math> grows. Continuity from above gives probability zero of never hitting again from <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math> on. A countable union over <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>k</mi></semantics></math> is the event of finitely many hits, so it too has probability zero."
+    ]
+   ],
+   "check": "Independence is used for the finite product. Divergence of the sum alone does not imply infinitely many hits."
+  },
+  {
+   "code": "4b",
+   "marks": 7,
+   "title": "A direct fourth-moment strong law",
+   "lessons": [
+    "borel-cantelli",
+    "strong-law",
+    "moments-tails"
+   ],
+   "prompt": "Let the <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>X</mi><mi>i</mi></msub></semantics></math> be i.i.d. with <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><msubsup><mi>X</mi><mn>1</mn><mn>4</mn></msubsup><mo>&lt;</mo><mi>∞</mi></mrow></semantics></math>. Prove almost sure convergence of the sample mean to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><msub><mi>X</mi><mn>1</mn></msub></mrow></semantics></math> directly, without invoking the strong law.",
+   "hint": "Try Markov’s inequality with a fourth power. In an expansion of a fourth power, which terms contain an index appearing just once?",
+   "method": "To apply the first Borel–Cantelli lemma, make the error probabilities summable. The second moment typically gives only a <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></semantics></math> bound. A fourth power gives an extra factor of <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow></semantics></math>.",
+   "steps": [
+    [
+     "Center first",
+     "Put <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>μ</mi><mo>=</mo><mi>𝔼</mi><msub><mi>X</mi><mn>1</mn></msub></mrow></semantics></math>, <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>Z</mi><mi>i</mi></msub><mo>=</mo><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi></mrow></semantics></math>, <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msub><mi>Z</mi><mi>i</mi></msub></mrow></semantics></math>, <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mi>𝔼</mi><msubsup><mi>Z</mi><mn>1</mn><mn>2</mn></msubsup></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>m</mi><mn>4</mn></msub><mo>=</mo><mi>𝔼</mi><msubsup><mi>Z</mi><mn>1</mn><mn>4</mn></msubsup></mrow></semantics></math>. These are finite by the fourth-moment assumption. The <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>Z</mi><mi>i</mi></msub></semantics></math> remain independent and have mean zero."
+    ],
+    [
+     "Count surviving terms",
+     "In <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msubsup><mi>S</mi><mi>n</mi><mn>4</mn></msubsup></semantics></math>, a term with an index appearing only once has zero expectation by independence and centering. All four indices equal gives <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><msub><mi>m</mi><mn>4</mn></msub></mrow></semantics></math>. Two different pairs give six arrangements per unordered pair, each of expectation <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msup><mi>σ</mi><mn>4</mn></msup></semantics></math>. Hence <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><msubsup><mi>S</mi><mi>n</mi><mn>4</mn></msubsup><mo>=</mo><mi>n</mi><msub><mi>m</mi><mn>4</mn></msub><mo>+</mo><mn>3</mn><mi>n</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><msup><mi>σ</mi><mn>4</mn></msup><mi>.</mi></mrow></semantics></math></span>"
+    ],
+    [
+     "Sum the error bounds",
+     "For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, Markov gives <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>S</mi><mi>n</mi></msub><mi>/</mi><mi>n</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>≤</mo><mi>𝔼</mi><msubsup><mi>S</mi><mi>n</mi><mn>4</mn></msubsup><mi>/</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msup><mi>n</mi><mn>4</mn></msup><msup><mi>ε</mi><mn>4</mn></msup><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. This is bounded by <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>m</mi><mn>4</mn></msub><mo>+</mo><mn>3</mn><msup><mi>σ</mi><mn>4</mn></msup><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>/</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msup><mi>n</mi><mn>2</mn></msup><msup><mi>ε</mi><mn>4</mn></msup><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>, summable in <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math>."
+    ],
+    [
+     "Cover every tolerance",
+     "For each <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>1</mn><mi>/</mi><mi>m</mi></mrow></semantics></math> with positive integer <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>m</mi></semantics></math>, the first lemma gives only finitely many errors almost surely. Intersect these countably many probability-one events. Then <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mi>/</mi><mi>n</mi><mo>→</mo><mn>0</mn></mrow></semantics></math> almost surely, so <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mover><mi>X</mi><mo accent=\"true\">‾</mo></mover><mi>n</mi></msub><mo>→</mo><mi>μ</mi></mrow></semantics></math> almost surely."
+    ]
+   ],
+   "check": "A variance bound alone proves a weak law here. Its divergent upper-bound series cannot complete this particular pathwise argument."
+  },
+  {
+   "code": "4c",
+   "marks": 8,
+   "title": "Control every partial sum in a tail",
+   "lessons": [
+    "subsequences",
+    "almost-sure",
+    "borel-cantelli"
+   ],
+   "prompt": "State Kolmogorov’s maximal inequality. For independent <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>X</mi><mi>i</mi></msub></semantics></math> of finite variance with <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mo>≥</mo><mn>1</mn></mrow></msub><mo>Var</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>/</mi><msup><mi>i</mi><mn>2</mn></msup><mo>&lt;</mo><mi>∞</mi></mrow></semantics></math>, prove that <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mi>𝔼</mi><msub><mi>X</mi><mi>i</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>/</mi><mi>i</mi></mrow></semantics></math> converges almost surely to a finite random variable.",
+   "hint": "Convergence of a series means its late partial sums get arbitrarily close to each other. Bound the maximum deviation from one fixed starting sum, then compare two arbitrary late sums.",
+   "method": "A single endpoint can hide a large excursion. A <button type=\"button\" class=\"term\" data-term=\"maximal\" aria-haspopup=\"dialog\">maximal inequality</button> controls the chance of any excursion in a block. The <button type=\"button\" class=\"term\" data-term=\"cauchy\" aria-haspopup=\"dialog\">Cauchy criterion</button> then gives a finite limit without requiring its value in advance.",
+   "steps": [
+    [
+     "State the inequality",
+     "For independent centered variables <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>Z</mi><mi>i</mi></msub></semantics></math> with finite variances let <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>S</mi><mi>j</mi></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>j</mi></msubsup><msub><mi>Z</mi><mi>i</mi></msub></mrow></semantics></math>. At any threshold <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><munder><mo>max</mo><mrow><mn>1</mn><mo>≤</mo><mi>j</mi><mo>≤</mo><mi>n</mi></mrow></munder><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>S</mi><mi>j</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>≥</mo><mi>a</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>≤</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>Var</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>Z</mi><mi>i</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow><msup><mi>a</mi><mn>2</mn></msup></mfrac><mi>.</mi></mrow></semantics></math></span>"
+    ],
+    [
+     "Apply it to a block",
+     "Set <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>Z</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mi>𝔼</mi><msub><mi>X</mi><mi>i</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>/</mi><mi>i</mi></mrow></semantics></math>. These variables are centered and independent with variances <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>Var</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>/</mi><msup><mi>i</mi><mn>2</mn></msup></mrow></semantics></math>. The remaining variance <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>v</mi><mi>m</mi></msub><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>&gt;</mo><mi>m</mi></mrow></msub><mo>Var</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>Z</mi><mi>i</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> tends to zero. For fixed <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mi>m</mi></mrow></semantics></math> the probability that some <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi><mo>&lt;</mo><mi>k</mi><mo>≤</mo><mi>n</mi></mrow></semantics></math> has <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>S</mi><mi>k</mi></msub><mo>−</mo><msub><mi>S</mi><mi>m</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mi>/</mi><mn>2</mn></mrow></semantics></math> is at most <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>4</mn><msub><mi>v</mi><mi>m</mi></msub><mi>/</mi><msup><mi>ε</mi><mn>2</mn></msup></mrow></semantics></math>."
+    ],
+    [
+     "Extend to the entire tail",
+     "The block events increase as <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> grows. By continuity from below the probability that any <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi><mo>&gt;</mo><mi>m</mi></mrow></semantics></math> violates this bound is still at most <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>4</mn><msub><mi>v</mi><mi>m</mi></msub><mi>/</mi><msup><mi>ε</mi><mn>2</mn></msup></mrow></semantics></math>."
+    ],
+    [
+     "Compare two late sums",
+     "Let <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>B</mi><mi>m</mi></msub></semantics></math> be the event that some <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>j</mi><mo>,</mo><mi>k</mi><mo>≥</mo><mi>m</mi></mrow></semantics></math> have <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>S</mi><mi>j</mi></msub><mo>−</mo><msub><mi>S</mi><mi>k</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi></mrow></semantics></math>. At least one of them must differ from <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>S</mi><mi>m</mi></msub></semantics></math> by more than <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mi>/</mi><mn>2</mn></mrow></semantics></math>. Thus <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mi>B</mi><mi>m</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>≤</mo><mn>4</mn><msub><mi>v</mi><mi>m</mi></msub><mi>/</mi><msup><mi>ε</mi><mn>2</mn></msup><mo>→</mo><mn>0</mn></mrow></semantics></math>. The events <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>B</mi><mi>m</mi></msub></semantics></math> decrease, so their intersection has probability zero."
+    ],
+    [
+     "Use completeness",
+     "Repeat at tolerances <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>3</mn><mo>,</mo><mi>…</mi></mrow></semantics></math>. Outside a countable union of null events, the real partial sums are Cauchy and converge to a finite limit <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>Y</mi></semantics></math>. Define <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>Y</mi><mo>=</mo><mn>0</mn></mrow></semantics></math> on the exceptional event to get a random variable everywhere."
+    ]
+   ],
+   "check": "The deviation events anchored at <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>S</mi><mi>m</mi></msub></semantics></math> need not decrease with <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>m</mi></semantics></math>. The two-index events <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>B</mi><mi>m</mi></msub></semantics></math> do decrease. This is the reason for the extra comparison."
+  },
+  {
+   "code": "5a",
+   "marks": 6,
+   "title": "A weak law with no finite mean",
+   "lessons": [
+    "weak-law",
+    "strong-law",
+    "moments-tails"
+   ],
+   "prompt": "State the usual i.i.d. weak law. Now let independent identically distributed <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>X</mi><mi>i</mi></msub></semantics></math> have density <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>f</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mi>c</mi><mi>/</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>log</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> for <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mn>2</mn></mrow></semantics></math> and zero elsewhere, with <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>c</mi></semantics></math> the positive normalizing constant. Show <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mover><mi>X</mi><mo accent=\"true\">‾</mo></mover><mi>n</mi></msub><mover><mo>→</mo><mi>P</mi></mover><mn>0</mn></mrow></semantics></math>.",
+   "hint": "Use the same cutoff <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math> for the entire batch of size <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mi>n</mi></semantics></math>. Separately control the chance that a value changes and the variance of the modified mean.",
+   "method": "Symmetry makes the mean zero after <button type=\"button\" class=\"term\" data-term=\"truncation\" aria-haspopup=\"dialog\">truncation</button>. The original variable has no finite absolute mean, so the usual theorem alone cannot justify this example.",
+   "steps": [
+    [
+     "State the usual theorem",
+     "If <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msub><mi>X</mi><mi>i</mi></msub></semantics></math> are i.i.d. and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&lt;</mo><mi>∞</mi></mrow></semantics></math>, then <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mover><mi>X</mi><mo accent=\"true\">‾</mo></mover><mi>n</mi></msub><mover><mo>→</mo><mi>P</mi></mover><mi>𝔼</mi><msub><mi>X</mi><mn>1</mn></msub></mrow></semantics></math>. In this example <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>=</mo><mn>2</mn><mi>c</mi><msubsup><mo>∫</mo><mn>2</mn><mi>∞</mi></msubsup><mi>d</mi><mi>x</mi><mi>/</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>x</mi><mo>log</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mi>∞</mi></mrow></semantics></math> since the antiderivative is <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>log</mo><mo>log</mo><mi>x</mi></mrow></semantics></math>."
+    ],
+    [
+     "Truncate a row",
+     "For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>2</mn></mrow></semantics></math> let <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>Y</mi><mrow><mi>n</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>=</mo><msub><mi>X</mi><mi>i</mi></msub><msub><mn>𝟏</mn><mrow><mo stretchy=\"false\" form=\"prefix\">{</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>i</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>≤</mo><mi>n</mi><mo stretchy=\"false\" form=\"postfix\">}</mo></mrow></msub></mrow></semantics></math> and <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mover><mi>Y</mi><mo accent=\"true\">‾</mo></mover><mi>n</mi></msub><mo>=</mo><msup><mi>n</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msub><mi>Y</mi><mrow><mi>n</mi><mo>,</mo><mi>i</mi></mrow></msub></mrow></semantics></math>. These bounded variables are independent within the row and have mean zero by symmetry."
+    ],
+    [
+     "Control changes",
+     "The chance of altering at least one observation is at most <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>n</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math>. On <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mi>n</mi></mrow></semantics></math>, use <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mo>log</mo><mi>x</mi><mo>≤</mo><mn>1</mn><mi>/</mi><mo>log</mo><mi>n</mi></mrow></semantics></math> to get <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>n</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>≤</mo><mfrac><mrow><mn>2</mn><mi>c</mi><mi>n</mi></mrow><mrow><mo>log</mo><mi>n</mi></mrow></mfrac><msubsup><mo>∫</mo><mi>n</mi><mi>∞</mi></msubsup><msup><mi>x</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mspace width=\"0.167em\"></mspace><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>c</mi></mrow><mrow><mo>log</mo><mi>n</mi></mrow></mfrac><mo>→</mo><mn>0</mn><mi>.</mi></mrow></semantics></math></span>"
+    ],
+    [
+     "Control the new mean",
+     "Independence and zero means give <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>Var</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mover><mi>Y</mi><mo accent=\"true\">‾</mo></mover><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>2</mn><mi>c</mi></mrow><mi>n</mi></mfrac><msubsup><mo>∫</mo><mn>2</mn><mi>n</mi></msubsup><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mo>log</mo><mi>x</mi></mrow></mfrac><mi>.</mi></mrow></semantics></math></span> For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>4</mn></mrow></semantics></math> split at <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><msqrt><mi>n</mi></msqrt></semantics></math>. Below it the integrand is at most <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mi>/</mi><mo>log</mo><mn>2</mn></mrow></semantics></math>, and above it at most <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>/</mi><mo>log</mo><mi>n</mi></mrow></semantics></math>. The variance is therefore bounded by <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>c</mi><mrow><mo stretchy=\"true\" form=\"prefix\">[</mo><mfrac><mn>1</mn><mrow><msqrt><mi>n</mi></msqrt><mo>log</mo><mn>2</mn></mrow></mfrac><mo>+</mo><mfrac><mn>2</mn><mrow><mo>log</mo><mi>n</mi></mrow></mfrac><mo stretchy=\"true\" form=\"postfix\">]</mo></mrow><mo>→</mo><mn>0</mn><mi>.</mi></mrow></semantics></math></span>"
+    ],
+    [
+     "Recombine",
+     "For each <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math>, <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mover><mi>X</mi><mo accent=\"true\">‾</mo></mover><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>ε</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> is at most the probability of a change plus <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>Var</mo><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msub><mover><mi>Y</mi><mo accent=\"true\">‾</mo></mover><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mi>/</mi><msup><mi>ε</mi><mn>2</mn></msup></mrow></semantics></math> by Chebyshev. Both terms vanish, proving the claim."
+    ]
+   ],
+   "check": "Symmetry of the original density does not give a mean of zero here. The positive and negative parts both have infinite expectation. Only the truncated means are zero."
+  },
+  {
+   "code": "5b",
+   "marks": 5,
+   "title": "Why the strong law fails for the same density",
+   "lessons": [
+    "strong-law",
+    "borel-cantelli",
+    "moments-tails"
+   ],
+   "prompt": "For i.i.d. observations with density <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>c</mi><mi>/</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>log</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow></mrow></semantics></math> on <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mn>2</mn></mrow></semantics></math> and zero elsewhere, state Kolmogorov’s i.i.d. strong law and show that their average cannot converge to zero almost surely.",
+   "hint": "If two consecutive averages both settle at zero, what must happen to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mi>/</mi><mi>n</mi></mrow></semantics></math>? Compare this with the tail-sum test.",
+   "method": "At one fixed late time a very large observation is unlikely. Over an infinite stream, independence gives infinitely many chances for large observations to break convergence.",
+   "steps": [
+    [
+     "State the strong law",
+     "For i.i.d. observations with <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&lt;</mo><mi>∞</mi></mrow></semantics></math>, the sample mean converges almost surely to <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><msub><mi>X</mi><mn>1</mn></msub></mrow></semantics></math>. In the i.i.d. setting integrability is also necessary for a finite almost sure limit. We can show necessity here directly."
+    ],
+    [
+     "Check the tail",
+     "The density gives <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>=</mo><mn>2</mn><mi>c</mi><msubsup><mo>∫</mo><mn>2</mn><mi>∞</mi></msubsup><mi>d</mi><mi>x</mi><mi>/</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mi>x</mi><mo>log</mo><mi>x</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mi>∞</mi></mrow></semantics></math>. For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>0</mn></mrow></semantics></math>, the tail probability decreases, so its infinite integral forces <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mo>∑</mo><mrow><mi>n</mi><mo>≥</mo><mn>1</mn></mrow></msub><mi>ℙ</mi><mrow><mo stretchy=\"true\" form=\"prefix\">(</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>n</mi><mo stretchy=\"true\" form=\"postfix\">)</mo></mrow><mo>=</mo><mi>∞</mi></mrow></semantics></math>."
+    ],
+    [
+     "Use independence",
+     "The events <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>A</mi><mi>n</mi></msub><mo>=</mo><mo stretchy=\"false\" form=\"prefix\">{</mo><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mo>&gt;</mo><mi>n</mi><mo stretchy=\"false\" form=\"postfix\">}</mo></mrow></semantics></math> are independent and their probabilities have that divergent sum. By the second Borel–Cantelli lemma, <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mrow><mo stretchy=\"true\" form=\"prefix\">|</mo><msub><mi>X</mi><mi>n</mi></msub><mo stretchy=\"true\" form=\"postfix\">|</mo></mrow><mi>/</mi><mi>n</mi><mo>&gt;</mo><mn>1</mn></mrow></semantics></math> infinitely often almost surely."
+    ],
+    [
+     "Test consecutive averages",
+     "For <math display=\"inline\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow></semantics></math>, <span class=\"eq\"><math display=\"block\" xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mi>/</mi><mi>n</mi><mo>=</mo><msub><mover><mi>X</mi><mo accent=\"true\">‾</mo></mover><mi>n</mi></msub><mo>−</mo><mfrac displaystyle=\"false\"><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><mi>n</mi></mfrac><msub><mover><mi>X</mi><mo accent=\"true\">‾</mo></mover><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mi>.</mi></mrow></semantics></math></span> On any path where the averages have a finite limit, the right side tends to zero. This contradicts the infinitely many large jumps on a probability-one event. In particular the averages cannot converge to zero almost surely."
+    ]
+   ],
+   "check": "Failure of a sufficient assumption alone proves nothing about the conclusion. Use the necessary direction or give the large-jump contradiction."
+  }
+ ]
 ];

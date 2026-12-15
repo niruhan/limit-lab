@@ -85,6 +85,9 @@ delta :: Delta method :: transformed estimates g prime derivative first order se
 """)
 
 section('Proof tools', r"""
+maximal :: Kolmogorov’s maximal inequality :: maximum independent partial sums maximal inequality :: For independent mean-zero $Z_i$ with finite variances, let $S_k=\sum_{i=1}^k Z_i$. For $a>0$ the probability that any of $|S_1|,\ldots,|S_n|$ reaches $a$ is at most $\sum_{i=1}^n\operatorname{Var}(Z_i)/a^2$. A one-time variance bound on the last sum alone could miss an earlier excursion.
+cauchy :: Cauchy criterion :: series convergence Cauchy sequence completeness :: A real sequence converges to a finite number exactly when, for every $\varepsilon>0$, there is an index $m$ after which any two terms differ by at most $\varepsilon$. For a series, apply the test to its partial sums. Their difference is the sum of just the intervening terms.
+truncation :: Truncation :: truncate bounded heavy tails WLLN SLLN :: Replace draws beyond a cutoff by zero. For example $Y=X\mathbf1_{\{|X|\le 10\}}$ keeps 8 and replaces 12 by 0. This makes $Y$ bounded. You still need to account for the chance or size of what you discarded. The cutoff can grow with sample size.
 bound :: Union bound and summability :: Boole subadditivity sum series tail union countable :: The chance of at least one event occurring is at most the sum of their probabilities. Overlap can make the sum too large. A nonnegative series is summable if its sum is finite. Then the sum of terms beyond a moving starting index tends to zero.
 above :: Continuity from above :: decreasing events increasing below intersection tail unions :: If events shrink, $B_{k+1}\subseteq B_k$, then $\mathbb P(B_k)$ tends to the probability of their intersection. For growing events the limit is the probability of their union. The latter is continuity from below.
 markov :: Markov and Chebyshev inequalities :: probability bound nonnegative deviations variance :: For $Y\ge0$ and $a>0$, $\mathbb P(Y\ge a)\le\mathbb EY/a$ since $Y$ is at least $a$ on that event. Applying this to $Y=(X-\mu)^2$ at $a=\varepsilon^2$ gives Chebyshev’s bound $\sigma^2/\varepsilon^2$ for deviations of at least $\varepsilon$.
@@ -248,13 +251,13 @@ $Z,\tau^2,z$ :: The limit variable $Z$ is normal with variance $\tau^2$. Lowerca
 $g,g',g''$ :: Transform a value using $g$. Its first derivative gives the tangent slope and its second derivative measures the change in slope. For $g(x)=x^2$ these are $2x$ and 2.
 $h(x),\chi_1^2$ :: $h$ is the slope between the transformed values at $x$ and $\theta$, extended continuously at $\theta$. The chi-square law is the distribution of a squared standard normal.
 """)
-guide('strong-law', 'slln wlln iid as moment lr pareto bc indicator mct cesaro', r"""
+guide('strong-law', 'slln wlln iid as moment lr pareto bc indicator mct cesaro truncation', r"""
 $X_i,\bar X_n,\mu,c$ :: Observation $i$, average up to $n$, population mean when defined and a candidate finite constant limit. The proof identifies $c$ with $\mu$.
 $X_i^+,X_i^-$ :: These record respectively the positive part and the magnitude of the negative part. For a value of $-3$ they are 0 and 3. Subtract them to recover the original value.
 $Y_i,\bar Y_n$ :: In the nonnegative case, keep $X_i$ if it is at most $i$ and replace it by zero otherwise. Average these truncated observations to get $\bar Y_n$.
 $a,A_n$ :: Lowercase $a$ controls the Pareto tail in the lab. Uppercase $A_n$ in the necessity proof marks a jump larger than $n$ in absolute value.
 """)
-guide('subsequences', 'slln iid sequence floor indicator sample variance markov bc tonelli cesaro limsup squeeze', r"""
+guide('subsequences', 'slln iid sequence floor indicator sample variance markov bc tonelli cesaro limsup squeeze maximal cauchy truncation', r"""
 $X_i,Y_i,\mu$ :: $X_i$ is a nonnegative observation with finite mean $\mu$. The truncated $Y_i$ equals $X_i$ up to cutoff $i$ and zero beyond it.
 $\alpha,k,b_k$ :: Alpha is a fixed growth factor above one. $k$ counts checkpoints. $b_k$ is $\alpha^k$ rounded down. A plain $b$ stands for a candidate sample size.
 $\bar Y_b,\varepsilon$ :: Average the first $b$ truncated observations. Epsilon is the allowed distance between that average and its expectation.

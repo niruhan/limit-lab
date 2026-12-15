@@ -126,7 +126,7 @@ dialog p{line-height:1.65;margin:15px 0}dialog h2{font-size:1.5rem}dialog .btn{m
 math{font-family:MathLM,math;color:var(--ink);font-size:1.12em;font-weight:normal;max-width:100%;vertical-align:middle}
 math[display=inline]{display:inline math;max-width:none;vertical-align:baseline}
 .eq{display:block;border-radius:9px;overflow-x:auto;overflow-y:hidden;max-width:100%;background:var(--faint);padding:18px 14px;margin:15px 0;overscroll-behavior-x:contain}
-.eq math{font-size:1.27em;max-width:none;margin:0 auto;min-width:max-content}
+.eq math{font-size:1.27em;width:max-content;max-width:none;margin:0 auto;min-width:max-content}
 .lab,.proof,.mode,.problem,.review,.empty{padding:27px 30px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin:33px 0;min-width:0}
 .lab{background:linear-gradient(130deg,color-mix(in srgb,var(--tone) 5%,var(--panel)),var(--panel) 60%);border-color:color-mix(in srgb,var(--tone) 19%,var(--line));padding-top:19px}
 .lab .textbtn{color:var(--soft);font-weight:400}.lab .textbtn:hover{color:var(--tone)}
@@ -322,7 +322,6 @@ dialog:has(.definitions)>.between{flex:none}
 
 /* The CF diagram shares the lesson's color and switches with the current theme. */
 .cf-rules>ol{list-style:none;margin:23px 0 0;padding:0}
-.cf-rules .eq math{width:max-content}
 /* Preserve the MathML accent for readers and draw it across the entire base. */
 mover:has(> .wide-bar){border-top:.065em solid currentColor}
 mover:has(> .wide-bar) > mo.wide-bar{opacity:0}
@@ -370,7 +369,6 @@ mover:has(> .wide-bar) > mo.wide-bar{opacity:0}
 .lesson-ref-link:hover,.lesson-ref-link:focus-visible{text-decoration-color:currentColor}
 .proof-warmup{padding:0 0 21px;border-bottom:1px solid var(--line);margin-bottom:23px}
 .proof-warmup h3{margin-bottom:10px}
-.proof .eq math,.problem .eq math,.formula-block .steps .eq math{width:max-content}
 .problem details .proof-context{margin-top:0}
 .moment-table{border-collapse:collapse;width:100%;font-size:1rem;color:var(--soft);line-height:1.48;margin:15px 0}
 .moment-table th,.moment-table td{text-align:left;border-bottom:1px solid var(--line);padding:11px 10px}
@@ -387,4 +385,66 @@ mover:has(> .wide-bar) > mo.wide-bar{opacity:0}
  .proof-context>div,.moment-table tr{break-inside:avoid}
  .proof-context dd,.proof-context dt,.proof-warmup .prose{font-size:11pt}
  .lesson-ref-link,.proof-context dt,.moment-table thead{color:inherit}
+}
+
+/* Let readers try a concrete case before studying a general statement. */
+.first-example{border-left:3px solid var(--tone);padding:0 0 0 19px;margin:23px 0}
+.first-example .prose,.lesson-bridge,.read-rule,.answer-check{font-size:1rem;line-height:1.68}
+.prediction{margin-top:12px;border:0}
+.prediction summary{gap:14px;color:var(--tone);padding:6px 0}
+.prediction>.prose{margin:6px 0 0}
+.lesson-bridge{margin-bottom:13px}
+.read-rule{border-radius:10px;padding:15px 18px;margin:17px 0 8px;background:color-mix(in srgb,var(--tone,var(--accent)) 7%,var(--panel))}
+.read-rule strong,.scan-reading strong{color:var(--tone,var(--accent));margin-right:.28em}
+.mode-explorer .slider-label{margin-top:12px}
+.mode-explorer input{--range:var(--tone);width:100%}
+.mode-explorer .topics{margin-top:16px}
+.scan-chart{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));margin:21px 0 9px;gap:4px}
+.scan-chart span{font-variant-numeric:tabular-nums;display:grid;place-items:center;font-size:.79rem;aspect-ratio:1.4;line-height:1;border-radius:4px;background:var(--line);color:var(--muted)}
+.scan-chart .flag{background:color-mix(in srgb,var(--tone) 52%,var(--panel));color:var(--ink);font-weight:bold}
+.scan-chart .lit{background:var(--soft);color:var(--bg)}
+.scan-chart .lit.flag{background:var(--tone);color:var(--bg)}
+.scan-chart .current{outline:2px solid var(--ink);outline-offset:1px}
+.scan-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;gap:8px}
+.scan-caption span:last-child{flex:none}
+.scan-reading{padding-top:16px}
+.exam-entry,.exam-count{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;border:1px solid var(--line2);border-radius:var(--radius);padding:24px 28px;margin-bottom:24px;background:var(--panel)}
+.exam-entry h2{font-size:1.5rem;margin:9px 0 6px}
+.exam-entry .btn{color:var(--accent)}
+.exam-index{max-width:846px;padding-top:20px}
+.exam-index .page-title{margin:20px 0 28px}
+.exam-count p{font-size:.95rem;margin-top:4px}
+.paper-group{margin:32px 0}
+.paper-group .between{align-items:baseline;margin-bottom:12px;gap:8px}
+.paper-group h2{font-size:1.35rem}
+.paper-group .between>span,.paper-row>span:last-child{font-size:.88rem;white-space:nowrap;color:var(--muted)}
+.paper-row{display:grid;grid-template-columns:58px minmax(0,1fr) auto;border-top:1px solid var(--line);align-items:center;padding:16px 0;gap:9px}
+.paper-row strong,.paper-row:hover{color:var(--accent)}
+.paper-row .solved{display:inline-flex;align-items:center;gap:4px;color:var(--ok);margin-right:15px}
+.paper-links{display:flex;gap:8px 17px;flex-wrap:wrap;margin-top:16px;align-items:baseline;font-size:.92rem}
+.paper-links>span{color:var(--muted);font-weight:650}
+.exam-question .problem{margin-top:12px}
+.exam-question h1{font-size:clamp(1.9rem,4vw,2.9rem);margin-top:18px}
+.paper-prompt{margin:12px 0 19px}
+.answer-check strong{color:var(--warning);margin-right:.23em}
+.answer-check{margin:22px 0;padding-top:14px;border-top:1px solid var(--line)}
+.exam-question .paper-links{border-top:1px solid var(--line);padding-top:18px;margin:0 0 22px}
+#exam-done[aria-pressed=true]{color:var(--ok);border-color:var(--ok)}
+@media(max-width:650px){
+ .first-example{padding-left:13px;margin:19px 0}
+ .read-rule{padding:13px 14px}
+ .scan-chart{gap:3px}
+ .scan-chart span{aspect-ratio:1;min-height:16px;font-size:.68rem;border-radius:2px}
+ .scan-chart .current{outline-offset:0}
+ .scan-caption{font-size:.76rem}
+ .mode-explorer .topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mode-explorer .topics button{padding:8px 3px;font-size:.83rem}
+ .exam-entry,.exam-count{padding:17px;gap:14px}
+ .exam-question>.between,.paper-group .between{flex-wrap:wrap}
+ .exam-question .tracker{font-size:.86rem}
+ .paper-group h2{font-size:1.18rem}
+ .paper-row{grid-template-columns:45px minmax(0,1fr) auto;gap:7px;font-size:.94rem}
+ .paper-row>span:last-child{font-size:.8rem}
+ .paper-row .solved{display:flex;margin:0}
+ .exam-controls .btn{font-size:.89rem;padding:11px 13px}
 }

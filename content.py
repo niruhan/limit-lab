@@ -1,6 +1,8 @@
 from pathlib import Path
 import json,re,subprocess
 from proof_contexts import contexts, practice_contexts
+from first_steps import starts
+from exam_review import paper
 # Short notes, mathematical statements, laboratory prompts and guided proof steps.
 notes=[
 dict(intro=r"""A [[variable|random variable]] turns an outcome into a number. A characteristic function (CF) turns that number into a point on a circle, then averages the points using their probabilities.""",
@@ -238,11 +240,12 @@ from corrections import corrections
 from definitions import terms, guides
 extend(notes,checks,recalls)
 numbers={key:i for i,key in enumerate(guides,1)}
-assert set(contexts)==set(guides) and len(guides)==len(notes)
+assert set(contexts)==set(starts)==set(guides) and len(guides)==len(notes)
 for key,note in zip(guides,notes):
  assert note.get('key',key)==key
  note['context']=contexts[key]
-data=[notes,checks,recalls,corrections,terms,guides]
+ note['start']=starts[key]
+data=[notes,checks,recalls,corrections,terms,guides,paper]
 math=re.compile(r'\$\$[^$]+?\$\$|\$[^$]+?\$')
 all_m=[]
 def walk(obj,fn):
@@ -280,5 +283,5 @@ def compile_text(txt):
  return math.sub(lambda m:mapping[m[0]],txt).replace('\n',' ')
 
 compiled=walk(data,compile_text)
-Path('dist/content.js').write_text(Path('topics.js').read_text()+'\nconst [notes,checks,recalls,corrections,terms,guides]='+json.dumps(compiled,ensure_ascii=False,indent=1)+';\n')
+Path('dist/content.js').write_text(Path('topics.js').read_text()+'\nconst [notes,checks,recalls,corrections,terms,guides,paper]='+json.dumps(compiled,ensure_ascii=False,indent=1)+';\n')
 print(len(all_m),'expressions')

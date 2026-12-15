@@ -1,11 +1,33 @@
 const fs=require('node:fs'), assert=require('node:assert/strict')
 const read=f=>fs.readFileSync('dist/'+f,'utf8')
 const data=read('content.js'),app=read('app.js'),definitions=read('definitions.js'),plan=read('plan.js')
-const api=Function(data+'\n'+read('plots.js')+'\n'+read('labs.js')+'\n'+definitions+
- '\nreturn {lessons,notes,checks,recalls,corrections,units,controls,labs,labControls,rng,Phi,binomialLaw,largestGap,terms,guides,searchText,searchDefinitions,outcomeTable,cfCoordinates,cfDiagram,cfExplanation}')()
+const revision=read('revision.js')
+const api=Function(data+'\n'+read('plots.js')+'\n'+read('labs.js')+'\n'+definitions+'\n'+revision+
+ '\nreturn {lessons,notes,checks,recalls,corrections,units,controls,labs,labControls,rng,Phi,binomialLaw,largestGap,terms,guides,searchText,searchDefinitions,outcomeTable,cfCoordinates,cfDiagram,cfExplanation,paper,flaggedRows,relatedParts}')()
 const {terms,guides,searchText,searchDefinitions,outcomeTable}=api
 const {lessons,notes,checks,recalls,corrections,units,labs,controls,labControls,rng,Phi,binomialLaw,largestGap}=api
 const ids=lessons.map(l=>l.id)
+const {paper,flaggedRows,relatedParts}=api
+assert.deepEqual(paper.map(q=>q.code),'1a 1b 1c 1d 1e 1f 2a 2b 2c 3a 3b 3c 4a 4b 4c 5a 5b'.split(' '))
+assert.deepEqual(paper.map(q=>q.marks),[4,4,4,4,4,5,7,6,7,6,8,8,7,7,8,6,5])
+assert.equal(paper.reduce((n,q)=>n+q.marks,0),100)
+for(const q of paper){
+ for(const name of ['title','prompt','hint','method','check'])assert.ok(q[name]?.length>=10,q.code+' '+name)
+ assert.ok(q.lessons.length>=1&&q.lessons.every(k=>ids.includes(k)&&relatedParts(k).includes('#exam/'+q.code)))
+ assert.ok(q.steps.length>=3&&q.steps.every(s=>s.length===2&&s.every(Boolean)))
+}
+for(const width of [1,2,4,8]){
+ const scan=Array.from({length:width},(_,i)=>flaggedRows(width+i))
+ assert.ok(scan.every(col=>col.length===8&&col.filter(Boolean).length===8/width))
+ for(let row=0;row<8;row++)assert.equal(scan.filter(col=>col[row]).length,1)
+}
+for(const name of ['hook','example','question','answer','read']){
+ const values=notes.map(n=>n.start[name])
+ assert.equal(new Set(values).size,lessons.length)
+ assert.ok(values.every(v=>v.length>=20))
+}
+assert.doesNotMatch(data,/exam18\.pdf|\/Users\/|\{\{[a-z-]+\}\}/)
+console.log('Verified 21 starting examples, the four-mode grid, and 17 worked exercises covering 100 marks.')
 assert.deepEqual(Object.keys(guides),ids)
 const references=new Set()
 for(const [i,id] of ids.entries()){
@@ -85,7 +107,7 @@ for(const [i,title,q,hint,answer,term,context] of recalls){
 }
 for(const [pages,id,type,title,body] of corrections)assert.ok(pages&&ids.includes(id)&&type&&title&&body)
 const icons=Function(read('icons.js')+';return icons')()
-for(const [_,name] of (app+definitions+plan).matchAll(/\bI\('([A-Za-z]+)'/g))assert.ok(icons[name],name)
+for(const [_,name] of (app+definitions+plan+revision).matchAll(/\bI\('([A-Za-z]+)'/g))assert.ok(icons[name],name)
 const planAPI=Function(data+'\n'+plan+`
  const state={done:[],plan:{}}
  const isDone=i=>state.done.includes(lessons[i].id)
