@@ -31,6 +31,12 @@ Keep past exams, supplementary solutions and the unfiltered PDF packs outside th
 
 Use “convergence in distribution” and $X_n\xrightarrow{D}X$ throughout. Reserve $X_n\overset{D}{=}X$ for equality in distribution. Use $C_X$ for the continuity points of $F_X$ and $L_r$ with a subscript. Match the notation on photos 9, 19, 25 and 27. Keep permanent lesson IDs such as `probability-law` unchanged. The formula sheet and four-mode grid share `convergenceKey` in `content.py`.
 
+## Adaptive study plan
+
+The original checklist covers 20 lessons from Dec 14 through Dec 19. Each Toronto day, unfinished lessons from earlier dates take priority. The plan distributes the remaining work through Saturday at up to four lessons per day. Sunday absorbs any overflow alongside final review. If the remaining days including Sunday would need more than four per day, split the load evenly and show a stronger warning. Exam morning stays at 30 minutes. Added lessons get an estimated 30 minutes each.
+
+Only lesson completion triggers rollover. Daily tasks stay with their dates and self-checks follow lesson IDs. The existing `limitlab-v1` entry stores the adjusted dates under `plan.schedule`. Past lists retain their practice questions and scores. The last appearance of each lesson is its active assignment. Keep mixed review at 60 questions even when Sunday has catch-up lessons. Test date changes with `node verify.cjs`.
+
 ## Where to edit
 
 | File | Role |

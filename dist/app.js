@@ -22,6 +22,7 @@ const isDone=i=>state.done.includes(lessons[i].id)
 function setLessonDone(i,done){
  const id=lessons[i].id
  if(done!==isDone(i))state.done=done?state.done.concat(id):state.done.filter(key=>key!==id)
+ if(!done)syncStudyDays()
 }
 main.addEventListener('change',e=>{if(e.target.matches('input[data-plan-key]'))onPlanChange(e.target)})
 const saveBtn=(i)=>'<button type="button" class="iconbtn save" data-save="'+i+'" aria-label="Save '+lessons[i].name+'" aria-pressed="'+state.saved.includes(lessons[i].id)+'">'+I('Bookmark')+'</button>'
@@ -163,6 +164,12 @@ function proofIntro({goal,why,idea,connections}){
 function proofHTML(steps,count=steps.length){
  return steps.slice(0,count).map(([t,v],index)=>'<li class="step"><span class="num">'+(index+1)+'</span><div><h4>'+t+'</h4><div class="prose">'+v+'</div></div></li>').join('')
 }
+function updateLessonProgress(i){
+ $('#mark').innerHTML=I(isDone(i)?'CircleCheck':'Check')+(isDone(i)?'Completed':'Mark complete')
+ $('#mark').setAttribute('aria-pressed',isDone(i))
+ $('.toc .progress').outerHTML=progress()
+ $$('.toc-list .item span').forEach((span,j)=>{span.innerHTML=isDone(j)?I('CircleCheck'):nLabel(j)})
+}
 function lesson(i){
  const l=lessons[i],note=notes[i]
  state.last=l.id;storeState()
@@ -193,13 +200,13 @@ function lesson(i){
   $('#allSteps').onclick=()=>{shown=note.steps.length;update()}
   update()
  }
- const mark=()=>{$('#mark').innerHTML=I(isDone(i)?'CircleCheck':'Check')+(isDone(i)?'Completed':'Mark complete');$('#mark').setAttribute('aria-pressed',isDone(i))}
- mark()
+ updateLessonProgress(i)
  $('#mark').onclick=()=>{
   const was=isDone(i)
   setLessonDone(i,!was)
-  $('.toc .progress').outerHTML=progress();$('.toc .chosen span').innerHTML=was?nLabel(i):I('CircleCheck')
-  mark();toast(was?'Lesson marked incomplete':lessons.every((_,j)=>isDone(j))?'Study path complete':'Lesson complete');storeState()
+  refreshLessonLink()
+  updateLessonProgress(i)
+  toast(was?'Lesson marked incomplete':lessons.every((_,j)=>isDone(j))?'Study path complete':'Lesson complete');storeState()
  }
  mountQuestion($('#lessonTest'),checks[i][0])
  experiment(i)

@@ -119,7 +119,9 @@ for(const [_,name] of (app+definitions+plan+revision).matchAll(/\bI\('([A-Za-z]+
 const planAPI=Function(data+'\n'+plan+`
  const state={done:[],plan:{}}
  const isDone=i=>state.done.includes(lessons[i].id)
- return {state,studyDays,currentPlan,planQuiz,quizIndices,dayStatus,recordCheck,taskKey,recordPlanScore,readinessKey}
+ function storeState(){}
+ return {state,studyDays,currentPlan,planQuiz,quizIndices,dayStatus,recordCheck,taskKey,recordPlanScore,readinessKey,
+  torontoDate,lessonDay,studyPace,planDay,schedule(today){syncStudyDays(today);return studyDays}}
 `)()
 const {studyDays,currentPlan,planQuiz,quizIndices,dayStatus,recordCheck,taskKey,recordPlanScore,readinessKey,state}=planAPI
 assert.deepEqual(studyDays.flatMap(day=>day.indices),lessons.map((_,i)=>i))
@@ -156,6 +158,104 @@ for(const d of studyDays){
  assert.ok(!dayStatus(d).complete)
 }
 console.log('Verified the eight-day plan, Toronto date boundaries, lesson coverage, daily quizzes and checklist counts.')
+const {schedule,studyPace,lessonDay,planDay,torontoDate}=planAPI
+const iso=n=>'2026-12-'+n
+function startPlan(done=[],plan={}){
+ state.done=done.map(i=>ids[i])
+ state.plan=plan
+}
+const sizes=days=>days.map(d=>d.indices.length)
+const pending=day=>day.indices.filter(i=>!state.done.includes(ids[i]))
+startPlan([0,1,2],{'2026-12-14/quiz':true,'2026-12-14/score':'11/12','2026-12-15/quiz':true,
+ '2026-12-15/score':'8/12',[readinessKey(3,'notation')]:true})
+assert.deepEqual(schedule(torontoDate(new Date('2026-12-15T04:59Z'))),studyDays)
+const tuesday=schedule(torontoDate(new Date('2026-12-15T05:00Z')))
+assert.deepEqual(sizes(tuesday),[3,4,4,3,3,3,0,0])
+assert.deepEqual(planDay(15).indices,[3,4,5,6])
+assert.deepEqual(planDay(14).moved,[3])
+assert.equal(lessonDay(3).date,15)
+assert.equal(lessonDay(7).date,16)
+assert.equal(studyPace(iso(15)).tone,'warning')
+assert.match(studyPace(iso(15)).title,/1 lesson carried over/)
+assert.deepEqual(quizIndices(planQuiz('day-14')),[0,1,2,3])
+assert.equal(dayStatus(planDay(14)).done,4)
+assert.deepEqual(quizIndices(planQuiz('day-15')),[3,4,5,6])
+assert.equal(dayStatus(planDay(15)).done,0)
+const tueQueue=quizIndices(planDay(15)).flatMap(i=>checks[i].map(q=>({q,i})))
+recordPlanScore(planDay(15),tueQueue,[])
+assert.equal(state.plan[taskKey(planDay(15),{key:'score'})],'12/12')
+assert.equal(state.plan['2026-12-15/score'],'8/12')
+assert.ok(state.plan[readinessKey(3,'quiz')]&&state.plan[readinessKey(3,'notation')])
+state.done.push(ids[3],ids[4])
+state.plan=JSON.parse(JSON.stringify(state.plan))
+assert.deepEqual(schedule(iso(15)),tuesday)
+assert.equal(dayStatus(planDay(15)).done,3)
+assert.equal(studyPace(iso(15)).title.includes('carried over'),false)
+const wednesday=schedule(iso(16))
+assert.deepEqual(planDay(16).indices,[5,6,7,8])
+assert.deepEqual(quizIndices(planQuiz('day-15')),[3,4,5,6])
+assert.equal(lessonDay(3).date,15)
+assert.equal(planDay(16).minutes,330)
+assert.deepEqual(schedule(iso(16)),wednesday)
+state.done=state.done.filter(id=>id!==ids[1])
+schedule(iso(16))
+assert.equal(lessonDay(1).date,16)
+assert.equal(planDay(16).indices[0],1)
+startPlan([0,1,2,3])
+assert.deepEqual(schedule(iso(15)),studyDays)
+assert.equal(studyPace(iso(15)).tone,'ok')
+startPlan([0,1,2])
+schedule(iso(16))
+assert.deepEqual(pending(planDay(20)),[19])
+assert.match(studyPace(iso(16)).title,/Sunday catch-up/)
+state.done=ids.slice(0,8)
+schedule(iso(17))
+assert.deepEqual([17,18,19,20].map(d=>pending(planDay(d)).length),[4,4,4,0])
+assert.equal(planDay(20).minutes,300)
+assert.equal(lessonDay(7).date,17)
+assert.equal(studyPace(iso(17)).tone,'warning')
+startPlan([0],{schedule:{rows:[['obsolete-lesson']]}})
+assert.equal(schedule(iso(15))[0].indices[0],0)
+assert.equal(lessonDay(1).date,15)
+startPlan()
+assert.deepEqual(sizes(schedule(iso(15))),[0,4,4,4,4,4,0,0])
+assert.deepEqual(sizes(schedule(iso(16))),[0,0,4,4,4,4,4,0])
+assert.equal(studyPace(iso(16)).tone,'danger')
+assert.equal(quizIndices(planDay(20)).length,20)
+assert.deepEqual(sizes(schedule(iso(17))),[0,0,0,5,5,5,5,0])
+assert.match(studyPace(iso(17)).title,/5 lessons a day/)
+assert.equal(schedule(iso(20))[6].indices.length,20)
+assert.match(studyPace(iso(20)).title,/Last study day/)
+assert.match(studyPace(iso(20)).detail,/difficult/)
+assert.deepEqual(schedule(iso(21))[7],studyDays[7])
+assert.match(studyPace(iso(21)).detail,/exam is today/)
+assert.match(studyPace(iso(22)).detail,/passed/)
+state.done=ids.slice()
+assert.equal(studyPace(iso(20)).title,'All lessons complete')
+// Check nonconsecutive completions, skipped days, an unchanged daily target on
+// reload, and lesson-specific practice across the whole range of workloads.
+for(let d=14;d<=20;d++)for(let done=0;done<=ids.length;done++){
+ const completed=ids.map((_,i)=>i*7%ids.length).slice(0,done)
+ startPlan(completed)
+ const days=schedule(iso(d))
+ const all=days.flatMap(day=>day.indices)
+ assert.deepEqual(all.slice().sort((a,b)=>a-b),ids.map((_,i)=>i))
+ assert.deepEqual(days.filter(day=>day.date<d||day.date===21).flatMap(pending),[])
+ assert.deepEqual(days.flatMap(pending),ids.map((_,i)=>i).filter(i=>!completed.includes(i)))
+ assert.deepEqual(schedule(iso(d)),days)
+ for(const day of days.slice(0,6)){
+  const quiz=day.tasks.find(t=>t.key==='quiz')
+  assert.equal(quiz.action,3*quizIndices(day).length+' questions')
+  if(!day.indices.length)continue
+  const [,num,date]=day.tasks.find(t=>t.key==='proof').link.split('/')
+  if(date==='proof')assert.ok(day.indices.includes(ids.indexOf(num))||day.moved?.length)
+  else{
+   assert.equal(+date,day.date)
+   assert.ok(quizIndices(day).includes(recalls[num-1][0]))
+  }
+ }
+}
+console.log('Verified rollover, catch-up warnings, Sunday review, quiz histories and 147 date/completion combinations.')
 for(const [_,path] of read('index.html').matchAll(/(?:href|src)="([^"#?]+)/g))assert.ok(fs.existsSync('dist/'+path),path)
 assert.ok(!fs.readdirSync('dist',{recursive:true}).some(s=>/\.(heic|pdf)$|convergence notes/i.test(s)))
 const close=(got,want)=>assert.ok(Math.abs(got-want)<1e-11,got+' vs '+want)

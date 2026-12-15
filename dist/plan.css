@@ -30,6 +30,19 @@
 .week-progress{display:grid;text-align:right;gap:3px;padding-bottom:4px}
 .week-progress strong{font-size:1.08rem}
 .week-progress span{color:var(--muted);font-size:.93rem}
+.pace,.plan-preview{--signal:var(--ok)}
+.pace.warning,.plan-preview.warning{--signal:var(--warning)}
+.pace.danger,.plan-preview.danger{--signal:var(--danger)}
+.pace{display:flex;align-items:flex-start;gap:13px;margin:0 0 24px;padding:17px 21px;border:1px solid color-mix(in srgb,var(--signal) 36%,var(--line));background:color-mix(in srgb,var(--signal) 6%,var(--panel));border-radius:13px}
+.pace>.ico{margin-top:2px;font-size:1.12rem}
+.pace>.ico,.pace strong,.plan-preview em,.plan-preview:not(.ok)>.ico{color:var(--signal)}
+.pace strong{font-size:1.06rem;letter-spacing:-.015em}
+.pace p{margin-top:3px;line-height:1.5}
+.pace .textbtn{margin-left:auto;white-space:nowrap;align-self:center}
+.plan-preview em{font-weight:650;font-style:normal;font-size:.94rem}
+.plan-preview:not(.ok){border-color:color-mix(in srgb,var(--signal) 46%,var(--line))}
+.moved{display:grid;justify-items:start;gap:6px;margin:-7px 0 16px}
+.moved .textbtn{font-size:.95rem;white-space:normal}
 .plan-layout{display:grid;grid-template-columns:27% minmax(0,1fr);align-items:start;gap:clamp(26px,3.7vw,52px)}
 .week-picker{display:grid;gap:7px}
 .week-date{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:0 12px;padding:12px 15px 12px 6px;min-height:73px;border:1px solid transparent;border-radius:13px;color:var(--soft)}
@@ -76,7 +89,9 @@ input[data-plan-key]:checked:before{content:"";display:block;height:10px;width:5
 .assigned:nth-child(2){border:none}
 .assigned-link{padding:8px 0}
 .assigned-link a{gap:10px;color:var(--ink);font-weight:650;letter-spacing:-.01em}
-.assigned-link a span{color:var(--tone);font-size:.87rem;line-height:1.75;letter-spacing:.04em}
+.assigned-link a>span:first-child{color:var(--tone);font-size:.87rem;line-height:1.75;letter-spacing:.04em}
+.assigned-title small{display:block;font-size:.88rem;line-height:1.45;font-weight:500;color:var(--warning)}
+.assigned-link:has(:checked) small{color:var(--muted)}
 .assigned-link a:hover{text-decoration:underline;text-underline-offset:4px;color:var(--accent)}
 .readiness{margin:0;border:none;min-width:0}
 .readiness summary{color:var(--muted);font-size:.87rem;font-weight:500;gap:7px;justify-content:flex-start;min-height:39px;padding:5px 0}
@@ -113,6 +128,11 @@ input[data-plan-key]:checked:before{content:"";display:block;height:10px;width:5
  .plan-preview>span{display:grid;gap:1px}
 }
 @media(max-width:660px){
+ .pace{display:grid;grid-template-columns:auto minmax(0,1fr);padding:13px 15px;gap:5px 10px;margin-bottom:16px}
+ .pace strong{font-size:1rem}
+ .pace p,.plan-preview em{font-size:.91rem}
+ .pace .textbtn{margin:0;grid-column:2;justify-self:start}
+ .plan-preview:not(.ok){flex-wrap:wrap;gap:5px 12px}
  .plan-heading{display:block}
  .week-progress{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:0;margin-top:15px}
  .week-progress strong,.week-progress span{font-size:.89rem}
