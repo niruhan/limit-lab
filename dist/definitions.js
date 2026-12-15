@@ -21,7 +21,7 @@ function outcomeTable(note){
 function searchText(text){
  return text.replace(/<[^>]*>/g,'').normalize('NFKD').replace(/\p{M}/gu,'')
   .replace(/[φϕ]/g,' phi ').replace(/σ/g,' sigma ').replace(/μ/g,' mu ').replace(/[εϵ]/g,' epsilon ')
-  .replace(/θ/g,' theta ').replace(/χ/g,' chi ').replace(/ρ/g,' rho ').replace(/α/g,' alpha ')
+  .replace(/θ/g,' theta ').replace(/χ/g,' chi ').replace(/ρ/g,' rho ').replace(/α/g,' alpha ').replace(/β/g,' beta ')
   .replace(/τ/g,' tau ').replace(/η/g,' eta ').replace(/π/g,' pi ').replace(/Φ/g,' Phi ')
   .replace(/(?:\\?bar\s*x|xbar)/gi,'x').replace(/[._^{}\\’']/g,'').replace(/[-–]/g,' ')
   .replace(/\s*,\s*/g,',').replace(/\s+/g,' ').trim()
@@ -43,7 +43,7 @@ function searchDefinitions(raw,id){
  }
  const found=Object.keys(terms).map(key=>({key,rank:rank(key)})).filter(t=>Number.isFinite(t.rank))
   .sort((a,b)=>a.rank-b.rank).map(t=>t.key)
- // Give every matching symbol its lesson label. S_n, for instance, has two meanings.
+ // Give every matching symbol its lesson label. Y_n, for instance, uses different scales.
  const symbols=[],other=[]
  for(const l of lessons){
   for(const row of guides[l.id].symbols){

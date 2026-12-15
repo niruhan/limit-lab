@@ -262,6 +262,7 @@ details{border-top:1px solid var(--line2);margin-top:18px}details+details{margin
 .lesson-ref{position:relative;border-block:1px solid var(--line);margin:22px 0}
 .lesson-ref+.concept{margin-top:25px}
 .symbol-key{margin:0;border:0}
+.sheet .symbol-key summary{max-width:100%}
 .symbol-key summary{width:fit-content;max-width:calc(100% - 115px);justify-content:flex-start;gap:9px;min-height:52px;padding:10px 0;font-size:.95rem;color:var(--tone)}
 .symbol-key summary .ico{border-radius:50%;background:color-mix(in srgb,currentColor 12%,transparent);width:22px;height:22px;padding:3px}
 .lesson-ref .lookup{position:absolute;right:0;top:6px}
@@ -317,7 +318,7 @@ dialog:has(.definitions)>.between{flex:none}
 }
 @media print{
  .term{color:inherit;text-decoration:none}
- .lookup,.lesson-ref,dialog{display:none!important}
+ .lookup,.lesson-ref,dialog,.sheet .symbol-key:not([open]){display:none!important}
 }
 
 /* Preserve the MathML accent for readers and draw it across the entire base. */

@@ -204,19 +204,19 @@ function experiment(i){
     line(c,[at(0,0),at(a,b)],main,3)
     for(const pt of [at(1,0),at(co,si)])dot(c,...pt,4.6,sec)
     dot(c,...at(a,b),7,bg);dot(c,...at(a,b),5,main)
-    say('<b>φ(t) = '+a.toFixed(3)+(b<0?' − ':' + ')+Math.abs(b).toFixed(3)+'i</b> · |φ(t)| = '+Math.hypot(a,b).toFixed(3)+'. '+explain)
+    say('<b>φ<sub>X</sub>(t) = '+a.toFixed(3)+(b<0?' − ':' + ')+Math.abs(b).toFixed(3)+'i</b> · |φ<sub>X</sub>(t)| = '+Math.hypot(a,b).toFixed(3)+'. '+explain)
   }else if(i==1){
     const [n,t]=v,u=t/Math.sqrt(n),f=x=>1-x*x/2
     const {x,y,plot}=chart([-5,5],[-2,1.2],[-5,-2.5,0,2.5,5],[-2,-1,0,1],'u = t / √n','Characteristic function')
     plot(gauss);plot(f,sec,2,[6,5])
     line(c,[[x(u),y(-2)],[x(u),y(1.1)]],soft,1,[2,4])
     dot(c,x(u),y(f(u)),4,sec);dot(c,x(u),y(gauss(u)),4.5,main)
-    say('<b>u = '+u.toFixed(3)+'</b> · Normal CF = '+gauss(u).toFixed(4)+' · Quadratic = '+f(u).toFixed(4)+'. Absolute error = '+Math.abs(gauss(u)-f(u)).toPrecision(3)+'.'+(f(u)<-2?' The approximation falls below the chart. Increase n to bring it back into view.':''))
+    say('<b>u = '+u.toFixed(3)+'</b> · Normal c.f. = '+gauss(u).toFixed(4)+' · Quadratic = '+f(u).toFixed(4)+'. Absolute error = '+Math.abs(gauss(u)-f(u)).toPrecision(3)+'.'+(f(u)<-2?' The approximation falls below the chart. Increase n to bring it back into view.':''))
   }else if(i===2){
     const n=v[0],f=t=>gauss(t/Math.sqrt(n))
     const {x,y,plot}=chart([-3,3],[0,1.08],[-3,-2,-1,0,1,2,3],[0,.25,.5,.75,1],'Frequency t','Characteristic function')
     plot(()=>1,sec,2,[6,5]);plot(f);dot(c,x(1),y(f(1)),5,main)
-    say('<b>φₙ(1) = '+f(1).toFixed(4)+'</b>. At each fixed frequency the CF tends to 1, identifying the constant zero.')
+    say('<b>φ<sub>X̄ₙ</sub>(1) = '+f(1).toFixed(4)+'</b>. At each fixed frequency the characteristic function tends to 1, identifying the constant zero.')
   }else if(i===3){
     const [n,eps]=v,extent=Math.max(20,n),ticks=[1,...[1,2,3,4].map(j=>Math.round(j*extent/4))]
     const {x,y}=chart([1,extent],[0,1],ticks,[0,.25,.5,.75,1],'Number of coin tosses','Running proportion of heads')

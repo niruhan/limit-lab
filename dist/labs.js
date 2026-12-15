@@ -54,7 +54,7 @@ const labs={
    const {x,y,plot}=chart([1,100],[0,1.05],[1,25,50,75,100],probTicks,'Sample size n','Scale')
    plot(t=>1/Math.sqrt(t));plot(()=>1,sec,2,[5,4])
    dot(c,x(n),y(1/Math.sqrt(n)),5,main)
-   say('<b>1/√n = '+fmt(1/Math.sqrt(n))+'</b>. Under the CLT the mean error vanishes at scale 1. Dividing by 1/√n instead gives a bounded-in-probability error.')
+   say('<b>1/√n = '+fmt(1/Math.sqrt(n))+'</b>. Under the CLT the mean error vanishes at scale 1. Dividing by 1/√n gives an error that is bounded in probability.')
   }
  },
  'berry-esseen':{
@@ -69,7 +69,7 @@ const labs={
  },
  'probability-law':{
   controls:[['Tolerance ε',.1,3,.1,1]],
-  legend:['CDF of X','CDF of −X'],
+  legend:['d.f. of X','d.f. of Xₙ = −X'],
   draw({v:[e],chart,c,main,sec,say}){
    const {x,y}=chart([-2,2],[0,1.05],[-2,-1,0,1,2],probTicks,'Cutoff x','Probability')
    const law=[{at:-1,left:0,right:.5},{at:1,left:.5,right:1}]
@@ -128,12 +128,12 @@ const labs={
   draw({v:[z],chart,c,main,sec,say}){
    const {x,y,plot}=chart([-3,3],[0,9.5],[-3,-2,-1,0,1,2,3],[0,3,6,9],'Standardized statistic z','Transformed value')
    plot(t=>t*t);line(c,[[x(z),y(0)],[x(z),y(z*z)]],sec,2,[4,3]);dot(c,x(z),y(z*z),5,main)
-   say('<b>z² = '+fmt(z*z)+'</b>. Squaring is continuous everywhere. A squared standard normal has a chi-square law with one degree of freedom.')
+   say('<b>z² = '+fmt(z*z)+'</b>. Squaring is continuous everywhere. A squared standard normal has a chi-square distribution with one degree of freedom.')
   }
  },
  slutsky:{
   controls:[['Tolerance ε',.01,1,.01,.4],['Cutoff x',-2,2,.05,0]],
-  legend:['Normal CDF','Upper & lower bounds'],
+  legend:['Normal d.f.','Upper & lower bounds'],
   draw({v:[e,t],chart,c,main,sec,say}){
    const lo=z=>Phi(z-e),hi=z=>Phi(z+e)
    const {x,y,plot}=chart([-3,3],[0,1.03],[-3,-2,-1,0,1,2,3],probTicks,'Cutoff x','Cumulative probability')
@@ -147,7 +147,7 @@ const labs={
   controls:[sizes(80,5,2)],generate:pairedNormals,
   legend:['Estimated scale','Known scale'],
   draw({v:[n],chart,c,main,sec,say,sample}){
-   const {x,y}=chart([-4,4],[0,1.03],[-4,-2,0,2,4],probTicks,'Standardized mean','Empirical CDF')
+   const {x,y}=chart([-4,4],[0,1.03],[-4,-2,0,2,4],probTicks,'Standardized mean','Empirical d.f.')
    const rates=[0,1].map(j=>{
      const vals=sample.map(row=>row[n-1][j]).sort((a,b)=>a-b)
      cdfPath(c,x,y,vals.map((at,k)=>({at,left:k/vals.length,right:(k+1)/vals.length})),-4,4,j?main:sec,j?[]:[5,4])

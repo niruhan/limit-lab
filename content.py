@@ -20,15 +20,23 @@ for i, note in enumerate(notes):
 # The tower property is a separate review proof on photo 3.
 recalls.append((
     numbers['sample-variance']-1, "Tower property · Photo 3",
-    r"""Let $Y$ be integrable, so $Y\in L^1$. The [[sigmafield|σ-algebras]] $\mathcal G$ and $\mathcal H$ represent available information. [[conditional|Conditioning]] on $\mathcal G$ means averaging using only that information. If $\mathcal G\subseteq\mathcal H$, prove $\mathbb E[\mathbb E(Y\mid\mathcal H)\mid\mathcal G]=\mathbb E(Y\mid\mathcal G)$ almost surely.""",
+    r"""Let $Y$ be integrable, so $Y\in L_1$. The [[sigmafield|σ-algebras]] $\mathcal G$ and $\mathcal H$ represent available information. [[conditional|Conditioning]] on $\mathcal G$ means averaging using only that information. If $\mathcal G\subseteq\mathcal H$, prove $\mathbb E[\mathbb E(Y\mid\mathcal H)\mid\mathcal G]=\mathbb E(Y\mid\mathcal G)$ almost surely.""",
     r"""Test the defining identity against any event in the smaller σ-algebra.""",
     r"""Let $U=\mathbb E[Y\mid\mathcal H]$ and $V=\mathbb E[Y\mid\mathcal G]$. For every $A\in\mathcal G$, we also have $A\in\mathcal H$. Hence
-$$\mathbb E[U\mathbf1_A]=\mathbb E[Y\mathbf1_A]=\mathbb E[V\mathbf1_A].$$
+$$\mathbb E[U\,I(A)]=\mathbb E[Y\,I(A)]=\mathbb E[V\,I(A)].$$
 Since $V$ is integrable and $\mathcal G$-measurable, it satisfies the defining conditions for $\mathbb E[U\mid\mathcal G]$. Uniqueness gives equality almost surely.""",
     'conditional', tower_context
 ))
 
-data=[notes,checks,recalls,corrections,terms,guides]
+# The grid and the formula sheet share this order and the class arrows.
+convergenceKey = [
+    (r"$X_n\xrightarrow{P}X$", r"Convergence in probability. For each $\varepsilon>0$, $\mathbb P(|X_n-X|>\varepsilon)\to0$."),
+    (r"$X_n\xrightarrow{\mathrm{a.s.}}X$", r"Almost sure convergence. The values $X_n(\omega)$ approach $X(\omega)$ for almost every outcome $\omega$."),
+    (r"$X_n\xrightarrow{L_r}X$", r"Convergence in $L_r$. For $r>0$ and $X_n,X\in L_r$, $\mathbb E|X_n-X|^r\to0$."),
+    (r"$X_n\xrightarrow{D}X$", r"Convergence in distribution. Check $F_{X_n}(x)\to F_X(x)$ at every $x\in C_X$, the continuity points of $F_X$."),
+]
+
+data=[notes,checks,recalls,corrections,terms,guides,convergenceKey]
 math=re.compile(r'\$\$[^$]+?\$\$|\$[^$]+?\$')
 all_m=[]
 def walk(obj,fn):
@@ -66,5 +74,5 @@ def compile_text(txt):
  return math.sub(lambda m:mapping[m[0]],txt).replace('\n',' ')
 
 compiled=walk(data,compile_text)
-Path('dist/content.js').write_text(Path('topics.js').read_text()+'\nconst [notes,checks,recalls,corrections,terms,guides]='+json.dumps(compiled,ensure_ascii=False,indent=1)+';\n')
+Path('dist/content.js').write_text(Path('topics.js').read_text()+'\nconst [notes,checks,recalls,corrections,terms,guides,convergenceKey]='+json.dumps(compiled,ensure_ascii=False,indent=1)+';\n')
 print(len(all_m),'expressions')

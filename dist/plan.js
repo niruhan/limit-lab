@@ -42,7 +42,7 @@ function studyDay(date,first,last,recall,proof,id){
 const studyDays=[
  studyDay(14,1,4,'Write down the definitions of expectation, variance and independence. Give a Bernoulli example.',
   'Derive the weak law using characteristic functions. Where do you use the finite first moment?','weak-law'),
- studyDay(15,5,8,'Reconstruct the weak law proof. State exactly what Lévy’s continuity theorem requires.',
+ studyDay(15,5,8,'Reconstruct the weak law proof. State exactly what the continuity theorem requires.',
   'Derive the central limit theorem with characteristic functions. Explain the square-root scaling.','clt'),
  studyDay(16,9,11,'State the central limit theorem and explain the difference between little-o and big-O in probability.',
   'Prove that convergence in probability implies convergence in distribution. Test the converse with a counterexample.','probability-law'),

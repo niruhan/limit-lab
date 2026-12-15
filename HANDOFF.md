@@ -27,6 +27,10 @@ The exam revision follows the 61 lecture photos. It omits the resampling materia
 
 Keep past exams, supplementary solutions and the unfiltered PDF packs outside the active site. The formula sheet can be filtered and printed or saved as a PDF. Older study material is available in Git history. Raw photos stay in the ignored `convergence notes/` directory outside `dist`.
 
+## Class notation
+
+Use “convergence in distribution” and $X_n\xrightarrow{D}X$ throughout. Reserve $X_n\overset{D}{=}X$ for equality in distribution. Use $C_X$ for the continuity points of $F_X$ and $L_r$ with a subscript. Match the notation on photos 9, 19, 25 and 27. Keep permanent lesson IDs such as `probability-law` unchanged. The formula sheet and four-mode grid share `convergenceKey` in `content.py`.
+
 ## Where to edit
 
 | File | Role |

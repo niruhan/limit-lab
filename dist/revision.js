@@ -29,7 +29,7 @@ function flaggedRows(n){
  const width=2**Math.floor(Math.log2(n))
  return Array.from({length:8},(_,row)=>Math.floor(row*width/8)===n-width)
 }
-const modeNames=['In probability','Almost surely','In Lʳ','In distribution']
+const modeNames=['In probability','Almost surely','In Lᵣ','In distribution']
 function modeExplorer(){
  return '<section class="lab mode-explorer" id="modes">'+
  '<div class="minilabel">'+I('Activity')+'Four modes of convergence</div><h2>Read down a column or across a row</h2>'+
@@ -62,10 +62,10 @@ function mountModes(){
   const explain=[
    'At time '+n+', the error exceeds ½ in '+count+' of 8 groups. The probability is '+share+'. Each new scan halves that fraction, so it tends to zero. Any tolerance between 0 and 1 gives the same event. For a tolerance of at least 1, the probability of exceeding it is zero.',
    'Group '+(r+1)+' is flagged at steps '+paths.join(', ')+'. Follow one input forever. Each scan includes it once, so there is no last error. Almost sure convergence to zero fails.',
-   'Raising 0 or 1 to any positive power leaves it unchanged. The average rth power of the absolute error at step '+n+' is '+count+'/8, or '+share+'. It halves with each scan, so the sequence converges to zero in Lʳ for every r > 0.',
-   'At cutoff ½, the CDF counts the zeros. It is '+(8-count)+'/8 at step '+n+' and tends to 1. Below 0 it stays 0, between 0 and 1 it tends to 1, and from 1 onward it is 1. The limit is the law of the constant zero.'
+   'Raising 0 or 1 to any positive power leaves it unchanged. The average rth power of the absolute error at step '+n+' is '+count+'/8, or '+share+'. It halves with each scan, so the sequence converges to zero in Lᵣ for every r > 0.',
+   'At cutoff ½, the distribution function counts the zeros. It is '+(8-count)+'/8 at step '+n+' and tends to 1. Below 0 it stays 0, between 0 and 1 it tends to 1, and from 1 onward it is 1. The limit is the distribution function of the constant zero.'
   ]
-  $('#modes .scan-reading').innerHTML='<strong>Step '+n+', group '+(r+1)+' gives '+Number(hit)+'.</strong> '+explain[mode]
+  $('#modes .scan-reading').innerHTML='Does '+convergenceKey[mode][0]+' hold for <i>X</i> = 0? <strong>Step '+n+', group '+(r+1)+' gives '+Number(hit)+'.</strong> '+explain[mode]
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===mode))
  }
  buttons.forEach((b,j)=>b.onclick=()=>{mode=j;update()})

@@ -166,7 +166,7 @@ function proofHTML(steps,count=steps.length){
 function lesson(i){
  const l=lessons[i],note=notes[i]
  state.last=l.id;storeState()
- const legends=labs[l.id]?.legend||[['Weighted average','Possible values'],['Normal CF','Quadratic'],['Mean CF','Point mass at 0'],['Running means','True mean'],['Observations','Selected center'],['Simulated density','Normal density']][i]
+ const legends=labs[l.id]?.legend||[['Weighted average','Possible values'],['Normal c.f.','Quadratic'],['Mean c.f.','Point mass at 0'],['Running means','True mean'],['Observations','Selected center'],['Simulated density','Normal density']][i]
  main.innerHTML='<div class="frame reader toned" style="'+cssTone(l)+';--secondary:var(--'+(i==2||i==5?'accent':'warning')+')"><aside class="toc"><a class="toc-label" href="#home">'+I('BookOpen')+' Study path</a>'+progress()+'<div class="toc-list">'+lessons.map((item,j)=>'<a class="item '+(j===i?'chosen':'')+'" '+(j===i?'aria-current="page"':'')+' href="'+linkTo(j)+'"><span>'+(isDone(j)?I('CircleCheck'):nLabel(j))+'</span>'+item.name+'</a>').join('')+'</div><a href="#formulas" class="textbtn">'+I('Sigma')+'Formula sheet</a></aside><article class="article"><div class="between"><div class="minilabel">Lesson '+nLabel(i)+' <span class="dot"></span> '+l.min+' min <span class="dot"></span> Photos '+l.pages+'</div>'+saveBtn(i)+'</div><h1>'+l.name+'</h1>'+firstExample(note,l.id)+
  '<section class="lab"><div class="between"><span class="minilabel">'+I('Activity')+'Explore the formula</span><button id="replot" class="textbtn">'+I(canResample(i)?'RefreshCw':'RotateCcw')+(canResample(i)?'New sample':'Reset')+'</button></div><h2>'+note.lab+'</h2><div class="prose">'+note.prompt+'</div>'+outcomeTable(note)+'<div class="legend"><span>'+legends[0]+'</span><span>'+legends[1]+'</span></div><canvas role="img" id="labchart"></canvas>'+controls(i)+'<div id="readout" aria-live="polite"></div></section>'+
  note.more.map(([name,txt])=>'<section class="concept"><h2>'+name+'</h2><div class="prose">'+txt+'</div></section>').join('')+
@@ -240,6 +240,7 @@ function formulas(){
  const tower=recalls.find(row=>row[5]==='conditional')
  main.innerHTML='<section class="frame sheet">'+inside('Formula sheet','Review the assumptions and formulas from class. Select a topic to print just that section.','SS 9657 · Photos 1–61')+
  '<div class="actions"><button class="btn primary" id="print">'+I('Printer')+'Print or save PDF</button></div><a class="textbtn check-link" href="#corrections">'+I('AlertTriangle')+'Check the handwritten notes</a>'+definitionButton('','Search definitions')+
+ '<details class="symbol-key"><summary>'+I('ChevronDown')+'Four convergence arrows</summary>'+notationList(convergenceKey)+'</details>'+
  '<div class="topics" aria-label="Filter formulas">'+filters.map((t,i)=>'<button aria-pressed="'+(i===0)+'">'+t+'</button>').join('')+'</div><div class="sheet-content">'+lessons.map((l,i)=>{
  const d=notes[i]
  return '<article class="formula-block toned" style="'+cssTone(l)+'"><div class="between"><h2>'+l.name+'</h2><a href="'+linkTo(i)+'" class="textbtn">'+I('BookOpen')+'Lesson '+nLabel(i)+'</a></div>'+definitionButton(l.id)+'<div class="prose">'+d.rule+'</div>'+momentTable(d.momentRows)+
