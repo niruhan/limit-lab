@@ -125,7 +125,7 @@ function cardArt(el,id){
 const labControls=[
  [['Frequency t',0,6.28,.01,2.4],['Probability p',0,1,.01,.65]],
  [['Sample size n',1,100,1,4],['Fixed frequency t',.5,5,.1,3]],
- [['Variance n','Variance 1/n'],['Sample size n',1,200,1,8]],
+ [['Sample size n',1,200,1,8]],
  [['Sample size n',1,500,1,50],['Tolerance ε',.02,.25,.01,.1]],
  [['Population mean','Sample mean'],['Sample size n',3,60,1,12]],
  [['Standardized errors','Sample means'],['Sample size n',1,80,1,3]]
@@ -149,14 +149,13 @@ function experiment(i){
    if(lab?.generate)sample=lab.generate(rand)
    if(i==3)sample=Array.from({length:500},()=>{let hits=0;return Array.from({length:500},(_,j)=>{hits+=rand()<.5;return hits/(j+1)})})
    if(i==4)sample=Array.from({length:60},()=>Math.sqrt(-2*Math.log(rand()))*Math.cos(2*Math.PI*rand()))
-   if(i==5)sample=Array.from({length:4000},()=>{let sum=0;return Array.from({length:80},(_,j)=>{sum+=-Math.log(rand());return sum/(j+1)})})
+   if(i==5)sample=Array.from({length:4000},()=>{let sum=0;return Array.from({length:80},(_,j)=>{sum+=rand()<.5?-1:1;return sum/(j+1)})})
  }
  generate()
  const inputs=$$('.variable'),modes=$$('.switch button')
  function display(){
   const {c,w,h}=ctxFor(currentLab)
   if(w<10)return
-  if(lessons[i].id==='bootstrap')inputs[1].max=inputs[0].value
   inputs.forEach(input=>{
     const digits=input.step.split('.')[1]?.length||0
     input.parentElement.querySelector('output').textContent=(+input.value).toFixed(digits)
@@ -209,17 +208,15 @@ function experiment(i){
   }else if(i==1){
     const [n,t]=v,u=t/Math.sqrt(n),f=x=>1-x*x/2
     const {x,y,plot}=chart([-5,5],[-2,1.2],[-5,-2.5,0,2.5,5],[-2,-1,0,1],'u = t / √n','Characteristic function')
-    plot(Math.cos);plot(f,sec,2,[6,5])
+    plot(gauss);plot(f,sec,2,[6,5])
     line(c,[[x(u),y(-2)],[x(u),y(1.1)]],soft,1,[2,4])
-    dot(c,x(u),y(f(u)),4,sec);dot(c,x(u),y(Math.cos(u)),4.5,main)
-    say('<b>u = '+u.toFixed(3)+'</b> · cos u = '+Math.cos(u).toFixed(4)+' · Quadratic = '+f(u).toFixed(4)+'. Absolute error = '+Math.abs(Math.cos(u)-f(u)).toPrecision(3)+'.'+(f(u)<-2?' The approximation falls below the chart. Increase n to bring it back into view.':''))
+    dot(c,x(u),y(f(u)),4,sec);dot(c,x(u),y(gauss(u)),4.5,main)
+    say('<b>u = '+u.toFixed(3)+'</b> · Normal CF = '+gauss(u).toFixed(4)+' · Quadratic = '+f(u).toFixed(4)+'. Absolute error = '+Math.abs(gauss(u)-f(u)).toPrecision(3)+'.'+(f(u)<-2?' The approximation falls below the chart. Increase n to bring it back into view.':''))
   }else if(i===2){
-    const n=v[0],f=t=>gauss(t*Math.sqrt(mode?1/n:n))
+    const n=v[0],f=t=>gauss(t/Math.sqrt(n))
     const {x,y,plot}=chart([-3,3],[0,1.08],[-3,-2,-1,0,1,2,3],[0,.25,.5,.75,1],'Frequency t','Characteristic function')
-    plot(()=>mode,sec,2,[6,5])
-    if(!mode){dot(c,x(0),y(0),5,sec);dot(c,x(0),y(0),3,bg)}
-    plot(f);dot(c,x(1),y(f(1)),5,main);dot(c,x(0),y(1),4,sec)
-    say('<b>φₙ(0) = 1</b> · φₙ(1) = '+(f(1)<.0001?f(1).toExponential(2):f(1).toFixed(4))+'. '+(mode?'As variance shrinks, the CF approaches 1 everywhere. This is the law concentrated at zero.':'As variance grows, only the point at zero stays at 1 in the limit. The jump rules out a weak limit.'))
+    plot(()=>1,sec,2,[6,5]);plot(f);dot(c,x(1),y(f(1)),5,main)
+    say('<b>φₙ(1) = '+f(1).toFixed(4)+'</b>. At each fixed frequency the CF tends to 1, identifying the constant zero.')
   }else if(i===3){
     const [n,eps]=v,extent=Math.max(20,n),ticks=[1,...[1,2,3,4].map(j=>Math.round(j*extent/4))]
     const {x,y}=chart([1,extent],[0,1],ticks,[0,.25,.5,.75,1],'Number of coin tosses','Running proportion of heads')
@@ -238,15 +235,15 @@ function experiment(i){
     xs.forEach((t,j)=>{line(c,[[x(j+1),y(t)],[x(j+1),y(center)]],main+'a0',2);dot(c,x(j+1),y(t),n>40?3:4,main)})
     say('<b>Average squared distance ≈ '+(m2-(mode?mean*mean:0)).toFixed(4)+'</b> · Center = '+center.toFixed(4)+'.<br>About μ, '+m2.toFixed(4)+'. About the sample mean, '+(m2-mean*mean).toFixed(4)+'. Difference ≈ '+(mean*mean).toFixed(4)+'.')
   }else{
-    const n=v[0],sd=mode?1/Math.sqrt(n):1,mu=mode?1:0,delta=.2*sd,lo=mu-4*sd,hi=mu+4*sd,f=u=>gauss((u-mu)/sd)/(sd*Math.sqrt(2*Math.PI)),counts=Array(40).fill(0)
-    sample.forEach(s=>{let z=mode?s[n-1]:(s[n-1]-1)*Math.sqrt(n),ix=Math.floor((z-lo)/delta);if(ix>=0&&ix<40)counts[ix]++})
+    const n=v[0],sd=mode?1/Math.sqrt(n):1,mu=0,delta=.2*sd,lo=mu-4*sd,hi=mu+4*sd,f=u=>gauss((u-mu)/sd)/(sd*Math.sqrt(2*Math.PI)),counts=Array(40).fill(0)
+    sample.forEach(s=>{let z=mode?s[n-1]:s[n-1]*Math.sqrt(n),ix=Math.floor((z-lo)/delta);if(ix===40&&z<=hi)ix=39;if(ix>=0&&ix<40)counts[ix]++})
     const dens=counts.map(a=>a/(sample.length*delta)),top=Math.ceil(Math.max(f(mu),...dens)*11)/10
     const ticks=[-4,-2,0,2,4].map(z=>+(mu+z*sd).toFixed(2))
     const {x,y,plot}=chart([lo,hi],[0,top],ticks,[0,+(top/2).toFixed(2),top],mode?'Sample mean':'Standardized error','Density')
     c.fillStyle=main+'aa'
     dens.forEach((val,j)=>c.fillRect(x(lo+j*delta)+.5,y(val),Math.max(1,x(lo+delta)-x(lo)-1),y(0)-y(val)))
     plot(f,sec,2.6,[8,3])
-    say('<b>Standard deviation = '+sd.toFixed(3)+'</b> · '+(mode?'The horizontal scale now follows 1/√n. The reference is N(1, 1/n).':'Scaling keeps the spread at 1. Compare the bars with the standard normal density.')+' Shown within four standard deviations of the center.')
+    say('<b>Standard deviation = '+sd.toFixed(3)+'</b> · '+(mode?'The horizontal scale now follows 1/√n. The reference is N(0, 1/n).':'Scaling keeps the spread at 1. Compare the bars with the standard normal density.')+' Shown within four standard deviations of the center.')
   }
   if(i!==0)c.restore()
  }
@@ -254,53 +251,8 @@ function experiment(i){
  inputs.forEach(input=>input.oninput=display)
  $('#replot').onclick=()=>{
    if(canResample(i)){seed=(seed+104729)>>>0;generate()}
-   else{if(lessons[i].id==='bootstrap')inputs[1].max=inputs[0].defaultValue;inputs.forEach(x=>x.value=x.defaultValue);if(modes.length)modes[0].click()}
+   else{inputs.forEach(x=>x.value=x.defaultValue);if(modes.length)modes[0].click()}
    display()
  }
  drawPage=display
-}
-
-function cfExplanation(cf,interactive){
- const title=interactive?'<h2>'+cf.title+'</h2>':'<h3>'+cf.title+'</h3>'
- const facts=cf.facts.map(([heading,body],i)=>
-  '<li class="step"><span class="num" aria-hidden="true">'+(i+1)+'</span><div><h4>'+heading+'</h4><div class="prose">'+body+'</div></div></li>'
- ).join('')
- const example=interactive?
-  '<figure class="cf-example"><figcaption><h3>Watch the midpoint move</h3><div class="prose">'+cf.example+'</div></figcaption>'+
-  '<div class="cf-angles" role="group" aria-label="Choose a frequency">'+cf.turns.map(([,label])=>'<button type="button">t = '+label+'</button>').join('')+'</div>'+
-  '<div class="cf-result" aria-live="polite" aria-atomic="true"></div></figure>':
-  '<a href="#lesson/characteristic-functions/three-rules" class="textbtn">Explore the midpoint on the circle</a>'
- return '<section class="concept cf-rules" id="three-rules">'+title+'<div class="prose">'+cf.intro+'</div><ol>'+facts+'</ol>'+example+'</section>'
-}
-
-// Quarter turns give exact axis points, including exact cancellation at pi.
-function cfCoordinates(turn){
- const [x,y]=[[1,0],[0,1],[-1,0],[0,-1]][(turn+4)%4]
- return {x,y,a:(1+x)/2,b:y/2}
-}
-function cfDiagram(turn){
- const {x,y,a,b}=cfCoordinates(turn)
- const X=u=>137+92*u,Y=v=>126-92*v
- const point=(x,y,r,cls)=>'<circle class="'+cls+'" cx="'+X(x)+'" cy="'+Y(y)+'" r="'+r+'"/>'
- const segment=(x1,y1,x2,y2,cls)=>'<line class="'+cls+'" x1="'+X(x1)+'" y1="'+Y(y1)+'" x2="'+X(x2)+'" y2="'+Y(y2)+'"/>'
- const tag=(x,y,text,cls='')=>'<text x="'+x+'" y="'+y+'" class="'+cls+'">'+text+'</text>'
- const mirror=b?segment(a,b,a,-b,'cf-axis cf-mirror')+point(a,-b,5,'cf-ghost')+
-    tag(X(a)+60,Y(-b)+5,'φ(−t)','cf-opposite'):''
- return '<svg viewBox="0 0 274 252" aria-hidden="true" class="cf-circle">'+
-  point(0,0,92,'cf-rim')+segment(-1.13,0,1.13,0,'cf-axis')+segment(0,-1.12,0,1.12,'cf-axis')+
-  tag(137,17,'i')+tag(137,245,'−i')+tag(21,131,'−1')+tag(253,131,'1')+tag(124,145,'0')+
-  segment(1,0,x,y,'cf-chord')+mirror+segment(0,0,a,b,'cf-radius')+
-  point(1,0,6,'cf-outcome')+(x!==1?point(x,y,6,'cf-outcome'):'')+
-  point(a,b,5.5,'cf-mean')+tag(X(a)+(b?59:0),Y(b)+(b?5:-15),'φ(t)','cf-current')+'</svg>'
-}
-function mountCFExample(cf){
- const result=$('.cf-result'),buttons=$$('.cf-angles button')
- function show(index){
-  const [turn,,explanation]=cf.turns[index]
-  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
-  result.innerHTML=cfDiagram(turn)+'<div class="prose">'+explanation+'</div>'
-  fitMath(result)
- }
- buttons.forEach((button,index)=>button.onclick=()=>show(index))
- show(cf.turns.findIndex(([turn])=>turn===1))
 }

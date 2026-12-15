@@ -1,0 +1,579 @@
+"""Lecture notes and quizzes in study order. Correct choice first in each quiz."""
+notes, checks = [], []
+
+
+def lesson(key, *, quiz, **note):
+    notes.append(dict(key=key, **note))
+    checks.append([(q, [answer, b, c], explanation) for q, answer, b, c, explanation in quiz])
+
+
+lesson('characteristic-functions',
+    intro=r"""A [[variable|random variable]] turns an outcome into a number. A characteristic function (CF) turns that number into a point on a circle, then averages the points using their probabilities.""",
+    concept=r"""A distribution on a circle""",
+    rule=r"""Let $X$ be a real-valued observation. Choose a real frequency $t$ and write $i$ for the imaginary unit, so $i^2=-1$. The symbol $\mathbb E$ means [[mean|expectation]], a probability-weighted average. The [[cf|characteristic function]] is
+$$\varphi_X(t)=\mathbb E[e^{itX}].$$
+For an observed value $x$, [[complex|Euler’s identity]] gives $e^{itx}=\cos(tx)+i\sin(tx)$. Plot the cosine horizontally and the sine vertically. The angle is $tx$ in radians. Every point has distance 1 from the origin, so the average exists even if $X$ has no finite mean. At $t=0$ every point is 1, so $\varphi_X(0)=1$.""",
+    lab=r"""Why are there two points?""",
+    prompt=r"""Read $X\sim\mathrm{Bernoulli}(p)$ as “$X$ is one [[bernoulli|Bernoulli trial]] with success probability $p$.” A success gives $X=1$ with probability $p$. A failure gives $X=0$ with probability $1-p$. Substitute each value into $e^{itX}$ to see where it lands.""",
+    outcomes=[('$X=0$', '$1-p$', '$e^{it\\cdot 0}=e^0=1$'), ('$X=1$', '$p$', '$e^{it\\cdot 1}=e^{it}$')],
+    combine=r"""The first point stays at 1. The second rotates as $t$ changes. When $t$ is a multiple of $2\pi$, the two points coincide. For $p=0$ or $p=1$, only one row has positive probability. Multiply each point by its probability, then add.
+$$\varphi_X(t)=(1-p)\cdot1+p\,e^{it}.$$
+Try $t=\pi$. The second point becomes $-1$. What value of $p$ makes the two contributions cancel?""",
+    more=[
+        ('The rules for sums', r"""We need the CF of a whole average in {{weak-law}}. First see what happens to a single draw when we shift, scale or add it to an independent draw. Adding a fixed number $a$ rotates the average by angle $at$. Multiplying $X$ by a fixed number $b$ replaces $t$ by $bt$. For a second variable $Y$, [[iid|independence]] lets us multiply the two CFs.
+$$\varphi_{a+bX}(t)=e^{iat}\varphi_X(bt)$$
+$$\varphi_{X+Y}(t)=\varphi_X(t)\varphi_Y(t)$$
+For independent variables the expectation of the product factors. If the variables also have the same law, every factor is identical. This is why $n$ observations lead to an $n$th power. The distribution of the independent sum is the convolution of the two laws."""),
+        ('Recognize the limit', r"""Write $F_X(x)=\mathbb P(X\le x)$ for the [[cdf|cumulative distribution function]] (CDF). The integral $\int_{\mathbb R}e^{itx}\,dF_X(x)$ averages the same points over the whole law of $X$. This is its Fourier transform. For a constant $c$, “a.s.” means $X=c$ with probability one.
+$$X=c\text{ a.s.}\quad\Rightarrow\quad \varphi_X(t)=e^{ict}$$
+For a [[normal|normal distribution]], $\mu$ is the mean and $\sigma^2$ is the variance.
+$$X\sim N(\mu,\sigma^2)\quad\Rightarrow\quad \varphi_X(t)=e^{i\mu t-\sigma^2t^2/2}$$"""),
+        ('Three CF properties · Photos 6–7', r"""The class states that a complex function is a CF exactly when it equals 1 at zero, is uniformly continuous, and satisfies the following nonnegativity condition. Choose finitely many real frequencies $t_j$ and complex weights $z_j$. The bar changes the sign of the imaginary part. Pairing a complex number with its conjugate gives its squared length, which cannot be negative.
+$$\sum_{j,k}z_j\overline{z_k}\,\varphi_X(t_j-t_k)\ge0.$$"""),
+        ('When an MGF is enough', r"""The [[mgf|moment generating function]] (MGF) is $M_X(t)=\mathbb E[e^{tX}]$. If finite in an open interval around zero, it determines the law and gives $M_X^{(k)}(0)=\mathbb E[X^k]$. Independence also gives $M_{X+Y}=M_X M_Y$ where finite. A [[student|Student t]] variable has a CF but its MGF diverges for every nonzero real argument."""),
+    ],
+    proofPages=r"""6""",
+    proof=r"""Uniform continuity with a finite first moment""",
+    steps=[
+        ('Compare two frequencies', r"""Assume $\mathbb E|X|<\infty$. For real $t,h$, factor out the common exponential. $$\varphi_X(t+h)-\varphi_X(t)=\mathbb E[e^{itX}(e^{ihX}-1)].$$"""),
+        ('Take the length', r"""The length of the average is at most the average length. Since $|e^{itX}|=1$, $$|\varphi_X(t+h)-\varphi_X(t)|\le\mathbb E|e^{ihX}-1|.$$"""),
+        ('Use the same bound at every frequency', r"""For real $u$, $|e^{iu}-1|\le|u|$. Substitute $u=hX$ to get the bound $|h|\mathbb E|X|$. It goes to zero with $h$ independently of $t$, which is uniform continuity."""),
+    ],
+    trap=r"""Every CF is uniformly continuous. The short argument on photo 6 assumes $\mathbb E|X|<\infty$. Keep this assumption when writing that proof.""",
+    quiz=[
+        (r"""Why does the CF exist even when $X$ has no finite mean?""", r"""$|e^{itX}|=1$ for real $t$""", r"""$e^{itX}$ is always real""", r"""Every $X$ has a density""", r"""The integrand has constant modulus one. Both its real and imaginary parts are bounded and integrable."""),
+        (r"""For $Y=3-2X$, what is $\varphi_Y(t)$?""", r"""$e^{3it}\varphi_X(-2t)$""", r"""$3-2\varphi_X(t)$""", r"""$e^{-2it}\varphi_X(3t)$""", r"""Factor $e^{it(3-2X)}$ into $e^{3it}$ times $e^{-2itX}$. The constant shifts the phase, while the multiplier changes the frequency."""),
+        (r"""Which assumption justifies factoring $\mathbb E[e^{itX}e^{itY}]$ into two expectations for every $t$?""", r"""Independence""", r"""Equal marginal distributions""", r"""Zero covariance alone""", r"""Measurable functions of independent variables are independent. Zero covariance controls a particular product of the original variables, not all such transformations."""),
+    ],
+)
+
+lesson('moments',
+    intro=r"""For a normalized sum, the characteristic function is evaluated closer and closer to zero. The first two derivatives tell you which terms survive.""",
+    concept=r"""Read off the moments""",
+    rule=r"""The kth [[moment|absolute moment]] averages $|X|^k$. For an integer $k\ge1$, a finite absolute moment lets us take $k$ derivatives of the CF with respect to frequency $t$ inside the expectation. Each derivative of $e^{itX}$ contributes one factor $iX$.
+$$\varphi_X^{(k)}(t)=\mathbb E[(iX)^k e^{itX}].$$
+At zero the exponential becomes 1. The table assumes the corresponding absolute moment is finite for each derivative. Here $\mu=\mathbb E[X]$ and $i^2=-1$.""",
+    momentRows=[
+        ('$\\varphi_X(0)=1$', r"""Total probability"""),
+        ("$\\varphi_X'(0)=i\\mu$", r"""Mean times the imaginary unit"""),
+        ("$\\varphi_X''(0)=-\\mathbb E[X^2]$", r"""Negative of the raw second moment"""),
+        ('$\\varphi_X^{(k)}(0)=i^k\\mathbb E[X^k]$', r"""The $k$th raw moment times $i^k$"""),
+    ],
+    lab=r"""See the quadratic term near zero""",
+    prompt=r"""The standard normal CF is $e^{-u^2/2}$. Its mean is zero and its variance is one. Compare its value with $1-u^2/2$ at $u=t/\sqrt n$, the frequency used in the CLT proof. Increase $n$ while keeping $t$ fixed.""",
+    more=[
+        ('Two Taylor expansions', r"""If $\mathbb E|X|^k<\infty$, the expansion about zero is
+$$\varphi_X(u)=\sum_{j=0}^k\frac{(iu)^j}{j!}\mathbb E[X^j]+o(u^k).$$
+For the weak law use the linear term with $\mathbb E|X|<\infty$. For the quadratic expansion assume $\mathbb E[X^2]<\infty$. For the CLT, center and standardize first, so the linear term vanishes.
+$$\varphi_X(u)=1+i\mu u+o(u)$$
+$$\varphi_X(u)=1+i\mu u-\tfrac12\mathbb E[X^2]u^2+o(u^2)$$
+For mean zero and variance one, the second expression simplifies to $1-u^2/2+o(u^2)$."""),
+        ('How much does a derivative guarantee?', r"""The converse depends on parity. A finite derivative of order $k$ at zero guarantees a finite absolute moment of order $k$ when $k$ is even. For odd $k$ you can safely conclude finiteness through order $k-1$. A first derivative alone need not give integrability."""),
+        ('Read the remainder', r"""For a scale $a_n$ that is eventually nonzero, $b_n=o(a_n)$ means $|b_n/a_n|\to0$. With $b_n=O(a_n)$ the ratio need only stay bounded. In the weak law the key check is $n\,o(1/n)\to0$."""),
+    ],
+    proofPages=r"""5–8""",
+    proof=r"""Apply the derivative formula and Taylor expansion""",
+    focus=r"""The notes give the derivative formula. For $\mathbb E|X|<\infty$, substitute $\varphi_X(0)=1$ and $\varphi_X'(0)=i\mu$ into the first-degree Taylor expansion.
+$$\varphi_X(u)=1+i\mu u+o(u).$$
+Use $u=t/n$ in {{weak-law}}. In {{clt}}, centering removes the linear term, so keep the quadratic term at $u=t/\sqrt n$.""",
+    steps=[],
+    trap=r"""The second derivative contains the raw second moment $\mathbb E[X^2]=\sigma^2+\mu^2$. You may replace it by the variance only after centering.""",
+    quiz=[
+        (r"""If $\mathbb EX=3$ and $\operatorname{Var}(X)=4$, what is $\varphi_X''(0)$?""", r"""−13""", r"""−4""", r"""13""", r"""$\mathbb E[X^2]=4+3^2=13$. Differentiating twice contributes $i^2=-1$."""),
+        (r"""Which sequence is $o(1/n)$?""", r"""$1/n^2$""", r"""$2/n$""", r"""$1/\sqrt n$""", r"""Multiply each choice by $n$. Only $1/n^2$ gives a ratio that tends to zero."""),
+        (r"""If $\varphi_X^{(3)}(0)$ exists, which absolute moment does this guarantee among these choices?""", r"""Second""", r"""Third""", r"""Fourth""", r"""The largest even order up to three is two. Existence of the odd derivative alone does not guarantee the matching absolute moment."""),
+    ],
+)
+
+lesson('levy',
+    intro=r"""A sequence of characteristic functions can converge at every frequency and still fail to describe a probability law. The decisive check is continuity of the limit at zero.""",
+    concept=r"""Two ways to show convergence in law""",
+    rule=r"""Here $X_n$ is the nth variable in a sequence and $X$ is a proposed limit. For any variable $Y$, the [[cdf|CDF]] $F_Y(x)=\mathbb P(Y\le x)$ measures probability up to a cutoff $x$. We say $X_n$ [[weak|converges in distribution]] to $X$, written $X_n\xrightarrow{d}X$, when $F_{X_n}(x)\to F_X(x)$ at every continuity point of $F_X$. Lévy’s continuity theorem gives an equivalent test for a specified target.
+$$X_n\xrightarrow{d}X\iff \varphi_{X_n}(t)\to\varphi_X(t)\quad\forall t\in\mathbb R.$$
+If all you know is a pointwise limit $\varphi$, verify that it is continuous at zero. Then it is a CF, and the laws converge to the law it identifies.""",
+    lab=r"""Recognize the constant limit""",
+    prompt=r"""For independent standard normal observations, the sample mean has mean zero and variance $1/n$. Compare its CF $e^{-t^2/(2n)}$ with $1$, the CF of a constant zero. Watch what happens at the fixed frequency $t=1$.""",
+    more=[
+        ('Why the forward direction works', r"""If the laws converge, why must the circle averages from {{characteristic-functions}} follow them? Check the two coordinates separately. Convergence in distribution gives convergence of expectations against bounded continuous test functions. For fixed $t$, apply this to $\cos(tx)$ and $\sin(tx)$ and combine their limits. There is no requirement that the $X_n$ be independent."""),
+    ],
+    proofPages=r"""9–11""",
+    proof=r"""Identify the limit with Lévy’s theorem""",
+    focus=r"""The notes use this theorem to turn a CF limit into a limit in distribution. In {{weak-law}}, $e^{i\mu t}$ identifies a constant. In {{clt}}, $e^{-t^2/2}$ identifies the standard normal. In each case check the limit for every fixed real $t$.""",
+    steps=[],
+    trap=r"""For CDFs, inspect continuity points of the limiting CDF. For CFs, check convergence at every real $t$. The continuity condition at zero concerns the limiting CF.""",
+    quiz=[
+        (r"""If CFs converge pointwise to a function $f$ for every real frequency, what additional check guarantees a weak limit?""", r"""Continuity of f at zero""", r"""The value f(0) = 1""", r"""Differentiability of every term at zero""", r"""Pointwise convergence already gives $f(0)=1$. Continuity of the limit at zero is the extra hypothesis in Lévy’s theorem."""),
+        (r"""Where must the CDFs converge for convergence in law?""", r"""At every continuity point of the limiting CDF""", r"""Only at zero""", r"""Only at jumps""", r"""A jump of the limiting CDF is excluded from the test."""),
+        (r"""Which law has CF $e^{i\mu t}$?""", r"""A constant $\mu$""", r"""A standard normal""", r"""A constant zero for every mean""", r"""The exponential is fixed when $X=\mu$ almost surely."""),
+    ],
+)
+
+lesson('weak-law',
+    intro=r"""Averaging independent draws from the same population helps us estimate its mean. The characteristic function proof still works with infinite variance.""",
+    concept=r"""What the weak law promises""",
+    rule=r"""The weak law of large numbers (WLLN) concerns the average of $n$ draws. Write [[iid|i.i.d.]] for independent and identically distributed. Each draw has the same law, and learning the other draws gives no information about this one. Assume $\mathbb E|X_1|<\infty$ and let $\mu=\mathbb E[X_1]$ be the population mean. The [[sample|sample mean]] satisfies
+$$\bar X_n=\frac1n\sum_{j=1}^n X_j\xrightarrow{P}\mu.$$
+This means $\mathbb P(|\bar X_n-\mu|>\varepsilon)\to0$ for every fixed $\varepsilon>0$.""",
+    lab=r"""How often does the mean miss?""",
+    prompt=r"""Code a fair toss as a [[bernoulli|Bernoulli]] draw with $p=1/2$. Heads gives 1 and tails gives 0, so the sum counts heads and the mean is their fraction. For heads, tails, heads, the running means are $1,1/2,2/3$. The lines show five runs from 500 independent experiments. The shaded band is the interval within $\varepsilon$ of 0.5. Increase $n$ and check how many of all 500 final means fall outside.""",
+    more=[
+        ('Why inspect the CF near zero?', r"""Lévy requires every fixed $t$, but the argument of each factor is $t/n$. As $n$ grows, that argument approaches zero for any fixed frequency. The linear Taylor expansion is enough because there are $n$ factors."""),
+        ('Constant limits are special', r"""{{levy}} gives convergence in law. To finish the weak law we need a small probability of being far from the mean. A constant target lets us bridge the gap that appears in {{probability-law}}. If $W_n\xrightarrow{d}c$ for a constant $c$, evaluate the CDFs at $c-\varepsilon$ and $c+\varepsilon$. Both are continuity points of the limiting CDF.
+$$\mathbb P(|W_n-c|>\varepsilon)\le F_n(c-\varepsilon)+1-F_n(c+\varepsilon)\to0.$$
+This is the step that upgrades convergence in distribution to convergence in probability."""),
+        ('Finite variance bound · Photo 25', r"""When $\operatorname{Var}(X_1)=\sigma^2<\infty$, the mean squared error is $\sigma^2/n$. The inequality in {{moments-tails}} bounds the error probability by $\sigma^2/(n\varepsilon^2)$."""),
+    ],
+    proofPages=r"""10–11, 22–23""",
+    proof=r"""Prove the WLLN by characteristic functions""",
+    steps=[
+        ('Separate the factors', r"""Fix a real $t$. Linearity of the exponent and independence give
+$$\varphi_{\bar X_n}(t)=\prod_{j=1}^n\varphi_{X_j}(t/n).$$
+Identical laws make this $[\varphi_{X_1}(t/n)]^n$."""),
+        ('Expand at zero', r"""The finite first absolute moment yields $\varphi_{X_1}(u)=1+i\mu u+o(u)$. Substitute $u=t/n$.
+$$\varphi_{\bar X_n}(t)=\left[1+\frac{i\mu t}{n}+o(1/n)\right]^n.$$"""),
+        ('Account for all n remainders', r"""Write the remainder as $r_n$ with $nr_n\to0$. The power is $[1+(i\mu t+nr_n)/n]^n$, which tends to $e^{i\mu t}$."""),
+        ('Recognize the law', r"""The limiting function $e^{i\mu t}$ is the CF of a constant equal to $\mu$. By Lévy’s theorem $\bar X_n\xrightarrow{d}\mu$."""),
+        ('Upgrade to convergence in probability', r"""For every $\varepsilon>0$, both $\mu-\varepsilon$ and $\mu+\varepsilon$ are continuity points of the limiting CDF. Write $F_n$ for the CDF of $\bar X_n$. Then
+$$\mathbb P(|\bar X_n-\mu|>\varepsilon)\le F_n(\mu-\varepsilon)+1-F_n(\mu+\varepsilon)\to0.$$
+This proves $\bar X_n\xrightarrow{P}\mu$ for any integrable i.i.d. population."""),
+    ],
+    trap=r"""A single running mean can move farther away on the next toss. The WLLN concerns the probability of a fixed-size error at sample size $n$. It does not require monotone improvement.""",
+    quiz=[
+        (r"""The $X_j$ are i.i.d. with finite absolute mean and infinite variance. Which argument proves the WLLN directly?""", r"""A first-order CF expansion""", r"""Chebyshev applied directly to the untruncated mean""", r"""A second-order expansion using finite variance""", r"""The first absolute moment gives $1+i\mu t+o(t)$. A variance bound for the untruncated mean would be infinite."""),
+        (r"""Which CF describes an i.i.d. sample mean?""", r"""$[\varphi_X(t/n)]^n$""", r"""$\varphi_X(t)^n/n$""", r"""$[\varphi_X(t/\sqrt n)]^n$""", r"""Each observation is divided by n before the sum is taken. Independence multiplies the n common factors."""),
+        (r"""Why does $\bar X_n\xrightarrow{d}\mu$ imply $\bar X_n\xrightarrow{P}\mu$ in the WLLN?""", r"""The limiting law is a point mass.""", r"""Convergence in law always implies convergence in probability.""", r"""The sample mean must have finite variance.""", r"""The CDFs at $\mu-\varepsilon$ and $\mu+\varepsilon$ bound the error probability by a quantity tending to zero."""),
+    ],
+)
+
+lesson('sample-variance',
+    intro=r"""The observations are independent, but every squared residual contains the same sample mean. Rewriting the estimator around the population mean restores an i.i.d. average.""",
+    concept=r"""Separate the average from the error""",
+    rule=r"""Let $X_j$ be [[iid|i.i.d.]] observations with finite second moment. The population [[variance|variance]] $\sigma^2$ is the average squared distance to the true mean $\mu$. Estimate it by averaging the squared residuals $X_j-\bar X_n$ around the observed mean. The hat on $\widehat\sigma_n^2$ marks the estimate. Using divisor $n$ gives
+$$\widehat\sigma_n^2=\frac1n\sum_{j=1}^n(X_j-\bar X_n)^2$$
+$$=\frac1n\sum_{j=1}^n(X_j-\mu)^2-(\bar X_n-\mu)^2.$$
+The first term is an average of i.i.d. variables. The second is the cost of estimating the center.""",
+    lab=r"""Change the center of the residuals""",
+    prompt=r"""For data 1 and 3 with population mean 0, the observed mean is 2. The average squared distance to 0 is $(1+9)/2=5$. Around 2 it is $(1+1)/2=1$. The drop is $2^2=4$. Now switch centers on a simulated [[normal|standard normal]] sample, whose population mean is 0 and variance is 1.""",
+    more=[
+        ('A useful estimator pattern', r"""Can we reuse {{weak-law}} for an estimator that is only approximately an average? Separate out a vanishing error, as in {{slutsky}}. Suppose $\widehat\theta_n=n^{-1}\sum_{j=1}^n g(X_j)+R_n$ for a fixed measurable $g$. If $\mathbb E|g(X_1)|<\infty$, $\mathbb E g(X_1)=\theta$ and $R_n\xrightarrow{P}0$, then $\widehat\theta_n\xrightarrow{P}\theta$. The remainder can depend on the data."""),
+        ('Connect to the influence function notation', r"""The [[influence|influence function]] measures one observation’s contribution to the centered error. For variance, the centered form uses $\mathrm{IF}(x)=(x-\mu)^2-\sigma^2$. Then
+$$\widehat\sigma_n^2-\sigma^2=\frac1n\sum_j\mathrm{IF}(X_j)-(\bar X_n-\mu)^2.$$
+Here $\mathbb E[\mathrm{IF}(X_1)]=0$. The parameter belongs on the left when the summand is centered. A useful small remainder must be established for the estimator in question."""),
+    ],
+    proofPages=r"""4, 38""",
+    proof=r"""Prove consistency of the sample variance""",
+    steps=[
+        ('Expand the square exactly', r"""Put $d=\bar X_n-\mu$. The residual is $(X_j-\mu)-d$. Average its square over $j$. The cross term is $-2d(\bar X_n-\mu)=-2d^2$, and adding $d^2$ leaves $-d^2$."""),
+        ('Apply the weak law', r"""Define $Y_j=(X_j-\mu)^2$. These are i.i.d. because the same measurable function acts on each observation separately. Their common mean is $\sigma^2<\infty$, so $\bar Y_n\xrightarrow{P}\sigma^2$."""),
+        ('Control the remainder', r"""The WLLN gives $\bar X_n\xrightarrow{P}\mu$. Continuity of $x\mapsto(x-\mu)^2$ implies $(\bar X_n-\mu)^2\xrightarrow{P}0$."""),
+        ('Combine the terms', r"""Subtract the vanishing squared error from the first average to obtain $\widehat\sigma_n^2\xrightarrow{P}\sigma^2$."""),
+    ],
+    trap=r"""The WLLN needs only $\mathbb E|Y_1|<\infty$. Requiring $Y_1$ to have finite variance would introduce an unnecessary fourth moment condition on $X_1$.""",
+    quiz=[
+        (r"""Why avoid applying the i.i.d. WLLN directly to $(X_i-\bar X_n)^2$?""", r"""Every term shares the random sample mean.""", r"""Squaring always destroys integrability.""", r"""The squared residuals have different laws in an i.i.d. sample.""", r"""The common sample mean generally makes the terms dependent. Squared distances to the fixed population mean preserve independence."""),
+        (r"""For an i.i.d. sample, what moment assumption suffices to prove consistency of the sample variance by the WLLN?""", r"""$\mathbb E[X^2]<\infty$""", r"""$\mathbb E|X|<\infty$ alone""", r"""No moments at all""", r"""The transformed variable $(X-\mu)^2$ needs a finite mean. That mean is the population variance."""),
+        (r"""Which correction transforms the average squared distance from $\mu$ into that from $\bar X_n$?""", r"""$-(\bar X_n-\mu)^2$""", r"""$+(\bar X_n-\mu)^2$""", r"""$-2(\bar X_n-\mu)^2$""", r"""Expanding gives a cross term of minus twice the squared error and a positive squared error. Combining them leaves one negative squared error."""),
+    ],
+)
+
+lesson('clt',
+    intro=r"""How can the sample mean approach a constant and still look normal? Magnifying the error by the square root of the sample size reveals the fluctuations that survive.""",
+    concept=r"""Center and scale the error""",
+    rule=r"""For $n$ [[iid|i.i.d.]] observations with mean $\mu$ and finite positive variance $\sigma^2$, let $\bar X_n$ be their sample mean. Subtract $\mu$ to measure its error. Divide by the [[root|standard error]] $\sigma/\sqrt n$ to measure that error in units of its usual spread. The central limit theorem (CLT) gives
+$$Z_n=\frac{\sqrt n(\bar X_n-\mu)}{\sigma}\xrightarrow{d}N(0,1).$$
+The arrow means [[weak|convergence in distribution]]. $N(0,1)$ is the standard normal law with mean zero and variance one. The unscaled mean approaches $\mu$. Its standard deviation is $\sigma/\sqrt n$, so dividing the error by that quantity keeps its variance at one.""",
+    lab=r"""Compare the two CLT scales""",
+    prompt=r"""Use the fair signs from the notes. Each independent observation is $-1$ or $1$ with equal probability, so its mean is zero and its variance is one. Each of 4,000 runs gives a mean. Compare the mean with $\sqrt n$ times the mean. Each bar’s area is the fraction in that interval. The dashed normal curve is a reference for the limiting shape.""",
+    more=[
+        ('Why a square root?', r"""In {{weak-law}}, dividing the sum by $n$ makes the fluctuations disappear. To see them we need a scale that keeps their variance fixed. With $Y_j=(X_j-\mu)/\sigma$, the mean of $Y_j$ is zero and its variance is one. The variance of the sum is $n$. Dividing by $\sqrt n$ gives variance one. The same scale makes the quadratic Taylor term of size $1/n$, just large enough to survive the $n$th power."""),
+        ('Interpret the approximation', r"""For large $n$, the CLT suggests $\bar X_n$ is approximately $N(\mu,\sigma^2/n)$. For normal observations this is exact for each $n$."""),
+        ('The version with units', r"""Multiplying the standardized limit by $\sigma$ gives the form in photos 12–13.
+$$\sqrt n(\bar X_n-\mu)\xrightarrow{d}N(0,\sigma^2).$$
+Its CF limit is $e^{-\sigma^2t^2/2}$. At zero variance every observation equals the mean almost surely. The centered sum is then zero and division by $\sigma$ is impossible. The third absolute moment enters the approximation bound in {{berry-esseen}}."""),
+    ],
+    proofPages=r"""12–14""",
+    proof=r"""Derive the normal limit""",
+    steps=[
+        ('Work with standardized observations', r"""Set $Y_j=(X_j-\mu)/\sigma$. Then $Z_n=n^{-1/2}\sum_jY_j$. Independence and identical laws give
+$$\varphi_{Z_n}(t)=\big[\varphi_Y(t/\sqrt n)\big]^n.$$"""),
+        ('Use the quadratic term', r"""The linear term vanishes because $\mathbb E Y_j=0$. Since $\mathbb E Y_j^2=1$,
+$$\varphi_Y(u)=1-u^2/2+o(u^2).$$"""),
+        ('Take the nth power', r"""For fixed $t$ substitute $u=t/\sqrt n$ and use $n\,o(1/n)\to0$.
+$$\varphi_{Z_n}(t)=\left[1-\frac{t^2}{2n}+o(1/n)\right]^n\to e^{-t^2/2}.$$"""),
+        ('Apply Lévy’s theorem', r"""The limit is the standard normal CF for every real $t$. Therefore $Z_n\xrightarrow{d}N(0,1)$."""),
+    ],
+    trap=r"""The limit of $\bar X_n$ is a point mass. A fixed nondegenerate normal law appears after centering and scaling. Existence of the MGF near zero is unnecessary.""",
+    quiz=[
+        (r"""For i.i.d. observations with finite positive variance, which quantity tends in distribution to a standard normal?""", r"""$\sqrt n(\bar X_n-\mu)/\sigma$""", r"""$\bar X_n$""", r"""$(\bar X_n-\mu)/\sigma$""", r"""The standard deviation of the mean is $\sigma/\sqrt n$. Dividing the centered mean by it keeps the variance at one."""),
+        (r"""Why does the linear term of the CF of $Y=(X-\mu)/\sigma$ vanish?""", r"""The mean of Y is zero.""", r"""The variance of Y is one.""", r"""Y must be symmetric.""", r"""The coefficient is $i\mathbb E[Y]$. Centering sets it to zero even for an asymmetric distribution."""),
+        (r"""What is the limit of $[1-t^2/(2n)+o(1/n)]^n$ for fixed $t$?""", r"""$e^{-t^2/2}$""", r"""$e^{t^2/2}$""", r"""$1$""", r"""Apply the exponential limit with $z=-t^2/2$. The negative sign comes from $i^2$."""),
+    ],
+)
+
+lesson('rates',
+    intro=r"""A law of large numbers says the error vanishes. How much can you magnify that error before it becomes visible again? The answer depends on the moment you can afford.""",
+    concept=r"""Between the weak law and the CLT""",
+    rule=r"""Take $n$ [[iid|i.i.d.]] draws with mean $\mu$. Choose $1\le r<2$ with finite [[moment|absolute moment]] $\mathbb E|X_1|^r$. Here $S_n=\sum_{j=1}^n(X_j-\mu)$ is the sum of the centered draws. Since $S_n=n(\bar X_n-\mu)$, dividing by $n^{1/r}$ gives
+$$\frac{S_n}{n^{1/r}}=n^{1-1/r}(\bar X_n-\mu)\xrightarrow{P}0.$$
+In [[op|little-o notation]], $\bar X_n-\mu=o_p(n^{1/r-1})$ says the error divided by this scale vanishes in probability. The endpoint $r=1$ gives the WLLN. At $r=2$ with finite positive variance, the CLT gives a nondegenerate limit instead.""",
+    lab=r"""Compare the fractional and CLT scales""",
+    prompt=r"""For the finite-variance comparison take standard deviation one. The standard deviation of the centered sum is $\sqrt n$. Dividing by $n^{1/r}$ gives a spread of $n^{1/2-1/r}$. Compare it to the spread at $r=2$. The result for $r<2$ itself only assumes a finite $r$th absolute moment.""",
+    more=[
+        ('The starting point on photo 12', r"""Set $U=X_1-\mu$. The notes use the centered expansion $\varphi_U(v)=1+o(|v|^r)$ for $1\le r<2$ when $\mathbb E|X_1|^r<\infty$. At $r=1$, the mean-zero linear term vanishes in {{moments}}. The fractional expansion is stated in class."""),
+    ],
+    proofPages=r"""11–12""",
+    proof=r"""Derive the fractional rate by CFs""",
+    steps=[
+        ('Center each observation', r"""Let $U_j=X_j-\mu$. These variables remain i.i.d. and have mean zero. The sum $S_n$ is $\sum_{j=1}^n U_j$."""),
+        ('Substitute the fractional scale', r"""Fix $t$. Put $v=t/n^{1/r}$ so $|v|^r=|t|^r/n$. Apply the expansion from photo 12 to each independent factor. $$\varphi_{S_n/n^{1/r}}(t)=[\varphi_U(v)]^n=[1+o(1/n)]^n.$$"""),
+        ('Recognize the limit', r"""The power tends to $1$, the CF of a constant zero. Lévy gives convergence in law to zero. Since the target is constant this is also convergence in probability."""),
+    ],
+    trap=r"""For $r=2$ the quadratic remainder generally survives. For $r<2$ the rate can be slow when $r$ is close to one.""",
+    quiz=[
+        (r"""At $r=3/2$, what multiplies the mean error?""", r"""$n^{1/3}$""", r"""$n^{2/3}$""", r"""$\sqrt n$""", r"""The exponent is $1-1/r=1/3$."""),
+        (r"""Why is the linear term absent?""", r"""The summands were centered.""", r"""The variance is zero.""", r"""The distribution is symmetric.""", r"""The derivative at zero equals $i\mathbb E U=0$."""),
+        (r"""What does this CF proof establish for $1\le r<2$?""", r"""Convergence in probability to zero""", r"""Almost sure convergence by Lévy alone""", r"""A nondegenerate stable limit""", r"""The CF limit identifies a constant. Pathwise convergence requires a separate argument."""),
+    ],
+)
+
+lesson('stochastic-order',
+    intro=r"""How do we describe the size of a random error? Divide it by the proposed scale and check whether the ratio vanishes or stays bounded in probability.""",
+    concept=r"""Two different quantifiers""",
+    rule=r"""Let $X_n$ be a random quantity at size $n$. Choose a positive, nonrandom scale $a_n$ and take the ratio $Z_n=X_n/a_n$. Then $X_n=o_p(a_n)$ means $\mathbb P(|Z_n|>\varepsilon)\to0$ for every $\varepsilon>0$. In contrast, $X_n=O_p(a_n)$ means that for every $\eta>0$ there exist $M<\infty$ and $N$ such that
+$$\mathbb P(|Z_n|>M)<\eta\quad(n\ge N).$$
+For deterministic sequences the [[op|orders in probability]] reduce to little-o and big-O. On photo 17 a Bernoulli variable is bounded by 1, and a [[binomial|binomial count]] in a fixed number of trials is bounded by that number. A fixed threshold tests vanishing. An adjustable threshold tests tightness.""",
+    lab=r"""Compare two error scales""",
+    prompt=r"""The sample mean under the CLT has errors of order $n^{-1/2}$. Compare this scale with the constant scale 1. The curve shows the sizes of the denominators $a_n$ in the definition. Decide what happens to the error after dividing it by each one.""",
+    more=[
+        ('Read a rate from the CLT', r"""To distinguish a typical fluctuation from a negligible one, ask what remains after the scaling in {{clt}}. If $\sqrt n(\bar X_n-\mu)$ converges to a nondegenerate normal law, then $\bar X_n-\mu=O_p(n^{-1/2})$. It cannot be $o_p(n^{-1/2})$ since that would force a degenerate limit. A bounded sequence in probability times a vanishing deterministic sequence is $o_p(1)$."""),
+        ('The product rule on photo 46', r"""If $U_n=o_p(1)$ and $V_n=O_p(1)$, then $U_n V_n=o_p(1)$. In {{slutsky}} this is the step that removes the small error in a multiplier."""),
+    ],
+    proofPages=r"""14, 17, 46""",
+    proof=r"""Read the order before using it""",
+    focus=r"""Convergence in distribution to a real random variable implies $O_p(1)$. Convergence in probability to zero means $o_p(1)$. In {{slutsky}} the class gives the detailed argument for the small product.""",
+    steps=[],
+    trap=r"""A single deterministic bound holding almost surely is stronger than $O_p(1)$. The cutoff may depend on the tail budget, but must work for all sufficiently large indices.""",
+    quiz=[
+        (r"""Which implies the other?""", r"""$o_p(1)$ implies $O_p(1)$""", r"""$O_p(1)$ implies $o_p(1)$""", r"""They are equivalent.""", r"""A vanishing sequence has small tail probability even at cutoff 1."""),
+        (r"""If $\sqrt n(\bar X_n-\mu)$ has a nondegenerate normal limit, which rate follows?""", r"""$O_p(n^{-1/2})$""", r"""$o_p(n^{-1/2})$""", r"""$o_p(n^{-1})$""", r"""The scaled error has a distributional limit, so it is bounded in probability. The limit is not concentrated at zero."""),
+        (r"""If $U_n=o_p(1)$ and $V_n=O_p(1)$, what follows?""", r"""$U_nV_n=o_p(1)$""", r"""$V_n=o_p(1)$""", r"""Independence is required.""", r"""The multiplier vanishes in probability and the other factor is bounded in probability. This is the product rule on photo 46."""),
+    ],
+)
+
+lesson('berry-esseen',
+    intro=r"""The CLT gives the limiting shape. Berry–Esseen controls the largest vertical discrepancy between the finite-sample CDF and the normal CDF, including near a jump.""",
+    concept=r"""A uniform error bound""",
+    rule=r"""For [[iid|i.i.d.]] observations with mean $\mu$, variance $0<\sigma^2<\infty$ and $\mathbb E|X_1-\mu|^3<\infty$, set $T_n=\sqrt n(\bar X_n-\mu)$. Compare its [[cdf|CDF]] with that of $Z\sim N(0,\sigma^2)$. The [[sup|supremum]] measures the largest vertical gap over all cutoffs $x$.
+$$D_n=\sup_x|\mathbb P(T_n\le x)-\mathbb P(Z\le x)|=O(1/\sqrt n).$$
+For a fixed population this means $D_n\le C/\sqrt n$ for some finite constant $C$ and all sufficiently large $n$.""",
+    lab=r"""How fast does the bound shrink?""",
+    prompt=r"""The graph shows the sample size factor $1/\sqrt n$. Try increasing the sample size from 25 to 100. The actual CDF gap can be smaller.""",
+    more=[],
+    proofPages=r"""15, 18""",
+    proof=r"""Use the normal approximation bound""",
+    focus=r"""The notes state Berry–Esseen. Check the third absolute moment and positive variance, then read off the rate $O(1/\sqrt n)$. This controls the approximation error in {{clt}} uniformly over cutoffs.""",
+    steps=[],
+    trap=r"""A third absolute moment permits an $O(n^{-1/2})$ upper bound. It does not imply little-o. For a normal population the discrepancy is exactly zero for every sample size.""",
+    quiz=[
+        (r"""What does the supremum measure?""", r"""Largest absolute CDF gap""", r"""Largest density difference""", r"""Variance of a single sample""", r"""The comparison tests all real cutoffs at once."""),
+        (r"""What does the usual i.i.d. Berry–Esseen bound need beyond finite positive variance?""", r"""A finite third absolute centered moment""", r"""A finite MGF""", r"""A continuous CDF""", r"""Discrete populations such as Bernoulli are allowed."""),
+        (r"""For a normal population with positive variance, how large is the CDF error for the scaled, centered mean?""", r"""Zero for every sample size""", r"""Exactly $1/\sqrt n$""", r"""Always positive""", r"""The centered and scaled normal mean has exactly the target normal law."""),
+    ],
+)
+
+lesson('probability-law',
+    intro=r"""Two variables can have identical histograms and be far apart on every outcome. Probability convergence compares paired values on one space. Distributional convergence sees only the marginal laws.""",
+    concept=r"""Compare the events""",
+    rule=r"""On a common probability space, $X_n\xrightarrow{P}X$ means $\mathbb P(|X_n-X|>\varepsilon)\to0$ for every $\varepsilon>0$. This implies [[weak|convergence in distribution]] $X_n\xrightarrow{d}X$, which compares the [[cdf|CDFs]] $F_n(x)=\mathbb P(X_n\le x)$ and $F_X(x)$ at continuity points of the latter. If the target is a constant $c$, both directions hold.
+$$\mathbb P(|X_n-c|>\varepsilon)\le F_n(c-\varepsilon)+1-F_n(c+\varepsilon).$$
+Under weak convergence to $c$, these cutoffs are continuity points with limiting CDF values 0 and 1.""",
+    lab=r"""Same distribution, different values""",
+    prompt=r"""Compare the fair sign $X$ with its negative $Y_n=-X$. The two CDFs coincide for every $n$. Move the tolerance $\varepsilon$ to test the event $|Y_n-X|>\varepsilon$.""",
+    more=[
+        ('Reverse the signs', r"""Let $X$ equal $-1$ or $1$ with probability $1/2$ each. Put $Y_n=-X$ for every $n$. The law stays the same, so $Y_n\xrightarrow{d}X$. Yet $|Y_n-X|=2$ almost surely. This rules out convergence in probability."""),
+        ('Why the CLT arrow matters', r"""The conclusion in {{clt}} compares distributions. It gives no general right to subtract a random limit and claim the difference tends to zero in probability. The constant limit in {{weak-law}} allows exactly that step."""),
+    ],
+    proofPages=r"""19–23""",
+    proof=r"""Compare convergence in probability and in law""",
+    steps=[
+        ('Isolate the bad event', r"""Fix a continuity point $x$ of $F_X$ and $\varepsilon>0$. Write $B_n=\{|X_n-X|>\varepsilon\}$. Its probability tends to zero."""),
+        ('Upper bound', r"""On $B_n^c$, $X_n\le x$ implies $X\le x+\varepsilon$. Thus $F_n(x)\le F_X(x+\varepsilon)+\mathbb P(B_n)$."""),
+        ('Lower bound', r"""On $B_n^c$, $X\le x-\varepsilon$ implies $X_n\le x$. Thus $F_n(x)\ge F_X(x-\varepsilon)-\mathbb P(B_n)$."""),
+        ('Take the limits in order', r"""First take liminf and limsup in $n$. Both lie in $[F_X(x-\varepsilon),F_X(x+\varepsilon)]$. Now let $\varepsilon\downarrow0$ and use continuity at $x$."""),
+        ('Reverse the implication for a constant', r"""If $X_n\xrightarrow{d}c$, the CDF of the constant $c$ is continuous at $c-\varepsilon$ and $c+\varepsilon$. Thus $$\mathbb P(|X_n-c|>\varepsilon)\le F_n(c-\varepsilon)+1-F_n(c+\varepsilon)\to0.$$"""),
+    ],
+    trap=r"""The bad event is an absolute difference. For the reverse implication with a point mass, never test the CDF at the jump itself.""",
+    quiz=[
+        (r"""For $X_n\xrightarrow{d}c$ with $c$ constant, which conclusion follows?""", r"""$X_n\xrightarrow{P}c$""", r"""Always $L^2$ convergence""", r"""Always almost sure convergence""", r"""At cutoffs on either side of the constant the limiting CDF is continuous."""),
+        (r"""For a fair sign $X$ and $Y_n=-X$, what is $\mathbb P(|Y_n-X|>1)$?""", r"""1""", r"""0""", r"""1/2""", r"""Both possible outcomes give a distance of 2."""),
+        (r"""Which CDF points are tested in convergence in law?""", r"""Continuity points of the limit""", r"""Every atom of the limit""", r"""Only the origin""", r"""Values at jumps need not converge."""),
+    ],
+)
+
+lesson('moments-tails',
+    intro=r"""A rare event can disappear in probability and still carry most of the expected loss. To decide which mode of convergence holds, track both the size of a mistake and how often it occurs.""",
+    concept=r"""Markov turns size into probability""",
+    rule=r"""For $r>0$, membership in the [[lr|moment class]] $L^r$ means the average of the absolute value raised to $r$ is finite. For variables in this class, convergence in $r$th mean means $\mathbb E|X_n-X|^r\to0$. Since $\varepsilon^r\mathbf1_{\{|Z|>\varepsilon\}}\le |Z|^r$, taking expectations yields
+$$\mathbb P(|X_n-X|>\varepsilon)\le\frac{\mathbb E|X_n-X|^r}{\varepsilon^r}.$$
+Thus $L^r$ implies probability convergence. For $r=2$ this is mean square convergence. An i.i.d. mean with finite variance has mean squared error (MSE) $\sigma^2/n$ about $\mu$.""",
+    lab=r"""Follow a shrinking spike""",
+    prompt=r"""Draw one [[uniform|uniform]] number $U$ on $[0,1]$ and keep it for every $n$. The [[indicator|indicator]] in $X_n=n\mathbf1_{\{U\le 1/n\}}$ equals 1 when $U\le1/n$ and 0 otherwise. At $n=4$, the value is 4 with probability $1/4$ and 0 otherwise. The shaded area is height $n^r$ times width $1/n$, the expected powered size.""",
+    more=[
+        ('One counterexample, three regimes', r"""To see whether pathwise convergence from {{almost-sure}} controls moments, compare the shrinking probability of a spike with its growing size. Every fixed $U>0$ eventually lies outside the spike, so $X_n\to0$ almost surely. For $0<\varepsilon<1$, the error probability is $1/n$. But $\mathbb E|X_n|^r=n^{r-1}$. It vanishes for $r<1$, stays one at $r=1$, and diverges for $r>1$."""),
+        ('Tail tests · stated on photo 25', r"""For any $r>0$, the criterion is $$\mathbb E|X|^r<\infty\iff\sum_{n=1}^\infty n^{r-1}\mathbb P(|X|>n)<\infty.$$ For $r=1$ this is exactly the series needed to truncate observations in the strong law."""),
+        ('Normal tails', r"""For standard normal $Z$, the two-sided tail satisfies $\mathbb P(|Z|>a)\sim\sqrt{2/\pi}\,e^{-a^2/2}/a$ as $a\to\infty$. Here $\sim$ means the ratio tends to one. Keep the factor $1/a$."""),
+    ],
+    proofPages=r"""25–26""",
+    proof=r"""Markov’s inequality and convergence in probability""",
+    steps=[
+        ('Bound the indicator', r"""For a nonnegative random variable $Y$ and cutoff $a>0$, $$a\mathbf1_{\{Y>a\}}\le Y.$$ On the event, $Y$ exceeds $a$. Off it the left side is zero."""),
+        ('Take expectations', r"""The expectation of an indicator is the probability of its event. Divide by $a$ to get $$\mathbb P(Y>a)\le\mathbb E[Y]/a.$$"""),
+        ('Apply it to the error', r"""Choose $Y=|X_n-X|^r$ and $a=\varepsilon^r$ for fixed $\varepsilon>0$. The probability of an error larger than $\varepsilon$ is at most $\mathbb E|X_n-X|^r/\varepsilon^r$. Under $L^r$ convergence this tends to zero."""),
+    ],
+    trap=r"""The shrinking spike has height $n$ and probability $1/n$. Their product is always 1. A small probability of error alone does not ensure a small expected absolute error.""",
+    quiz=[
+        (r"""For the shrinking spike at $r=1$, what is the expected absolute value?""", r"""1""", r"""$1/n$""", r"""$n$""", r"""Multiply height by width."""),
+        (r"""What is needed to use Markov on $|Z|^r$?""", r"""A positive cutoff and $r>0$""", r"""Independence of two copies""", r"""A density""", r"""Take expectations in the indicator inequality. A finite moment makes the bound informative."""),
+        (r"""Which series tests a finite second moment?""", r"""$\sum n\mathbb P(|X|>n)$""", r"""$\sum\mathbb P(|X|>n)$ alone""", r"""$\sum n^{-1}\mathbb P(|X|>n)$ alone""", r"""The weight is $n^{r-1}$."""),
+    ],
+)
+
+lesson('almost-sure',
+    intro=r"""A different small set can be exceptional at each time. Almost sure convergence asks whether one outcome keeps returning to those sets, however late you start watching.""",
+    concept=r"""One path, all sufficiently late times""",
+    rule=r"""An outcome $\omega$ fixes an entire path of values $X_1(\omega),X_2(\omega),\ldots$. Write $A_n(\varepsilon)=\{|X_n-X|>\varepsilon\}$ for the event of missing tolerance $\varepsilon$ at time $n$. [[as|Almost sure convergence]] means $\mathbb P(\{\omega:X_n(\omega)\to X(\omega)\})=1$. Equivalently, for every $\varepsilon>0$,
+$$\lim_{k\to\infty}\mathbb P\left(\bigcup_{n\ge k}A_n(\varepsilon)\right)=0.$$
+The union means at least one failure at or after $k$. Its probability bounds $\mathbb P(A_k(\varepsilon))$, proving almost sure convergence implies convergence in probability.""",
+    lab=r"""Run the typewriter sequence""",
+    prompt=r"""Row $m$ splits $[0,1)$ into $2^m$ equal intervals. Scan left to right. At time $n=2^m+j$, the [[indicator|indicator]] $X_n(u)$ is 1 inside interval $j$ and 0 outside, counting from $j=0$. At $n=5=4+1$ the active interval is $[1/4,1/2)$. A fixed outcome $u=0.41$ is hit. Find its next hit.""",
+    more=[
+        ('Why the converse fails', r"""We want an example that passes the single-time test in {{probability-law}} but keeps failing on every path. Revisit the moving intervals in the lab. For $0\le j<2^m$, use $[j/2^m,(j+1)/2^m)$. Exactly one interval per row contains any given outcome. Under uniform measure, $\mathbb E|X_n|^r=2^{-m}\to0$ for every $r>0$. Yet each path hits 1 once in every row and 0 infinitely often."""),
+        ('Keep the arrows straight', r"""Almost sure convergence and $L^r$ convergence both imply probability convergence, which implies convergence in law. Neither of the first two implies the other in general. Compare the typewriter with $n\mathbf1_{\{U\le1/n\}}$ at $r=1$."""),
+    ],
+    proofPages=r"""28–30""",
+    proof=r"""Prove the tail-union characterization""",
+    steps=[
+        ('Negate the pathwise definition', r"""A path fails to converge to $X$ exactly when it exceeds some positive tolerance infinitely often. Shrinking a tolerance handles the difference between strict and weak inequalities."""),
+        ('Use countably many thresholds', r"""For the error event $A_n(\varepsilon)=\{|X_n-X|>\varepsilon\}$, write $B_\varepsilon=\bigcap_{k\ge1}\bigcup_{n\ge k} A_n(\varepsilon)$. The failure event equals $\bigcup_{m\ge1}B_{1/m}$. Its probability is zero exactly when every $B_{1/m}$ has probability zero. By inclusion this then holds for every positive tolerance."""),
+        ('Use continuity from above', r"""For fixed $\varepsilon$, the tail unions decrease to $B_\varepsilon$. Their probabilities therefore tend to $\mathbb P(B_\varepsilon)$, proving the equivalence."""),
+    ],
+    trap=r"""The index after which a path stays close may depend on the outcome and the tolerance. A pointwise argument on one probability-one set must cover all tolerances.""",
+    quiz=[
+        (r"""What does infinitely often mean for events $A_n$?""", r"""$\bigcap_k\bigcup_{n\ge k} A_n$""", r"""$\bigcup_k\bigcap_{n\ge k} A_n$""", r"""$\bigcap_n A_n$""", r"""Every tail must contain a hit."""),
+        (r"""For the typewriter, how often does a fixed outcome get hit?""", r"""Once in every row""", r"""Only finitely many times""", r"""Never after the second row""", r"""Each row partitions the whole interval."""),
+        (r"""Which implication is valid without extra assumptions?""", r"""Almost sure implies probability convergence""", r"""Probability implies almost sure convergence""", r"""Mean square implies almost sure convergence""", r"""One late event is contained in the union of all late events."""),
+    ],
+)
+
+lesson('borel-cantelli',
+    intro=r"""If the event probabilities have a finite sum, almost every outcome sees only finitely many hits. If the budget is infinite, dependence determines whether that reasoning can be reversed.""",
+    concept=r"""Two lemmas for repeated events""",
+    rule=r"""$A_n$ is an event at step $n$. Let $A=\limsup_n A_n$ mean that there is another hit however late you start looking. This is “infinitely often,” abbreviated i.o. If the probabilities are [[bound|summable]], their infinite sum is finite. For arbitrary events,
+$$\sum_n\mathbb P(A_n)<\infty\ \Longrightarrow\ \mathbb P(A)=0.$$
+For mutually independent events,
+$$\sum_n\mathbb P(A_n)=\infty\ \Longrightarrow\ \mathbb P(A)=1.$$
+For the first result, bound the probability of each tail union by its tail sum and let the starting index tend to infinity.""",
+    lab=r"""Which bound is summable?""",
+    prompt=r"""Compare the factors $1/n$ from the second moment and $1/n^2$ from the fourth moment. Add the first $N$ terms of each bound. Which one stays bounded as the number of terms grows?""",
+    more=[
+        ('Fourth moment argument · Photo 33', r"""For i.i.d. observations of mean $\mu$ and finite fourth moment, use the estimate $\mathbb E|\bar X_n-\mu|^4=O(n^{-2})$ from the notes. Markov’s inequality gives $$\mathbb P(|\bar X_n-\mu|>\varepsilon)\le\frac{\mathbb E|\bar X_n-\mu|^4}{\varepsilon^4}=O(n^{-2}).$$ The series converges. By the first lemma the error exceeds $1/m$ only finitely often almost surely for each integer $m\ge1$. Taking their countable intersection proves the strong law in this case."""),
+    ],
+    proofPages=r"""29–30, 48–49""",
+    proof=r"""Prove both Borel–Cantelli lemmas""",
+    steps=[
+        ('First lemma · Use the union bound', r"""Write $p_j=\mathbb P(A_j)$. For every $k$ the event of infinitely many hits is contained in the union of all events from $k$ onward. $$\mathbb P(A)\le\mathbb P\left(\bigcup_{j\ge k}A_j\right)\le\sum_{j\ge k}p_j.$$ If the series is finite its tail tends to zero. Independence is unnecessary."""),
+        ('Second lemma · Complement the event', r"""Now assume independence and $\sum_jp_j=\infty$. The complement of infinitely many hits is the union over $k$ of $D_k=\bigcap_{j\ge k}A_j^c$, meaning no hits after the cutoff."""),
+        ('Use finite independence first', r"""For $m\ge k$ independence of the complements gives $$\mathbb P\left(\bigcap_{j=k}^m A_j^c\right)=\prod_{j=k}^m(1-p_j)\le e^{-\sum_{j=k}^m p_j},$$ where $p_j=\mathbb P(A_j)$ and $1-x\le e^{-x}$."""),
+        ('Take the two limits', r"""Every tail sum diverges, so for each fixed $k$ the bound vanishes as $m\to\infty$. Continuity from above gives $\mathbb P(D_k)=0$. A countable union of null events is null."""),
+    ],
+    trap=r"""Use the contrapositive of the second lemma only after verifying independence. The first lemma does not have a converse for general events.""",
+    quiz=[
+        (r"""Which hypothesis is needed by the first lemma?""", r"""Summable event probabilities""", r"""Mutual independence""", r"""Identical distributions""", r"""A union bound suffices."""),
+        (r"""For independent events, $\mathbb P(A_n\text{ i.o.})<1$ implies what?""", r"""The sum of probabilities is finite.""", r"""The sum diverges.""", r"""Every event is null.""", r"""This is the contrapositive of the second lemma."""),
+        (r"""Why use a fourth moment in the elementary strong-law proof?""", r"""It gives a summable tail bound.""", r"""It guarantees independence.""", r"""It is necessary for any strong law.""", r"""The fourth moment of the centered average is of order at most $n^{-2}$."""),
+    ],
+)
+
+lesson('mapping',
+    intro=r"""If an estimator converges, what happens when we transform it? The class starts with a continuous function of one variable, then asks which arithmetic operations preserve convergence.""",
+    concept=r"""Continuous mapping""",
+    rule=r"""Let $g$ be a continuous real function. If $X_n$ converges to $X$ almost surely, in probability or in distribution, then $g(X_n)$ converges to $g(X)$ in the same mode. For the standardized mean $Z_n$ in {{clt}}, take $g(x)=x^2$.
+$$Z_n\xrightarrow{d}N(0,1)\ \Longrightarrow\ Z_n^2\xrightarrow{d}\chi_1^2.$$
+The [[chisq|chi-square law]] with one degree of freedom is the distribution of a squared standard normal.""",
+    lab=r"""Square the standardized statistic""",
+    prompt=r"""The horizontal axis is a possible value $z$ of the standardized statistic. Move between a negative and a positive value of the same size. Both map to the same value $z^2$.""",
+    more=[
+        ('Arithmetic on photos 34–36', r"""Addition and subtraction preserve almost sure, probability and $L^r$ convergence of the two inputs. Products work almost surely and in probability. For the almost sure case, intersect the two events of probability one and use ordinary arithmetic on each path. For $L^r$ products, the individual moment assumptions alone are insufficient."""),
+        ('Independent sums in law', r"""If $X_n$ and $Y_n$ are independent for each $n$, with limits in distribution $X,Y$ taken independent, $$\varphi_{X_n+Y_n}(t)=\varphi_{X_n}(t)\varphi_{Y_n}(t)\to\varphi_X(t)\varphi_Y(t).$$ By {{levy}} the sum converges in law to $X+Y$. Separate weak limits alone leave the dependence unspecified."""),
+        ('Subsequence criterion · Outline on photo 37', r"""Convergence in probability is equivalent to every subsequence having a further subsequence converging almost surely to the same target. The class outline applies continuity along that further subsequence and then uses the criterion again."""),
+    ],
+    proofPages=r"""35""",
+    proof=r"""Continuous mapping in distribution""",
+    steps=[
+        ('Use the representation theorem', r"""By [[skorokhod|Skorokhod’s representation theorem]], take copies $V_n,V$ on a common space with the same individual distributions as $X_n,X$ respectively and $V_n\to V$ almost surely."""),
+        ('Apply continuity on each path', r"""Whenever $V_n(\omega)\to V(\omega)$, continuity gives $g(V_n(\omega))\to g(V(\omega))$. This holds with probability one."""),
+        ('Return to distributions', r"""Almost sure convergence implies convergence in probability and hence in law. Since $g(V_n)$ has the law of $g(X_n)$ and $g(V)$ has the law of $g(X)$, this proves $g(X_n)\xrightarrow{d}g(X)$."""),
+    ],
+    trap=r"""Skorokhod’s representation is given in the notes. Use the representation to prove continuous mapping. The copies can live on a new probability space.""",
+    quiz=[
+        (r"""When do separate weak limits suffice for a sum by the CF product argument?""", r"""The summands are independent at each index and the target pair is independent.""", r"""The two marginal laws match.""", r"""Both variables have mean zero.""", r"""Both factorizations must describe the sum being studied."""),
+        (r"""What follows if $Z_n$ converges in law to a standard normal?""", r"""$Z_n^2$ converges in law to $\chi_1^2$.""", r"""$Z_n^2$ converges in probability to 1.""", r"""$Z_n^2$ must be normal.""", r"""Squaring is continuous on the real line."""),
+        (r"""What does the Skorokhod construction preserve here?""", r"""The law of each individual variable""", r"""Every original joint relationship""", r"""The original sample space""", r"""The copies may use a different coupling."""),
+    ],
+)
+
+lesson('slutsky',
+    intro=r"""Photo 42 marks this as a possible exam proof. First control a small shift, then a small multiplier. The last case combines them to replace both estimated coefficients.""",
+    concept=r"""Random coefficients with constant limits""",
+    rule=r"""Start with a statistic $X_n$ that [[weak|converges in distribution]] to $X$. Multiply by $A_n$ and shift by $B_n$. Assume $A_n\xrightarrow{P}a$ and $B_n\xrightarrow{P}b$, meaning these two errors relative to the fixed numbers $a,b$ vanish in probability. Then
+$$A_nX_n+B_n\xrightarrow{d}aX+b.$$
+The sequences can be dependent. Division works if the limiting denominator is nonzero, by applying continuous mapping to the reciprocal first.""",
+    lab=r"""The two CDF bounds in case 1""",
+    prompt=r"""Follow the bounds with the standard normal CDF $\Phi$ and a shift of size at most $\varepsilon$, so the bad-event probability is zero. Compare $\Phi(x-\varepsilon)$ and $\Phi(x+\varepsilon)$ with $\Phi(x)$. Reduce $\varepsilon$ to see the gap close.""",
+    more=[],
+    proofPages=r"""42–47""",
+    proof=r"""Prove all three cases of Slutsky’s theorem""",
+    steps=[
+        ('Case 1 · Bound a small shift', r"""Let $R_n\xrightarrow{P}0$ and $p_n=\mathbb P(|R_n|>\varepsilon)$. On the good event, $X_n\le x-\varepsilon$ implies $X_n+R_n\le x$, which in turn implies $X_n\le x+\varepsilon$. Hence $$F_n(x-\varepsilon)-p_n\le F_{X_n+R_n}(x)\le F_n(x+\varepsilon)+p_n.$$"""),
+        ('Choose continuity points', r"""Fix a continuity point $x$ of $F_X$. Choose $\varepsilon_j\downarrow0$ so both $x\pm\varepsilon_j$ are continuity points, avoiding countably many jumps. First take liminf and limsup in $n$ for each $j$. Let $j\to\infty$. Both bounds approach $F_X(x)$."""),
+        ('Case 2 · Build the shrinking cutoff', r"""Let $U_n\xrightarrow{P}0$. For each integer $j\ge1$, choose increasing integers $N_j$ so $\mathbb P(|U_n|>1/j)<1/j$ for all $n\ge N_j$. Take $k_n=1$ before $N_1$ and $k_n=1/j$ on $N_j\le n<N_{j+1}$. Then $k_n\downarrow0$ and $\mathbb P(|U_n|>k_n)\to0$."""),
+        ('Split the product event', r"""Fix $\eta>0$. If $|U_n|\le k_n$ and $|X_n|\le\eta/k_n$, the product has size at most $\eta$. Therefore $$\mathbb P(|U_nX_n|>\eta)\le\mathbb P(|U_n|>k_n)+\mathbb P(|X_n|>\eta/k_n).$$"""),
+        ('Compare to a fixed cutoff', r"""Choose $M>0$ so $\pm M$ are continuity points of $F_X$. Eventually $\eta/k_n>M$. Bound the second term using $$\mathbb P(|X_n|>M)\le F_n(-M)+1-F_n(M).$$ Take the upper limit in $n$ to get at most $F_X(-M)+1-F_X(M)$. Let $M$ grow through such points. Both tails vanish, so $U_nX_n\xrightarrow{P}0$."""),
+        ('Case 3 · Separate the constants', r"""Use case 2 with $U_n=A_n-a$. Write $A_nX_n+B_n=aX_n+b+R_n$, where $R_n=(A_n-a)X_n+(B_n-b)$. Both terms in $R_n$ tend to zero in probability, so their sum does too."""),
+        ('Use the affine CF and case 1', r"""By the CF rule for fixed constants, $$\varphi_{aX_n+b}(t)=e^{itb}\varphi_{X_n}(at)\to e^{itb}\varphi_X(at).$$ Lévy gives $aX_n+b\xrightarrow{d}aX+b$. By case 1, adding $R_n$ preserves that limit."""),
+    ],
+    trap=r"""You cannot replace the constant limits by arbitrary random limits using only marginal convergence. In the squeeze proof, the finite-sample error probabilities must stay until the limit in $n$ is taken.""",
+    quiz=[
+        (r"""Which condition is unnecessary in Slutsky’s theorem?""", r"""Independence between the statistic and its estimated scale""", r"""Convergence of the statistic in law in the stated theorem""", r"""Constant coefficient limits in the stated theorem""", r"""The event bounds use no independence."""),
+        (r"""Why choose special $\varepsilon_j$ in case 1?""", r"""Both shifted points must be continuity points.""", r"""The random shifts must be positive.""", r"""The limiting CDF must have a density.""", r"""Weak convergence only controls the CDF at continuity points."""),
+        (r"""Which term is the vanishing remainder?""", r"""$(A_n-a)X_n+B_n-b$""", r"""$aX_n+b$""", r"""$A_nX_n$ in all cases""", r"""Subtract the constant-coefficient part and use tightness."""),
+    ],
+)
+
+lesson('studentization',
+    intro=r"""The CLT contains a population standard deviation that we usually do not know. Replacing it by a consistent estimate gives a statistic that can be calculated from the sample.""",
+    concept=r"""Turn an unknown scale into a statistic""",
+    rule=r"""A parameter $\theta$ is the fixed quantity of interest. Its [[estimator|estimator]] $\hat\theta_n$ is computed from $n$ observations. Weak consistency means $\hat\theta_n\xrightarrow{P}\theta$. Strong consistency means $\hat\theta_n\xrightarrow{\mathrm{a.s.}}\theta$. For i.i.d. observations with $0<\sigma^2<\infty$ let $S_n^2=n^{-1}\sum_i(X_i-\bar X_n)^2$. Then
+$$\frac{\sqrt n(\bar X_n-\mu)}{S_n}\xrightarrow{d}N(0,1).$$
+Define the ratio to be zero when $S_n=0$. This exception has vanishing probability.""",
+    lab=r"""Estimate the denominator""",
+    prompt=r"""Each of 2,000 independent samples contains $n$ [[normal|standard normal]] observations, with $\mu=0$ and $\sigma=1$. Both curves start with the same scaled error. One divides by the true standard deviation 1, the other by the [[samplevar|sample standard deviation]] $S_n$. If $S_n=0.5$, this second error doubles in magnitude. Look for heavier tails at small $n$.""",
+    more=[],
+    proofPages=r"""38–39""",
+    proof=r"""Prove the studentized CLT""",
+    steps=[
+        ('Identify the numerator', r"""The classical CLT gives $T_n=\sqrt n(\bar X_n-\mu)\xrightarrow{d}N(0,\sigma^2)$ under the stated assumptions."""),
+        ('Prove variance consistency', r"""Expand about the population mean. $$S_n^2=n^{-1}\sum_i(X_i-\mu)^2-(\bar X_n-\mu)^2.$$ By the WLLN the first term converges in probability to $\sigma^2$, and the second to zero by continuity."""),
+        ('Take the reciprocal', r"""At $\sigma^2>0$, the function $s\mapsto1/\sqrt{s}$ is continuous. Thus $1/S_n$ converges in probability to $1/\sigma$, taking the reciprocal to be zero when $S_n=0$."""),
+        ('Multiply by Slutsky', r"""The scaled statistic converges in law to $Z/\sigma$ with $Z\sim N(0,\sigma^2)$. This is standard normal, even though both factors use the same data."""),
+    ],
+    trap=r"""Do not assume a general sample mean and sample variance are independent. The fact that the estimated scale converges to a positive constant does the work.""",
+    quiz=[
+        (r"""Which moment condition suffices here for i.i.d. data?""", r"""Finite positive variance""", r"""A finite mean alone""", r"""Zero variance""", r"""Applying the weak law to squared deviations needs only the second moment."""),
+        (r"""What estimates the scale in the denominator?""", r"""$S_n$""", r"""$S_n^2$""", r"""$1/S_n$""", r"""Divide by an estimate of the standard deviation."""),
+        (r"""Which theorem combines the two dependent factors?""", r"""Slutsky’s theorem""", r"""The second Borel–Cantelli lemma""", r"""The first Borel–Cantelli lemma""", r"""The reciprocal scale has a constant limit in probability."""),
+    ],
+)
+
+lesson('delta',
+    intro=r"""We know the limiting distribution of an estimator’s error. How does a smooth transformation change that error? The mean value theorem gives the multiplier.""",
+    concept=r"""Transform a root-n limit""",
+    rule=r"""Estimate a fixed parameter $\theta$ with $\hat\theta_n$. Suppose the [[root|scaled error]] $\sqrt n(\hat\theta_n-\theta)$ converges in law to $Z\sim N(0,\tau^2)$, a normal variable of mean zero and variance $\tau^2$. If the transformation $g$ is differentiable near $\theta$ with $g'$ continuous at $\theta$, its local slope $g'(\theta)$ multiplies the limit.
+$$\sqrt n\{g(\hat\theta_n)-g(\theta)\}\xrightarrow{d}g'(\theta)Z.$$
+The [[asymptotic|limiting variance]] is $[g'(\theta)]^2\tau^2$. If the derivative is zero, the first-order limit is the constant zero.""",
+    lab=r"""Scale the limiting distribution""",
+    prompt=r"""Set the original limiting variance $\tau^2$ to 1. Move the slope $g'(\theta)$. Compare the multiplier on $Z$ to the multiplier on its variance.""",
+    more=[],
+    proofPages=r"""39–41""",
+    proof=r"""First-order delta method by the mean value theorem""",
+    steps=[
+        ('Recover consistency', r"""Put $T_n=\sqrt n(\hat\theta_n-\theta)$. Since $T_n\xrightarrow{d}Z$ and $1/\sqrt n\to0$, Slutsky gives $T_n/\sqrt n\xrightarrow{d}0$. The limit is constant, so $\hat\theta_n\xrightarrow{P}\theta$."""),
+        ('Find the intermediate slope', r"""With probability tending to one, the estimate is in the differentiability neighborhood. The mean value theorem gives a point $\theta_n^*$ between $\theta$ and $\hat\theta_n$ such that $$g(\hat\theta_n)-g(\theta)=g'(\theta_n^*)(\hat\theta_n-\theta).$$"""),
+        ('Let the slope settle', r"""Since $|\theta_n^*-\theta|\le|\hat\theta_n-\theta|$, the intermediate point tends to $\theta$ in probability. Continuity of $g'$ gives $g'(\theta_n^*)\xrightarrow{P}g'(\theta)$."""),
+        ('Apply Slutsky again', r"""Multiply the identity by $\sqrt n$. The right side is $g'(\theta_n^*)T_n\xrightarrow{d}g'(\theta)Z$. If $Z\sim N(0,\tau^2)$, its scaled version has variance $[g'(\theta)]^2\tau^2$."""),
+    ],
+    trap=r"""Square the derivative when writing a variance. A root-n distributional limit gives weak consistency. It alone does not establish strong consistency.""",
+    quiz=[
+        (r"""What multiplies the variance $\tau^2$ in the delta method?""", r"""$[g'(\theta)]^2$""", r"""$g'(\theta)$""", r"""$g(\theta)$""", r"""Variance scales with the square of the multiplier."""),
+        (r"""What happens at a zero derivative under the first-order delta method?""", r"""A point mass at zero""", r"""The original variance is preserved.""", r"""A standard normal always appears.""", r"""The multiplier of the limiting variable vanishes."""),
+        (r"""A root-n weak limit immediately implies which consistency?""", r"""Weak consistency""", r"""Strong consistency in every model""", r"""Neither""", r"""Divide the tight sequence by $\sqrt n$."""),
+    ],
+)
+
+lesson('strong-law',
+    intro=r"""Can a single observation keep changing the average by a fixed amount? This question gives the necessary condition for the strong law and suggests how to prove sufficiency.""",
+    concept=r"""Kolmogorov’s i.i.d. strong law""",
+    rule=r"""For [[iid|i.i.d.]] real observations, the average $\bar X_n$ [[as|converges almost surely]] to some finite constant if and only if $\mathbb E|X_1|<\infty$. The constant is then $\mu=\mathbb E X_1$. A weak law requires convergence in probability, while a strong law requires almost sure convergence. The definitions themselves do not require independence.""",
+    lab=r"""Truncate at the observation index""",
+    prompt=r"""For a nonnegative observation of size $x$, the rule $Y_i=X_i\mathbf1_{\{X_i\le i\}}$ keeps it up to the cutoff $i$. Move $i$ across the observed value. Equality keeps the observation.""",
+    more=[],
+    proofPages=r"""50–54""",
+    proof=r"""Strong law · Necessity and truncation""",
+    steps=[
+        ('Recover a single observation', r"""Suppose $\bar X_n\to c$ almost surely with $c$ finite. For $n\ge2$, $$\frac{X_n}{n}=\bar X_n-\frac{n-1}{n}\bar X_{n-1}\to0\quad\text{a.s.}$$"""),
+        ('Use independent large jumps', r"""The events $A_n=\{|X_n|>n\}$ are independent. They occur only finitely often almost surely by the preceding limit. The contrapositive of the second Borel–Cantelli lemma gives $\sum_n\mathbb P(A_n)<\infty$."""),
+        ('Use identical distributions', r"""The series equals $\sum_n\mathbb P(|X_1|>n)$. The tail-sum test yields $\mathbb E|X_1|<\infty$. Now the WLLN and uniqueness of limits in probability imply $c=\mathbb E X_1$."""),
+        ('Reduce to nonnegative variables', r"""To prove the strong law from a finite mean, we want increasing partial sums for the argument in {{subsequences}}. Splitting each draw by sign makes that possible. Assume integrability. Set $X_i^+=\max(X_i,0)$ and $X_i^-=\max(-X_i,0)$. Each sequence is i.i.d. and both means are finite because $|X_i|=X_i^++X_i^-$. Prove the law separately for both parts, intersect their probability-one events and subtract. The two parts need not be independent."""),
+        ('Discard only finitely many terms', r"""We need to discard unusually large observations without changing the limit. Combine the tail test in {{moments-tails}} with {{borel-cantelli}} to count the changes. Now let $X_i\ge0$ and $Y_i=X_i\mathbf1_{\{X_i\le i\}}$. Then $\sum_i\mathbb P(X_i\ne Y_i)=\sum_i\mathbb P(X_1>i)<\infty$. By the first lemma only finitely many changes occur almost surely. The pathwise sum of their differences eventually stops growing, so $\bar X_n-\bar Y_n\to0$ almost surely."""),
+        ('Recover the mean', r"""Before controlling the random error in {{subsequences}}, check whether discarding extreme observations has shifted the target in the long run. The $Y_i$ remain independent but usually have different laws. By identical distribution of the original data, $\mathbb E Y_i=\mathbb E[X_1\mathbf1_{\{X_1\le i\}}]\uparrow\mu$ by [[mct|monotone convergence]]. [[cesaro|Cesàro averaging]] gives $\mathbb E\bar Y_n\to\mu$. The next lesson handles the random fluctuations."""),
+    ],
+    trap=r"""The first lemma is used to justify truncation. Necessity runs in the opposite direction and uses independence through the second lemma.""",
+    quiz=[
+        (r"""Which assumptions identify the finite strong-law limit for i.i.d. observations?""", r"""A finite first absolute moment suffices.""", r"""A fourth moment is necessary.""", r"""A zero mean is necessary.""", r"""The finite limit equals the expectation."""),
+        (r"""Why are the truncated variables generally not identically distributed?""", r"""Their thresholds change with the index.""", r"""Truncation always introduces dependence.""", r"""They all have zero means.""", r"""Each observation is transformed separately with its own threshold."""),
+        (r"""If $X_i=Y_i$ eventually almost surely, what follows for their averages?""", r"""Their difference tends to zero almost surely.""", r"""The averages become exactly equal eventually.""", r"""Every earlier difference is zero.""", r"""A finite pathwise sum divided by $n$ vanishes."""),
+    ],
+)
+
+lesson('subsequences',
+    intro=r"""The variance of a truncated observation can grow with its index. Check the averages at geometric indices first. Nonnegative partial sums then control every omitted time.""",
+    concept=r"""The remaining half of the strong law""",
+    rule=r"""Let $X_i$ be nonnegative [[iid|i.i.d.]] observations of finite mean $\mu$. The truncated observation $Y_i=X_i\mathbf1_{\{X_i\le i\}}$ keeps the value up to $i$ and becomes zero above it. Pick a ratio $\alpha>1$. The kth checkpoint $b_k=\lfloor\alpha^k\rfloor$ rounds $\alpha^k$ down to an integer. Our aim is $\bar X_n\to\mu$ almost surely. First show
+$$\sum_{k\ge1}\frac{\mathbb E[X_1^2\mathbf1_{\{X_1\le b_k\}}]}{b_k}<\infty.$$
+The series trades one power of the observation for the reciprocal of its first eligible index.""",
+    lab=r"""Fill the gaps between checkpoints""",
+    prompt=r"""With $\alpha=2$ the [[floor|geometric checkpoints]] are 2, 4, 8, 16 and so on. The example alternates 2 and 0. At $n=5$ the first five values add to 6, giving average $6/5$. The sums at 4 and 8 are 4 and 8. Bounding both the sum and its divisor gives $4/8\le6/5\le8/4$. Move $\alpha$ toward one to narrow the bounds.""",
+    more=[
+        ('Why a subsequence alone is insufficient', r"""Can {{borel-cantelli}} turn a weak law into a strong law by checking only some sample sizes? With finite variance, Chebyshev gives $O(k^{-2})$ along $n=k^2$. The first lemma then yields convergence on those indices. A sequence can behave differently between them, so a separate interpolation step is essential. The geometric argument works with just a first moment."""),
+        ('Handle the floor explicitly', r"""We need integer sample sizes for {{borel-cantelli}}. Check that rounding preserves both geometric decay and the ratio between neighboring checkpoints. For $u\ge1$, $u/2\le\lfloor u\rfloor\le u$. Thus $1/b_k\le2\alpha^{-k}$ and $b_{k+1}/b_k\to\alpha$. Some initial checkpoints can repeat. They eventually increase strictly and repetitions do not affect convergence."""),
+    ],
+    proofPages=r"""55–58""",
+    proof=r"""Prove sufficiency by geometric subsequences""",
+    steps=[
+        ('Bound the centered probability', r"""First take $X_i\ge0$ and set $Y_i=X_i\mathbf1_{\{X_i\le i\}}$. For $\alpha>1$ use checkpoints $b=b_k=\lfloor\alpha^k\rfloor$. Independence and $i\le b$ give $\operatorname{Var}(Y_i)\le\mathbb E[X_1^2\mathbf1_{\{X_1\le b\}}]$. Therefore Chebyshev gives $$\mathbb P(|\bar Y_b-\mathbb E\bar Y_b|>\varepsilon)\le\frac{\mathbb E[X_1^2\mathbf1_{\{X_1\le b\}}]}{\varepsilon^2 b}.$$"""),
+        ('Sum at a fixed observation', r"""For $x>0$ let $K=\min\{k\ge1:b_k\ge x\}$. Since $\alpha^K\ge b_K\ge x$, $$x^2\sum_{k\ge K}\frac1{b_k}\le\frac{2x^2\alpha^{-K}}{1-\alpha^{-1}}\le\frac{2x}{1-\alpha^{-1}}.$$ For $x=0$ the weighted sum is zero."""),
+        ('Sum the nonnegative terms and apply Borel–Cantelli', r"""Substitute $x=X_1$ and take expectations. Monotone convergence allows the nonnegative sum to pass through expectation. The bound is integrable. The first lemma at tolerances $1/m$ gives $\bar Y_{b_k}-\mathbb E\bar Y_{b_k}\to0$ almost surely. By the previous lesson the expectations tend to $\mu$ and $\bar X_{b_k}-\bar Y_{b_k}\to0$ almost surely."""),
+        ('Interpolate by positivity', r"""When $b_k\le n<b_{k+1}$ the partial sums are nondecreasing. Dividing and bounding the denominators gives $$\frac{b_k}{b_{k+1}}\bar X_{b_k}\le\bar X_n\le\frac{b_{k+1}}{b_k}\bar X_{b_{k+1}}.$$ Hence the liminf is at least $\mu/\alpha$ and the limsup at most $\alpha\mu$."""),
+        ('Take a countable intersection', r"""Work simultaneously with $\alpha_j=1+1/j$ for positive integers $j$. The intersection of their probability-one events still has probability one. Send $j\to\infty$ to squeeze the full sequence to $\mu$. Apply to positive and negative parts and subtract to conclude the signed case."""),
+    ],
+    trap=r"""Never replace a floor by the number inside it in an exact equality. Keep the geometric bound inside the expectation until the factor $x^2$ has been reduced to a constant times $x$.""",
+    quiz=[
+        (r"""Why can we move the expectation through the geometric sum?""", r"""All summands are nonnegative.""", r"""All observations are bounded by one.""", r"""The series is finite by definition.""", r"""Monotone convergence applies to the increasing partial sums."""),
+        (r"""What allows interpolation between geometric indices?""", r"""Nondecreasing partial sums""", r"""Nondecreasing averages""", r"""Identical truncated laws""", r"""Nonnegative observations make partial sums monotone."""),
+        (r"""Why let $\alpha$ approach one along a sequence?""", r"""Countable intersections preserve probability one.""", r"""All floors then disappear.""", r"""The indices must be independent.""", r"""Uncountable intersections of full-measure sets can fail to have full measure."""),
+    ],
+)
+
+lesson('likelihood',
+    intro=r"""Fix the observations and vary the parameter. Which candidate gives these data the largest likelihood? The class uses the strong law to describe the average log likelihood.""",
+    concept=r"""Likelihood, log likelihood and score""",
+    rule=r"""Suppose the observations $X_i$ are [[iid|i.i.d.]] under an unknown true parameter $\theta_0$. For a candidate $\theta$ in the allowed set $\Theta$, $f_\theta(x_i)$ gives the [[mass|probability mass]] or [[density|density]] at the observed value $x_i$. Independence lets us multiply these values to obtain the likelihood $L_n(\theta)=\prod_i f_\theta(x_i)$. Taking the natural logarithm turns the product into a sum.
+$$\ell_n(\theta)=\sum_i\log f_\theta(x_i).$$
+A [[mle|maximum likelihood estimate]] (MLE) $\hat\theta_n$ maximizes that sum. The [[score|score]] $U_n=\ell_n'$ is its slope with respect to the candidate. In the differentiable scalar case an interior maximum satisfies $$U_n(\hat\theta_n)=\left.\frac{d}{d\theta}\ell_n(\theta)\right|_{\theta=\hat\theta_n}=0.$$ Check the boundary and global optimality separately.""",
+    lab=r"""Turn products into sums""",
+    prompt=r"""At one fixed parameter, let $f_1$ and $f_2$ be the two positive mass or density values for two independent observations. Compare the product $f_1 f_2$ with its natural logarithm $\log f_1+\log f_2$. Move either value and check that the two quantities always increase together.""",
+    more=[
+        ('What the strong law gives · Photos 59 and 61', r"""For each fixed candidate $\theta$, assume $\mathbb E_{\theta_0}|\log f_\theta(X_1)|<\infty$. The log likelihood is a sum of i.i.d. terms under the true law. By {{subsequences}}, $$\frac{\ell_n(\theta)}n\xrightarrow{\mathrm{a.s.}}\mathbb E_{\theta_0}[\log f_\theta(X_1)].$$ This controls the value at a fixed candidate. Consistency of the maximizing parameter needs additional assumptions."""),
+        ('Large-sample statement · Photo 59', r"""In a regular one-parameter model with positive finite Fisher information $I(\theta_0)$ per observation, the notes state $$\sqrt n(\hat\theta_n-\theta_0)\xrightarrow{d}N(0,1/I(\theta_0)).$$ The notes name Taylor expansion and {{slutsky}} as the tools and stop there."""),
+    ],
+    proofPages=r"""59–61""",
+    proof=r"""Set up the likelihood and state the limits""",
+    focus=r"""Hold the data fixed. Multiply the masses or densities, take logs, and maximize over $\Theta$. For a differentiable interior maximum the score is zero. The strong law is applied at a fixed parameter. The asymptotic normality result is stated without a full proof.""",
+    steps=[],
+    trap=r"""For continuous observations, likelihood uses a density. The probability of observing one exact data vector is zero. A pointwise strong law alone does not justify moving a maximizer through a limit.""",
+    quiz=[
+        (r"""When maximizing the likelihood, what do you vary?""", r"""The candidate parameter""", r"""The observed data""", r"""The sample size""", r"""The data are fixed while we compare possible parameter values."""),
+        (r"""What does the strong law on photo 61 establish directly?""", r"""The limit of the average log likelihood at each fixed parameter""", r"""That every score root is the MLE""", r"""That the maximum is always unique""", r"""Apply the strong law to the integrable log density or log mass for the fixed candidate."""),
+        (r"""Which limiting variance is stated on photo 59 for a regular scalar MLE with information $I>0$ per observation?""", r"""$1/I$""", r"""$I$""", r"""$1/\sqrt I$""", r"""The variance of the limiting law of the scaled error is the reciprocal of the information."""),
+    ],
+)

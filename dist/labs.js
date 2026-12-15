@@ -7,19 +7,6 @@ function Phi(z){
  for(let j=1;j<=110;j++){term*=z*z/(2*j+1);sum+=term}
  return clamp(.5+sum*gauss(z)/Math.sqrt(2*Math.PI))
 }
-function binomialLaw(n,p,scale=1,center=n*p){
- // The lab uses at most 100 trials. Normalize the recurrence so that
- // floating-point drift cannot produce an extra jump at the endpoint.
- const masses=[(1-p)**n]
- for(let k=1;k<=n;k++)masses.push(p===1?+(k===n):masses[k-1]*(n-k+1)*p/(k*(1-p)))
- const norm=masses.reduce((sum,m)=>sum+m,0)
- let total=0
- return masses.map((mass,k)=>{
-   const left=total/norm
-   total+=mass
-   return {at:(k-center)/scale,left,right:total/norm}
- })
-}
 function cdfPath(c,x,y,law,lo,hi,col,dash=[]){
  const pts=[[x(lo),y(0)]]
  let before=0
@@ -33,30 +20,8 @@ function cdfPath(c,x,y,law,lo,hi,col,dash=[]){
  pts.push([x(hi),y(before)])
  line(c,pts,col,2.2,dash)
 }
-function largestGap(law,other){
- let best={gap:-1}
- function compare(at,u,v){
-   if(Math.abs(u-v)>best.gap)best={gap:Math.abs(u-v),at,u,v}
- }
- if(typeof other==='function'){
-   for(const {at,left,right} of law){const g=other(at);compare(at,left,g);compare(at,right,g)}
- }else{
-   let i=0,j=0,a=0,b=0
-   while(i<law.length||j<other.length){
-    const at=Math.min(law[i]?.at??Infinity,other[j]?.at??Infinity)
-    if(law[i]?.at===at)a=law[i++].right
-    if(other[j]?.at===at)b=other[j++].right
-    compare(at,a,b)
-   }
- }
- return best
-}
 const sizes=(max,start,min=1)=>['Sample size n',min,max,1,start]
 const probTicks=[0,.25,.5,.75,1]
-function drawGap(c,x,y,g,col){
- line(c,[[x(g.at),y(g.u)],[x(g.at),y(g.v)]],col,3)
- for(const v of [g.u,g.v])dot(c,x(g.at),y(v),3,col)
-}
 function pairedNormals(rand){
  const rows=[]
  for(let j=0;j<2000;j++){
@@ -79,51 +44,37 @@ const labs={
    const {x,y,plot}=chart([0,3],[0,1.05],[0,1,2,3],probTicks,'log₁₀ sample size','Standard deviation')
    plot(()=>1,sec,2,[5,4]);plot(k=>f(10**k))
    dot(c,x(Math.log10(n)),y(f(n)),5,main)
-   say('<b>Spread = '+fmt(f(n))+'</b> · n = '+n+'. For fair signs the spread is n raised to '+fmt(.5-1/r)+'. '+(r===2?'Both normalizations now agree.':'The negative exponent forces it to zero.'))
+   say('<b>Spread = '+fmt(f(n))+'</b> · n = '+n+'. With unit variance the spread is n raised to '+fmt(.5-1/r)+'. '+(r===2?'Both normalizations now agree.':'The negative exponent forces it to zero.'))
   }
  },
  'stochastic-order':{
-  controls:[sizes(400,16),['Cutoff M',0,1,.01,.20]],
-  legend:['Fixed width','Shrinking width'],
-  draw({v:[n,M],chart,c,main,sec,say}){
-   const a=t=>1-t,b=t=>Math.max(0,1-t*Math.sqrt(n))
-   const {x,y,plot}=chart([0,1],[0,1.04],probTicks,probTicks,'Cutoff M','Tail probability')
-   plot(a);plot(b,sec,2,[5,4])
-   line(c,[[x(M),y(0)],[x(M),y(1)]],main+'88')
-   dot(c,x(M),y(a(M)),4,main);dot(c,x(M),y(b(M)),4,sec)
-   say('<b>Fixed '+fmt(a(M))+' · Shrinking '+fmt(b(M))+'</b>. Both families are tight. '+(M===0?'The definition uses a strictly positive tolerance.':'Only the shrinking family vanishes in probability.'))
+  controls:[sizes(100,16)],
+  legend:['Root-n scale','Constant scale'],
+  draw({v:[n],chart,c,main,sec,say}){
+   const {x,y,plot}=chart([1,100],[0,1.05],[1,25,50,75,100],probTicks,'Sample size n','Scale')
+   plot(t=>1/Math.sqrt(t));plot(()=>1,sec,2,[5,4])
+   dot(c,x(n),y(1/Math.sqrt(n)),5,main)
+   say('<b>1/√n = '+fmt(1/Math.sqrt(n))+'</b>. Under the CLT the mean error vanishes at scale 1. Dividing by 1/√n instead gives a bounded-in-probability error.')
   }
  },
  'berry-esseen':{
-  controls:[sizes(100,12),['Probability p',.05,.95,.01,.50]],
-  legend:['Binomial CDF','Standard normal'],
-  draw({v:[n,p],chart,c,main,sec,soft,say}){
-   const law=binomialLaw(n,p,Math.sqrt(n*p*(1-p))),g=largestGap(law,Phi)
-   const {x,y,plot}=chart([-4,4],[0,1.03],[-4,-2,0,2,4],probTicks,'Standardized count','Cumulative probability')
-   cdfPath(c,x,y,law,-4,4,main);plot(Phi,sec,2,[5,4]);drawGap(c,x,y,g,soft)
-   say('<b>Largest gap ≈ '+fmt(g.gap,4)+'</b> at or just before '+fmt(g.at)+'. Multiplying the gap by √n gives '+fmt(g.gap*Math.sqrt(n))+'. The calculation checks every jump, including those outside the plot.')
-  }
- },
- bootstrap:{
-  controls:[sizes(60,15,3),['Observed heads k',0,15,1,8]],
-  legend:['True root','Bootstrap root'],
-  draw({v:[n,k],chart,c,main,sec,soft,say}){
-   const trueLaw=binomialLaw(n,.5,Math.sqrt(n)),boot=binomialLaw(n,k/n,Math.sqrt(n),k)
-   const {x,y}=chart([-2,2],[0,1.03],[-2,-1,0,1,2],probTicks,'Centered root','Cumulative probability')
-   cdfPath(c,x,y,trueLaw,-2,2,main);cdfPath(c,x,y,boot,-2,2,sec,[5,3])
-   const g=largestGap(trueLaw,boot);drawGap(c,x,y,g,soft)
-   say('<b>Empirical p = '+fmt(k/n)+' · Gap = '+fmt(g.gap,4)+'</b>. '+(k===0||k===n?'All resamples have the same mean. The bootstrap root is zero.':n%2?'Odd n puts the two sets of jumps half a count apart.':'Even n aligns the two count grids. Try exactly half heads.'))
+  controls:[sizes(400,25)],
+  legend:['Bound factor','At n = 25'],
+  draw({v:[n],chart,c,main,sec,say}){
+   const {x,y,plot}=chart([1,400],[0,1.05],[1,100,200,300,400],probTicks,'Sample size n','Factor in the bound')
+   plot(t=>1/Math.sqrt(t));plot(()=>.2,sec,2,[5,4])
+   dot(c,x(n),y(1/Math.sqrt(n)),5,main)
+   say('<b>1/√n = '+fmt(1/Math.sqrt(n))+'</b>. Multiplying the sample size by four halves the bound.')
   }
  },
  'probability-law':{
-  controls:[sizes(40,4),['Tolerance ε',.01,.6,.01,.20]],
-  legend:['Shifted CDF','Shift bounds'],
-  draw({v:[n,e],chart,sec,say}){
-   const {plot}=chart([-.6,2],[0,1.03],[-.5,0,.5,1,1.5,2],probTicks,'Cutoff x','Cumulative probability')
-   for(const d of [-e,e])plot(x=>clamp(x+d),sec,1.9,[5,4])
-   plot(x=>clamp(x-1/n))
-   const bad=1/n>e+1e-12
-   say('<b>Shift = '+fmt(1/n)+' · P(error > ε) = '+(+bad)+'</b>. '+(bad?'The dashed curves alone do not enclose the CDF. Include the bad-event term.':'The solid curve lies between the shifted bounds. Equality with ε is allowed.'))
+  controls:[['Tolerance ε',.1,3,.1,1]],
+  legend:['CDF of X','CDF of −X'],
+  draw({v:[e],chart,c,main,sec,say}){
+   const {x,y}=chart([-2,2],[0,1.05],[-2,-1,0,1,2],probTicks,'Cutoff x','Probability')
+   const law=[{at:-1,left:0,right:.5},{at:1,left:.5,right:1}]
+   cdfPath(c,x,y,law,-2,2,main);cdfPath(c,x,y,law,-2,2,sec,[6,6])
+   say('<b>P(|−X − X| > '+e+') = '+Number(e<2)+'</b>. The curves overlap. The distance always equals 2. A single tolerance below 2 rules out convergence in probability.')
   }
  },
  'moments-tails':{
@@ -157,39 +108,39 @@ const labs={
   }
  },
  'borel-cantelli':{
-  controls:[['Start k',1,100,1,10],['Trials in window',1,300,1,80]],
-  legend:['Independent','Nested'],
-  draw({v:[k,len],chart,c,main,sec,say}){
-   const a=t=>t/(k+t),b=1/(k+1)
-   const {x,y,plot}=chart([1,300],[0,1.03],[1,100,200,300],probTicks,'Trials after start (inclusive)','Chance of at least one hit')
-   plot(a);plot(()=>b,sec,2,[5,4])
-   dot(c,x(len),y(a(len)),4,main);dot(c,x(len),y(b),4,sec)
-   say('<b>Independent '+fmt(a(len))+' · Nested '+fmt(b)+'</b>. Indices '+k+' through '+(k+len-1)+'. For fixed k an infinite window gives 1 versus 1/'+(k+1)+'. Now send k to infinity.')
+  controls:[['Number of terms N',1,300,1,25]],
+  legend:['Sum of 1/n','Sum of 1/n²'],
+  draw({v:[n],chart,c,main,sec,say}){
+   const {x,y}=chart([1,300],[0,7],[1,100,200,300],[0,2,4,6],'Number of terms','Partial sum')
+   const sum=p=>{
+    let total=0
+    const values=Array.from({length:300},(_,i)=>total+=(i+1)**(-p)),color=p===1?main:sec
+    line(c,values.map((v,i)=>[x(i+1),y(v)]),color,2.4,p===2?[5,4]:[])
+    dot(c,x(n),y(values[n-1]),4,color)
+    return fmt(values[n-1])
+   }
+   say('<b>First '+n+' terms · '+sum(1)+' and '+sum(2)+'</b>. Only the 1/n² series has a finite sum. This is why the fourth moment bound works on photo 33.')
   }
  },
  mapping:{
-  controls:[['Match probability p',0,1,.01,.8]],
-  legend:['Chosen pairing','Independent pairing'],
-  draw({v:[p],chart,c,main,sec,say}){
-   const {x,y}=chart([-3,3],[0,1.04],[-2,0,2],probTicks,'Sum X + Y','Probability mass')
-   for(const k of [-2,0,2]){
-    const mass=k===0?1-p:p/2,ref=k===0?.5:.25
-    c.fillStyle=main+'99';c.fillRect(x(k)-11,y(mass),22,y(0)-y(mass))
-    line(c,[[x(k)-17,y(ref)],[x(k)+17,y(ref)]],sec,2.4,[4,3])
-   }
-   say('<b>P(sum = 0) = '+fmt(1-p)+' · Variance = '+fmt(4*p)+'</b>. Each sign is still fair. '+(p===.5?'The signs are independent here.':p===0?'They cancel on every outcome.':p===1?'They agree on every outcome.':'Only the joint distribution changed.'))
+  controls:[['Statistic z',-3,3,.05,-1.5]],
+  legend:['Square of z','Chosen z'],
+  draw({v:[z],chart,c,main,sec,say}){
+   const {x,y,plot}=chart([-3,3],[0,9.5],[-3,-2,-1,0,1,2,3],[0,3,6,9],'Standardized statistic z','Transformed value')
+   plot(t=>t*t);line(c,[[x(z),y(0)],[x(z),y(z*z)]],sec,2,[4,3]);dot(c,x(z),y(z*z),5,main)
+   say('<b>z² = '+fmt(z*z)+'</b>. Squaring is continuous everywhere. A squared standard normal has a chi-square law with one degree of freedom.')
   }
  },
  slutsky:{
-  controls:[sizes(400,9),['Cutoff x',-2,2,.05,0]],
-  legend:['Perturbed CDF','Upper & lower bounds'],
-  draw({v:[n,t],chart,c,main,sec,say}){
-   const e=1/Math.sqrt(n),lo=z=>Phi(z-e),hi=z=>Phi(z+e),f=z=>(lo(z)+hi(z))/2
+  controls:[['Tolerance ε',.01,1,.01,.4],['Cutoff x',-2,2,.05,0]],
+  legend:['Normal CDF','Upper & lower bounds'],
+  draw({v:[e,t],chart,c,main,sec,say}){
+   const lo=z=>Phi(z-e),hi=z=>Phi(z+e)
    const {x,y,plot}=chart([-3,3],[0,1.03],[-3,-2,-1,0,1,2,3],probTicks,'Cutoff x','Cumulative probability')
-   plot(lo,sec,2,[4,4]);plot(hi,sec,2,[4,4]);plot(f)
+   plot(lo,sec,2,[4,4]);plot(hi,sec,2,[4,4]);plot(Phi)
    line(c,[[x(t),y(lo(t))],[x(t),y(hi(t))]],sec,2)
-   dot(c,x(t),y(f(t)),4,main)
-   say('<b>'+fmt(lo(t))+' ≤ '+fmt(f(t))+' ≤ '+fmt(hi(t))+'</b>. At x = '+t+' the bounds are '+fmt(hi(t)-lo(t))+' apart. The limit Φ(x) ≈ '+fmt(Phi(t))+'.')
+   dot(c,x(t),y(Phi(t)),4,main)
+   say('<b>'+fmt(lo(t))+' ≤ '+fmt(Phi(t))+' ≤ '+fmt(hi(t))+'</b>. At x = '+t+' the two bounds are '+fmt(hi(t)-lo(t))+' apart.')
   }
  },
  studentization:{
@@ -206,25 +157,25 @@ const labs={
   }
  },
  delta:{
-  controls:[sizes(400,16),['Parameter θ',-2,2,.05,.5]],
-  legend:['Exact change','Tangent'],
-  draw({v:[n,t],chart,c,main,sec,say}){
-   const a=z=>2*t*z,f=z=>a(z)+z*z/Math.sqrt(n),R=Math.ceil(6*Math.abs(t)+9/Math.sqrt(n))
-   const {x,y,plot}=chart([-3,3],[-R,R],[-3,-2,-1,0,1,2,3],[-R,0,R],'Perturbation z','Scaled change')
-   plot(f);plot(a,sec,2.3,[6,4]);dot(c,x(1),y(f(1)),4,main);dot(c,x(1),y(a(1)),3,sec)
-   say('<b>At z = 1, gap = '+fmt(1/Math.sqrt(n))+'</b>. Slope '+fmt(2*t)+' · variance multiplier '+fmt(4*t*t)+'. '+(t===0?'The tangent is flat. Use n to recover a squared limit.':'The curvature term shrinks at each fixed z.'))
+  controls:[['Slope',-2,2,.05,1.5]],
+  legend:['Multiplier on Z','Variance multiplier'],
+  draw({v:[m],chart,c,main,sec,say}){
+   const {x,y,plot}=chart([-2,2],[-2,4.2],[-2,-1,0,1,2],[-2,0,2,4],'Slope at the parameter','Multiplier')
+   plot(t=>t);plot(t=>t*t,sec,2,[5,4])
+   dot(c,x(m),y(m),4,main);dot(c,x(m),y(m*m),4,sec)
+   say('<b>Scaled limit = '+m+' × Z · Variance = '+fmt(m*m)+'</b>. '+(m?'The slope can be negative. The variance remains nonnegative.':'The first-order limit is zero.'))
   }
  },
  'strong-law':{
-  controls:[['Horizon n',10,1000,10,200],['Tail exponent a',.5,2,.05,1.2]],
-  legend:['Expected discards','Borderline a = 1'],
-  draw({v:[n,a],chart,c,main,sec,say}){
-   const counts=p=>{let s=0;return Array.from({length:1001},(_,i)=>i?(s+=i**(-p)):0)}
-   const vals=counts(a),ref=counts(1),top=Math.ceil(Math.max(vals[1000],ref[1000]))
-   const {x,y}=chart([0,1000],[0,top],[0,250,500,750,1000],[0,top/2,top],'Horizon n','Expected discards')
-   const path=arr=>arr.map((v,i)=>[x(i),y(v)])
-   line(c,path(vals),main,2.5);line(c,path(ref),sec,2,[5,4]);dot(c,x(n),y(vals[n]),4,main)
-   say('<b>Expected count = '+fmt(vals[n])+'</b>. '+(a>1?'The tail series converges. Only finitely many discards occur almost surely.':'The series diverges. Independence gives infinitely many discards almost surely.'))
+  controls:[['Observation index i',1,20,1,8],['Observed value x',0,20,1,12]],
+  legend:['Truncated value','Cutoff'],
+  draw({v:[i,u],chart,c,main,sec,say}){
+   const {x,y}=chart([0,20],[0,21],[0,5,10,15,20],[0,5,10,15,20],'Observed value','Value after truncation')
+   line(c,[[x(0),y(0)],[x(i),y(i)]],main,2)
+   line(c,[[x(i),y(0)],[x(20),y(0)]],main,2)
+   line(c,[[x(i),y(0)],[x(i),y(21)]],sec,2,[4,4])
+   dot(c,x(i),y(i),3,main);dot(c,x(u),y(u<=i?u:0),5,main)
+   say('<b>Yᵢ = '+(u<=i?u:0)+'</b>. The observation '+u+(u<=i?' is kept at index ':' exceeds the cutoff at index ')+i+'.')
   }
  },
  subsequences:{
@@ -253,16 +204,13 @@ const labs={
   }
  },
  likelihood:{
-  controls:[['Successes k',0,20,1,13],['Candidate p',.01,.99,.01,.4]],
-  legend:['Relative log likelihood','Maximizer'],
-  draw({v:[k,p],chart,c,main,sec,say}){
-   const best=k/20,ll=t=>(k?k*Math.log(t):0)+(k<20?(20-k)*Math.log1p(-t):0),f=t=>ll(t)-ll(best)
-   const {x,y,plot}=chart([0,1],[-20,1],probTicks,[-20,-10,0],'Candidate probability','Log likelihood − maximum')
-   plot(t=>Math.max(-22,f(t)))
-   line(c,[[x(best),y(-20)],[x(best),y(0)]],sec,2,[5,4]);dot(c,x(best),y(0),4.5,sec)
-   dot(c,x(p),y(Math.max(-20,f(p))),4.5,main)
-   const score=(k-20*p)/(p*(1-p))
-   say('<b>MLE = '+best.toFixed(2)+' · Score = '+score.toFixed(2)+'</b>. Relative log likelihood '+fmt(f(p))+'. '+(f(p)<-20?'Candidate clipped at −20. ':'')+(k===0||k===20?'Boundary maximum. No interior root.':score===0?'The candidate maximizes the likelihood.':score>0?'Move right to increase the likelihood.':'Move left to increase the likelihood.'))
+  controls:[['First value',.05,1,.05,.8],['Second value',.05,1,.05,.5]],
+  legend:['Likelihood','Log likelihood'],
+  draw({v:[a,b],chart,c,main,sec,say}){
+   const {x,y,plot}=chart([.05,1],[-6,1.2],[.05,.25,.5,.75,1],[-6,-4,-2,0,1],'First value','Objective')
+   plot(t=>t*b);plot(t=>Math.log(t*b),sec,2,[5,4])
+   dot(c,x(a),y(a*b),4,main);dot(c,x(a),y(Math.log(a*b)),4,sec)
+   say('<b>Product = '+fmt(a*b,4)+' · Sum of logs = '+fmt(Math.log(a)+Math.log(b))+'</b>. Logarithms preserve order, so maximizing either objective gives the same choices.')
   }
  }
 }
@@ -285,8 +233,6 @@ function lectureArt(id,{stroke,glow,shade,pt,axis}){
    pt(171,56);break
  case 'berry-esseen':
    axis(28,99);dash(sigmoid);glow(step(11,t=>sigmoid(t+1/22)));pt(158,56);break
- case 'bootstrap':
-   axis(28,99);glow(step(14,t=>sigmoid(t+.06)));stroke(step(9,t=>Phi((t-.48)*10)),.65,1.9,[5,2]);break
  case 'probability-law':
    axis(28,99);for(let i=0;i<4;i++)stroke(curve(t=>clamp(2*t-.24-.18*i)),.4+i*.17,1.9);pt(171,64.16);break
  case 'moments-tails':

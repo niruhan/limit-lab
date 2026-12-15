@@ -75,8 +75,8 @@ function fitMath(root=document){
 function redraw(){fitMath();$$('canvas[data-art]').forEach(el=>{if(el.clientWidth)cardArt(el,+el.dataset.art)});drawPage()}
 function home(){
  const last=lessons.findIndex(l=>l.id==state.last&&!state.done.includes(l.id)),next=last>=0?last:lessons.findIndex((l,i)=>!isDone(i))
- const resume=!!state.last||state.done.length>0
- main.innerHTML='<section class="hero"><div class="frame hero-in"><div class="hero-copy"><div class="tag">SS 9657 <span class="dot"></span> Notes 1–61</div><h1>Convergence</h1><p>Explore convergence, test the limits of each theorem, and practice the proofs.</p><div class="actions"><a href="'+linkTo(Math.max(0,next))+'" class="btn primary">'+I('Play',true)+(next<0?'Review lessons':resume?'Resume learning':'Start learning')+'</a><a href="#quiz/quick" class="btn">'+I('Shuffle')+'Quick quiz</a></div></div><figure class="demo"><canvas id="terrain" role="img"></canvas><figcaption class="hero-ctrl"><button id="run" class="run" aria-label="Animate sample size">'+I('Play',true)+'</button><label for="sample">Sample size</label><input type="range" id="sample" min="1" max="64" value="'+heroN+'"><output for="sample" id="sampleNum">n = '+heroN+'</output><button class="iconbtn info" title="About this graph" aria-label="About this graph" data-action="model">'+I('Info')+'</button></figcaption></figure></div></section><section class="frame" aria-label="Study path"><div class="between lesson-bar"><h2>Study path</h2>'+progress()+'</div><div class="grid">'+lessons.map(card).join('')+'</div></section>'
+ const resume=last>=0||lessons.some((_,j)=>isDone(j))
+ main.innerHTML='<section class="hero"><div class="frame hero-in"><div class="hero-copy"><div class="tag">SS 9657 <span class="dot"></span> Notes 1–61</div><h1>Convergence</h1><p>Revise the class notes, check which results were proved, and practice the arguments from your lectures.</p><div class="actions"><a href="'+linkTo(Math.max(0,next))+'" class="btn primary">'+I('Play',true)+(next<0?'Review lessons':resume?'Resume learning':'Start learning')+'</a><a href="#quiz/quick" class="btn">'+I('Shuffle')+'Quick quiz</a></div></div><figure class="demo"><canvas id="terrain" role="img"></canvas><figcaption class="hero-ctrl"><button id="run" class="run" aria-label="Animate sample size">'+I('Play',true)+'</button><label for="sample">Sample size</label><input type="range" id="sample" min="1" max="64" value="'+heroN+'"><output for="sample" id="sampleNum">n = '+heroN+'</output><button class="iconbtn info" title="About this graph" aria-label="About this graph" data-action="model">'+I('Info')+'</button></figcaption></figure></div></section><section class="frame" aria-label="Study path"><div class="between lesson-bar"><h2>Study path</h2>'+progress()+'</div><div class="grid">'+lessons.map(card).join('')+'</div></section>'
  $('.lesson-bar').insertAdjacentHTML('beforebegin',planSummary())
  studyPath()
  const inp=$('#sample'),run=$('#run')
@@ -126,14 +126,14 @@ function render(scroll=true){
  else if(page=='formulas')formulas()
  else if(page=='corrections')checkNotes()
  else if(page=='practice')practice()
- else if(page=='exam')examReview(arg)
+ else if(page=='exam')practice()
  else if(page=='quiz')startQuiz(arg)
  else if(page=='recall')recall(arg,planDay(detail))
  else home()
  document.title=($('h1')?.textContent||'Convergence')+' · Limit Lab'
  if(scroll){window.scrollTo(0,0);main.focus({preventScroll:true})}
  redraw()
- if(page==='lesson'&&['three-rules','proof','modes'].includes(detail)){
+ if(page==='lesson'&&['proof','modes'].includes(detail)){
   const section=$('#'+detail)
   if(section)document.fonts.ready.then(()=>{if(section.isConnected)section.scrollIntoView()})
  }
@@ -154,11 +154,11 @@ function momentTable(rows){
  return '<table class="moment-table"><thead><tr><th scope="col">At zero</th><th scope="col">What it tells us</th></tr></thead><tbody>'+
   rows.map(([formula,meaning])=>'<tr><th scope="row">'+formula+'</th><td>'+meaning+'</td></tr>').join('')+'</tbody></table>'
 }
-function proofIntro({goal,why,idea,connections},warmup){
+function proofIntro({goal,why,idea,connections}){
  const parts=[['Goal',goal],['Why it matters',why],['Key idea',idea],['Connections',connections]]
  return '<dl class="proof-context">'+parts.map(([label,body])=>
   '<div><dt>'+label+'</dt><dd class="prose">'+body+'</dd></div>'
- ).join('')+'</dl>'+(warmup?'<section class="proof-warmup"><h3>'+warmup[0]+'</h3><div class="prose">'+warmup[1]+'</div></section>':'')
+ ).join('')+'</dl>'
 }
 function proofHTML(steps,count=steps.length){
  return steps.slice(0,count).map(([t,v],index)=>'<li class="step"><span class="num">'+(index+1)+'</span><div><h4>'+t+'</h4><div class="prose">'+v+'</div></div></li>').join('')
@@ -166,17 +166,14 @@ function proofHTML(steps,count=steps.length){
 function lesson(i){
  const l=lessons[i],note=notes[i]
  state.last=l.id;storeState()
- const legends=labs[l.id]?.legend||[['Weighted average','Possible values'],['cos u','Quadratic'],['Normal CF','Pointwise limit'],['Running means','True mean'],['Observations','Selected center'],['Simulated density','Normal density']][i]
+ const legends=labs[l.id]?.legend||[['Weighted average','Possible values'],['Normal CF','Quadratic'],['Mean CF','Point mass at 0'],['Running means','True mean'],['Observations','Selected center'],['Simulated density','Normal density']][i]
  main.innerHTML='<div class="frame reader toned" style="'+cssTone(l)+';--secondary:var(--'+(i==2||i==5?'accent':'warning')+')"><aside class="toc"><a class="toc-label" href="#home">'+I('BookOpen')+' Study path</a>'+progress()+'<div class="toc-list">'+lessons.map((item,j)=>'<a class="item '+(j===i?'chosen':'')+'" '+(j===i?'aria-current="page"':'')+' href="'+linkTo(j)+'"><span>'+(isDone(j)?I('CircleCheck'):nLabel(j))+'</span>'+item.name+'</a>').join('')+'</div><a href="#formulas" class="textbtn">'+I('Sigma')+'Formula sheet</a></aside><article class="article"><div class="between"><div class="minilabel">Lesson '+nLabel(i)+' <span class="dot"></span> '+l.min+' min <span class="dot"></span> Photos '+l.pages+'</div>'+saveBtn(i)+'</div><h1>'+l.name+'</h1>'+firstExample(note,l.id)+
- '<section class="lab"><div class="between"><span class="minilabel">'+I('Activity')+'Interactive example</span><button id="replot" class="textbtn">'+I(canResample(i)?'RefreshCw':'RotateCcw')+(canResample(i)?'Resample':'Reset')+'</button></div><h2>'+note.lab+'</h2><div class="prose">'+note.prompt+'</div>'+outcomeTable(note)+'<div class="legend"><span>'+legends[0]+'</span><span>'+legends[1]+'</span></div><canvas role="img" id="labchart"></canvas>'+controls(i)+'<div id="readout" aria-live="polite"></div></section>'+
- (note.cf?cfExplanation(note.cf,true):'')+
+ '<section class="lab"><div class="between"><span class="minilabel">'+I('Activity')+'Explore the formula</span><button id="replot" class="textbtn">'+I(canResample(i)?'RefreshCw':'RotateCcw')+(canResample(i)?'New sample':'Reset')+'</button></div><h2>'+note.lab+'</h2><div class="prose">'+note.prompt+'</div>'+outcomeTable(note)+'<div class="legend"><span>'+legends[0]+'</span><span>'+legends[1]+'</span></div><canvas role="img" id="labchart"></canvas>'+controls(i)+'<div id="readout" aria-live="polite"></div></section>'+
  note.more.map(([name,txt])=>'<section class="concept"><h2>'+name+'</h2><div class="prose">'+txt+'</div></section>').join('')+
- '<section class="proof" id="proof"><div class="between ref-row"><div class="minilabel">'+I('PencilLine')+'Guided proof</div>'+definitionButton(l.id)+'</div><h2>'+note.proof+'</h2>'+proofIntro(note.context,note.warmup)+'<ol class="steps" aria-live="polite"></ol><div class="between proof-actions"><button id="showOne" class="btn slim">Next step</button><button id="allSteps" class="textbtn">Show all steps</button></div></section>'+
- '<section class="trap"><h3>'+I('Lightbulb')+'Exam reminder</h3><div class="prose">'+note.trap+'</div>'+relatedParts(l.id)+'</section>'+lessonFlags(l.id)+'<section class="review"><span class="minilabel">Check your understanding</span><div id="lessonTest"></div></section><div class="end between"><button class="btn" id="mark"></button><a class="btn primary" href="'+(i<lessons.length-1?linkTo(i+1):'#practice')+'">'+(i<lessons.length-1?'Next lesson':'Practice all topics')+'</a></div><a href="#home" class="textbtn mobile-home">'+I('LayoutGrid')+'Study path</a></article></div>'
+ lectureSection(note,l.id)+
+ '<section class="trap"><h3>'+I('Lightbulb')+'Exam reminder</h3><div class="prose">'+note.trap+'</div></section>'+lessonFlags(l.id)+'<section class="review"><span class="minilabel">Check your understanding</span><div id="lessonTest"></div></section><div class="end between"><button class="btn" id="mark"></button><a class="btn primary" href="'+(i<lessons.length-1?linkTo(i+1):'#practice')+'">'+(i<lessons.length-1?'Next lesson':'Practice all topics')+'</a></div><a href="#home" class="textbtn mobile-home">'+I('LayoutGrid')+'Study path</a></article></div>'
  const day=lessonDay(i)
  if(day) $('.end').insertAdjacentHTML('beforebegin','<div class="lesson-plan">'+readiness(i)+planReturn(day)+'</div>')
- const prediction=$('.prediction')
- prediction.ontoggle=()=>{if(prediction.open)fitMath(prediction)}
  if($('#modes'))mountModes()
  const key=$('.symbol-key')
  key.ontoggle=()=>{if(key.open)fitMath(key)}
@@ -184,27 +181,28 @@ function lesson(i){
  rail.scrollTop=Math.max(0,current.offsetTop-rail.offsetTop-rail.clientHeight/2)
  const check=$('.note-check')
  if(check)check.ontoggle=()=>{if(check.open)fitMath()}
- let shown=1
- const update=()=>{
-  const done=shown===note.steps.length
-  $('.steps').innerHTML=proofHTML(note.steps,shown);fitMath()
-  $('#showOne').textContent=done?'Restart proof':'Next step ('+(shown+1)+' of '+note.steps.length+')'
-  $('#allSteps').hidden=done
+ if(note.steps.length){
+  let shown=1
+  const update=()=>{
+   const done=shown===note.steps.length
+   $('.steps').innerHTML=proofHTML(note.steps,shown);fitMath()
+   $('#showOne').textContent=done?'Restart proof':'Next step ('+(shown+1)+' of '+note.steps.length+')'
+   $('#allSteps').hidden=done
+  }
+  $('#showOne').onclick=()=>{shown=shown===note.steps.length?1:shown+1;update();const el=$('.steps li:last-child');if(el.getBoundingClientRect().top>innerHeight*.76||el.getBoundingClientRect().top<0)el.scrollIntoView({block:'center'})}
+  $('#allSteps').onclick=()=>{shown=note.steps.length;update()}
+  update()
  }
- $('#showOne').onclick=()=>{shown=shown===note.steps.length?1:shown+1;update();const el=$('.steps li:last-child');if(el.getBoundingClientRect().top>innerHeight*.76||el.getBoundingClientRect().top<0)el.scrollIntoView({block:'center'})}
- $('#allSteps').onclick=()=>{shown=note.steps.length;update()}
- update()
  const mark=()=>{$('#mark').innerHTML=I(isDone(i)?'CircleCheck':'Check')+(isDone(i)?'Completed':'Mark complete');$('#mark').setAttribute('aria-pressed',isDone(i))}
  mark()
  $('#mark').onclick=()=>{
   const was=isDone(i)
   setLessonDone(i,!was)
   $('.toc .progress').outerHTML=progress();$('.toc .chosen span').innerHTML=was?nLabel(i):I('CircleCheck')
-  mark();toast(was?'Lesson marked incomplete':state.done.length===lessons.length?'Study path complete':'Lesson complete');storeState()
+  mark();toast(was?'Lesson marked incomplete':lessons.every((_,j)=>isDone(j))?'Study path complete':'Lesson complete');storeState()
  }
  mountQuestion($('#lessonTest'),checks[i][0])
  experiment(i)
- if(note.cf)mountCFExample(note.cf)
 }
 function studyPath(){
  const bar=$('.lesson-bar'),labels=['All lessons',...units]
@@ -239,15 +237,16 @@ function lessonFlags(id){
 }
 function formulas(){
  const filters=['All topics',...lessons.map(l=>l.short),'Tower property']
- const selections={'characteristic-functions':[0,1,2,3],moments:[0,1,2],levy:[0],'weak-law':[1,2],'sample-variance':[0,1],clt:[0,2],
- 'stochastic-order':[0,1],'moments-tails':[0,1],'almost-sure':[1],'borel-cantelli':[1],mapping:[0],studentization:[0],delta:[1],'strong-law':[1,2],subsequences:[1],likelihood:[2]}
- main.innerHTML='<section class="frame sheet">'+inside('Formula sheet','Use the conditions beside each result to decide which proof applies.','SS 9657 · Photos 1–61')+
- '<div class="actions"><a class="btn primary" href="SS9657_Convergence_02.pdf" download>'+I('Download')+'Notes & practice · 11–61</a><a class="btn" href="SS9657_Convergence_01.pdf" download>'+I('Download')+'Original PDF · 1–10</a><button class="btn" id="print">'+I('Printer')+'Print sheet</button></div><a class="textbtn check-link" href="#corrections">'+I('AlertTriangle')+'Check the handwritten notes</a>'+definitionButton('','Search definitions')+
+ const tower=recalls.find(row=>row[5]==='conditional')
+ main.innerHTML='<section class="frame sheet">'+inside('Formula sheet','Review the assumptions and formulas from class. Select a topic to print just that section.','SS 9657 · Photos 1–61')+
+ '<div class="actions"><button class="btn primary" id="print">'+I('Printer')+'Print or save PDF</button></div><a class="textbtn check-link" href="#corrections">'+I('AlertTriangle')+'Check the handwritten notes</a>'+definitionButton('','Search definitions')+
  '<div class="topics" aria-label="Filter formulas">'+filters.map((t,i)=>'<button aria-pressed="'+(i===0)+'">'+t+'</button>').join('')+'</div><div class="sheet-content">'+lessons.map((l,i)=>{
- const d=notes[i],extras=selections[l.id]||[]
- return '<article class="formula-block toned" style="'+cssTone(l)+'"><div class="between"><h2>'+l.name+'</h2><a href="'+linkTo(i)+'" class="textbtn">'+I('BookOpen')+'Lesson '+nLabel(i)+'</a></div>'+definitionButton(l.id)+'<div class="prose">'+d.rule+'</div>'+momentTable(d.momentRows)+(d.cf?cfExplanation(d.cf,false):'')+extras.map(k=>'<h3>'+d.more[k][0]+'</h3><div class="prose">'+d.more[k][1]+'</div>').join('')+
- (i===3||i===5?'<h3>Characteristic function argument</h3>'+proofIntro(d.context)+'<ol class="steps">'+proofHTML(d.steps)+'</ol>':i>=6?'<h3>Exam reminder</h3><div class="prose">'+d.trap+'</div>':'')+'</article>'
- }).join('')+'<article class="formula-block"><h2>Tower property</h2><div class="prose">'+recalls[7][2]+'</div>'+proofIntro(recalls[7][6])+'<div class="prose">'+recalls[7][4]+'</div></article></div></section>'
+ const d=notes[i]
+ return '<article class="formula-block toned" style="'+cssTone(l)+'"><div class="between"><h2>'+l.name+'</h2><a href="'+linkTo(i)+'" class="textbtn">'+I('BookOpen')+'Lesson '+nLabel(i)+'</a></div>'+definitionButton(l.id)+'<div class="prose">'+d.rule+'</div>'+momentTable(d.momentRows)+
+ d.more.map(([label,body])=>'<h3>'+label+'</h3><div class="prose">'+body+'</div>').join('')+
+ '<h3>Exam reminder</h3><div class="prose">'+d.trap+'</div>'+
+ '<a class="textbtn lecture-link" href="'+linkTo(i)+'/proof">'+(d.steps.length?'Class proof':'Statement only')+' · '+sourceLabel(d)+'</a></article>'
+ }).join('')+'<article class="formula-block"><h2>Tower property · Photo 3</h2><div class="prose">'+tower[2]+'</div>'+proofIntro(tower[6])+'<div class="prose">'+tower[4]+'</div></article></div></section>'
  $$('.topics button',main).forEach((b,j)=>b.onclick=()=>{ $$('.topics button',main).forEach((n,k)=>n.setAttribute('aria-pressed',k===j));$$('.formula-block').forEach((section,k)=>section.hidden=j!==0&&j!==k+1);fitMath() })
  $('#print').onclick=()=>window.print()
 }
@@ -275,7 +274,7 @@ function mountQuestion(el,q,callback){
 }
 function practice(){
  let rows=[['Shuffle','Quick quiz','6 questions','Try six different lessons in random order. Get an explanation after every answer.','#quiz/quick','Start quick quiz'],['ListChecks','Full review',checks.flat().length+' questions','Test every concept in random order and retry the questions you missed.','#quiz/full','Start full review'],['PencilLine','Proof practice',recalls.length+' prompts','Write a proof on paper. Reveal a hint if you get stuck, then check the solution.','#recall','Practice proofs']]
- main.innerHTML='<div class="frame">'+inside('Practice','Try a past exam, test individual topics or practice writing proofs.','Convergence')+examEntry()+'<div class="grid modes">'+rows.map(([icon,title,count,desc,path,txt],i)=>'<section class="mode toned" style="'+cssTone(lessons[i])+'"><div class="minilabel">'+I(icon)+count+'</div><h2>'+title+'</h2><p>'+desc+'</p><a class="btn" href="'+path+'">'+txt+'</a></section>').join('')+'</div><section class="history by-unit"><h2>Practice by topic</h2><div class="topics">'+units.map((unit,j)=>'<a class="btn" href="#quiz/unit-'+j+'">'+unit+'</a>').join('')+'</div></section><section class="history"><h2>Recent attempts</h2>'+(state.scores.length?state.scores.map(score=>'<div class="between attempt"><span>'+score.mode+' <small>'+new Date(score.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</small></span><b>'+score.correct+' / '+score.total+'</b></div>').join(''):'<p>Your quiz scores will appear here after your first attempt.</p>')+'<p class="footnote">Your last five quiz scores are saved in this browser.</p></section></div>'
+ main.innerHTML='<div class="frame">'+inside('Practice','Test yourself on the class notes. Proof practice covers only arguments worked in class.','Convergence')+examEntry()+'<div class="grid modes">'+rows.map(([icon,title,count,desc,path,txt],i)=>'<section class="mode toned" style="'+cssTone(lessons[i])+'"><div class="minilabel">'+I(icon)+count+'</div><h2>'+title+'</h2><p>'+desc+'</p><a class="btn" href="'+path+'">'+txt+'</a></section>').join('')+'</div><section class="history by-unit"><h2>Practice by topic</h2><div class="topics">'+units.map((unit,j)=>'<a class="btn" href="#quiz/unit-'+j+'">'+unit+'</a>').join('')+'</div></section><section class="history"><h2>Recent attempts</h2>'+(state.scores.length?state.scores.map(score=>'<div class="between attempt"><span>'+score.mode+' <small>'+new Date(score.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})+'</small></span><b>'+score.correct+' / '+score.total+'</b></div>').join(''):'<p>Your quiz scores will appear here after your first attempt.</p>')+'<p class="footnote">Your last five quiz scores are saved in this browser.</p></section></div>'
 }
 function startQuiz(type,items){
  const unit=/^unit-\d+$/.test(type)?Number(type.slice(5)):-1
@@ -313,7 +312,7 @@ function recall(arg,day){
  let pos=recalls[arg-1]?arg-1:0
  function show(){
   let [i,title,prompt,hint,solution,term,context]=recalls[pos]
-  main.innerHTML='<section class="frame test"><div class="between"><span class="tag">Practice</span>'+(day?planReturn(day):'<a class="textbtn" href="#practice">All practice</a>')+'</div><h1>Proof practice</h1><label class="proof-select">Choose a proof<select id="proofList">'+recalls.map((r,j)=>'<option value="'+j+'" '+(pos===j?'selected':'')+'>'+nLabel(j)+' · '+r[1]+'</option>').join('')+'</select></label><div class="select-row">'+recalls.map((r,j)=>'<button aria-label="Prompt '+(j+1)+'" aria-pressed="'+(j===pos)+'">'+(j+1)+'</button>').join('')+'</div><article class="problem"><div class="between ref-row"><div class="minilabel">Prompt '+(pos+1)+' of '+recalls.length+'</div>'+definitionButton(lessons[i].id,'Definitions',term)+'</div><h2>'+title+'</h2><div class="prose">'+prompt+'</div><details><summary>Hint '+I('ChevronDown')+'</summary><div class="prose">'+hint+'</div></details><details><summary>Worked solution '+I('ChevronDown')+'</summary>'+proofIntro(context||notes[i].context)+(solution?'<div class="prose">'+solution+'</div>':'<ol class="steps">'+proofHTML(notes[i].steps)+'</ol>')+'</details><div class="between recall-ctrl"><button class="btn" id="prev" '+(!pos?'disabled':'')+'>Previous</button><button class="btn primary" id="next">'+(pos===recalls.length-1?'Finish':'Next prompt')+'</button></div></article></section>'
+  main.innerHTML='<section class="frame test"><div class="between"><span class="tag">Practice</span>'+(day?planReturn(day):'<a class="textbtn" href="#practice">All practice</a>')+'</div><h1>Proof practice</h1><label class="proof-select">Choose a proof<select id="proofList">'+recalls.map((r,j)=>'<option value="'+j+'" '+(pos===j?'selected':'')+'>'+nLabel(j)+' · '+r[1]+'</option>').join('')+'</select></label><div class="select-row">'+recalls.map((r,j)=>'<button aria-label="Prompt '+(j+1)+'" aria-pressed="'+(j===pos)+'">'+(j+1)+'</button>').join('')+'</div><article class="problem"><div class="between ref-row"><div class="minilabel">Prompt '+(pos+1)+' of '+recalls.length+(solution?'':' · '+sourceLabel(notes[i]))+'</div>'+definitionButton(lessons[i].id,'Definitions',term)+'</div><h2>'+title+'</h2><div class="prose">'+prompt+'</div><details><summary>Hint '+I('ChevronDown')+'</summary><div class="prose">'+hint+'</div></details><details><summary>Worked solution '+I('ChevronDown')+'</summary>'+proofIntro(context||notes[i].context)+(solution?'<div class="prose">'+solution+'</div>':'<ol class="steps">'+proofHTML(notes[i].steps)+'</ol>')+'</details><div class="between recall-ctrl"><button class="btn" id="prev" '+(!pos?'disabled':'')+'>Previous</button><button class="btn primary" id="next">'+(pos===recalls.length-1?'Finish':'Next prompt')+'</button></div></article></section>'
   $$('details').forEach(el=>el.addEventListener('toggle',()=>{if(el.open)fitMath()}))
   function go(k){pos=k;history.replaceState(null,'','#recall/'+(k+1)+(day?'/'+day.date:''));show();window.scrollTo(0,0);main.focus({preventScroll:true})}
   $('#proofList').onchange=e=>go(+e.target.value)

@@ -19,41 +19,45 @@ const selfChecks=[
  ['intuition','Explain the idea in my own words.'],
  ['theorem','State the result and its assumptions from memory.'],
  ['proof','Reproduce the proof without notes.'],
- ['limits','Explain what can fail if an assumption is dropped.'],
+ ['limits','Explain the exam reminder in this lesson.'],
  ['quiz','Answer all three lesson questions correctly.']
 ]
 function dayInfo(date,label,indices,tasks){
  return {date,iso:'2026-12-'+date,weekday:examWeek[date-14],label,indices,tasks,
   minutes:tasks.reduce((sum,t)=>sum+t.minutes,0)+(indices.length?90:0)}
 }
-function studyDay(date,first,last,recall,proof,prompt){
+function proofNumber(id){
+ return recalls.findIndex(row=>lessons[row[0]].id===id)+1
+}
+function studyDay(date,first,last,recall,proof,id){
+ const prompt=proofNumber(id)
  const indices=Array.from({length:last-first+1},(_,k)=>first-1+k)
  return dayInfo(date,'Lessons '+first+'–'+last,indices,[
   {key:'recall',minutes:30,title:'Recall from memory',detail:recall},
   {key:'proof',minutes:90,title:'Write proofs on paper',detail:proof,link:'#recall/'+prompt+'/'+date,action:'Proof prompt'},
   {key:'quiz',minutes:45,title:'Take the daily quiz',detail:'Try all three questions for each lesson. Rework any mistakes.',link:'#quiz/day-'+date,action:indices.length*3+' questions'},
-  {key:'other',minutes:45,title:'Review the rest of the syllabus',detail:'Pick one topic outside convergence and solve a problem without notes.'}
+  {key:'other',minutes:45,title:'Review the lecture notes',detail:'Use the photo references to check your assumptions and revise any mistakes.'}
  ])
 }
 const studyDays=[
  studyDay(14,1,4,'Write down the definitions of expectation, variance and independence. Give a Bernoulli example.',
-  'Derive the weak law using characteristic functions. Where do you use the finite first moment?',1),
+  'Derive the weak law using characteristic functions. Where do you use the finite first moment?','weak-law'),
  studyDay(15,5,8,'Reconstruct the weak law proof. State exactly what Lévy’s continuity theorem requires.',
-  'Derive the central limit theorem with characteristic functions. Explain the square-root scaling.',5),
- studyDay(16,9,12,'State the central limit theorem and explain the difference between little-o and big-O in probability.',
-  'Prove that convergence in probability implies convergence in distribution. Test the converse with a counterexample.',13),
- studyDay(17,13,15,'Draw the implications between convergence in probability, in distribution and in mean square. Give a failed converse.',
-  'Prove both Borel–Cantelli lemmas and identify where independence enters.',16),
- studyDay(18,16,18,'Write the tail-event criterion for almost sure convergence. State both Borel–Cantelli lemmas.',
-  'Prove Slutsky’s theorem, then use it to explain why replacing a scale by a consistent estimate works.',18),
- studyDay(19,19,21,'Derive the delta method from a first-order expansion. What changes if the derivative is zero?',
-  'Rebuild the strong law proof, from truncation through the subsequence argument to the full sequence.',22),
+  'Derive the central limit theorem with characteristic functions. Explain the square-root scaling.','clt'),
+ studyDay(16,9,11,'State the central limit theorem and explain the difference between little-o and big-O in probability.',
+  'Prove that convergence in probability implies convergence in distribution. Test the converse with a counterexample.','probability-law'),
+ studyDay(17,12,14,'Draw the implications between convergence in probability, in distribution and in mean square. Give a failed converse.',
+  'Prove both Borel–Cantelli lemmas and identify where independence enters.','borel-cantelli'),
+ studyDay(18,15,17,'Write the tail-event criterion for almost sure convergence. State both Borel–Cantelli lemmas.',
+  'Prove Slutsky’s theorem, then use it to explain why replacing a scale by a consistent estimate works.','slutsky'),
+ studyDay(19,18,20,'Derive the delta method with the mean value theorem. Why does the intermediate slope converge?',
+  'Rebuild the strong law proof, from truncation through the subsequence argument to the full sequence.','subsequences'),
  dayInfo(20,'Final review',[],[
   {key:'mock',minutes:90,title:'Sit a timed mock exam',detail:'Set a timer. Without notes, prove the weak law and the CLT, give two counterexamples to reversed convergence implications and solve a delta method problem.'},
-  {key:'proof',minutes:45,title:'Check your proofs',detail:'Compare each proof with the worked steps. Rewrite any missing assumptions.',link:'#recall/1/20',action:'Proof practice'},
-  {key:'quiz',minutes:75,title:'Take the mixed review',detail:'Cover all 21 lessons and retry the questions you miss.',link:'#quiz/day-20',action:'63 questions'},
+  {key:'proof',minutes:45,title:'Check your proofs',detail:'Compare each proof with the worked steps. Rewrite any missing assumptions.',link:'#recall/'+proofNumber('weak-law')+'/20',action:'Proof practice'},
+  {key:'quiz',minutes:75,title:'Take the mixed review',detail:'Cover all '+lessons.length+' lessons and retry the questions you miss.',link:'#quiz/day-20',action:checks.flat().length+' questions'},
   {key:'weak',minutes:45,title:'Revisit weak spots',detail:'Redo your hardest questions and explain the solutions out loud.',link:'#saved',action:'Saved lessons'},
-  {key:'other',minutes:45,title:'Review the rest of the syllabus',detail:'Check definitions and one representative problem from each remaining topic.'}
+  {key:'other',minutes:45,title:'Review the lecture notes',detail:'Review the lecture corrections and check the assumptions of each theorem.'}
  ]),
  dayInfo(21,'Exam day',[],[
   {key:'formulas',minutes:15,title:'Skim the formula sheet',detail:'Recall the assumptions for each result before reading them.',link:'#formulas',action:'Formula sheet'},
@@ -94,6 +98,7 @@ function readiness(i){
  const count=selfChecks.filter(([key])=>state.plan[readinessKey(i,key)]).length
  return '<details class="readiness" data-lesson="'+i+'"><summary aria-label="Self-check for '+lessons[i].name+'">Self-check <span>'+count+'/6</span>'+I('ChevronDown')+'</summary><div>'+
  selfChecks.map(([key,text])=>{
+  if(key==='proof'&&!notes[i].steps.length)text='Explain how the class uses this result.'
   const id=readinessKey(i,key)
   return '<label>'+checkBox(id,text,state.plan[id])+text+'</label>'
  }).join('')+'<p>Use these checks to decide when to mark the lesson complete.</p></div></details>'
@@ -124,7 +129,7 @@ function dayPicker(day,selected,today){
 }
 function weekProgress(){
  const complete=studyDays.slice(0,7).filter(d=>dayStatus(d).complete).length
- return '<div class="week-progress"><strong>'+lessons.filter((_,i)=>isDone(i)).length+' of 21 lessons</strong>'+
+ return '<div class="week-progress"><strong>'+lessons.filter((_,i)=>isDone(i)).length+' of '+lessons.length+' lessons</strong>'+
  '<span>'+complete+' of 7 study days complete</span></div>'
 }
 function dayMeter(d){

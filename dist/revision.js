@@ -1,14 +1,26 @@
-// Short starting examples, followed by the original formal material.
+// Every result has a photo reference. Only worked arguments have proof steps.
+function sourceLabel(n){
+ return (n.proofPages.match(/[,–]/)?'Photos ':'Photo ')+n.proofPages
+}
 function firstExample(note,id){
- const s=note.start
- return '<p class="intro">'+s.hook+'</p>'+
-  '<div class="first-example"><div class="prose">'+s.example+'</div>'+
-  '<details class="prediction"><summary><span>'+s.question+'</span>'+I('ChevronDown')+'</summary>'+
-  '<div class="prose">'+s.answer+'</div></details></div>'+
+ const proof=note.steps.length>0
+ return '<p class="intro">'+note.intro+'</p>'+
+  '<a class="textbtn lecture-link" href="#lesson/'+id+'/proof">'+I(proof?'PencilLine':'BookOpen')+
+  (proof?'Class proof':'Statement only')+' · '+sourceLabel(note)+'</a>'+
   lessonReference(id)+'<section class="concept"><h2>'+note.concept+'</h2>'+
-  '<div class="prose lesson-bridge">'+note.intro+'</div><div class="prose">'+note.rule+'</div>'+momentTable(note.momentRows)+
-  '<div class="prose read-rule"><strong>In words</strong> '+s.read+'</div></section>'+
+  '<div class="prose">'+note.rule+'</div>'+momentTable(note.momentRows)+'</section>'+
   (id==='probability-law'?modeExplorer():['moments-tails','almost-sure'].includes(id)?'<a class="textbtn" href="#lesson/probability-law/modes">'+I('Activity')+'Compare the four modes on one grid</a>':'')
+}
+function lectureSection(note,id){
+ const proof=note.steps.length>0
+ return '<section class="proof" id="proof"><div class="between ref-row"><div class="minilabel">'+
+  I(proof?'PencilLine':'BookOpen')+(proof?'Class proof':'Statement only')+' · '+sourceLabel(note)+'</div>'+definitionButton(id)+'</div><h2>'+note.proof+'</h2>'+
+  (proof?proofIntro(note.context)+'<ol class="steps" aria-live="polite"></ol><div class="between proof-actions"><button id="showOne" class="btn slim">Next step</button><button id="allSteps" class="textbtn">Show all steps</button></div>':
+   '<div class="prose">'+note.focus+'</div>')+'</section>'
+}
+function examEntry(){
+ return '<section class="exam-entry"><div><div class="minilabel">Photos 42–47</div><h2>Slutsky’s theorem</h2>'+
+  '<p>Photo 42 marks this as a possible exam proof. Try all three cases from memory.</p></div><a href="#lesson/slutsky/proof" class="btn">'+I('PencilLine')+'Review the proof</a></section>'
 }
 
 // One continuous uniform draw, binned into eighths. The first 15 dyadic
@@ -21,7 +33,7 @@ const modeNames=['In probability','Almost surely','In Lʳ','In distribution']
 function modeExplorer(){
  return '<section class="lab mode-explorer" id="modes">'+
  '<div class="minilabel">'+I('Activity')+'Four modes of convergence</div><h2>Read down a column or across a row</h2>'+
- '<div class="prose">A program draws one uniform number between 0 and 1 and reuses it at every step. The target output is 0. A moving window flags an error (1) if the number is inside. Start at the left edge and scan the whole interval, then its two halves, then four quarters, then eight eighths.</div>'+
+ '<div class="prose">Draw one uniform number between 0 and 1 and reuse it at every step. The target output is 0. A moving window flags an error (1) if the number is inside. Start at the left edge and scan the whole interval, then its two halves, then four quarters, then eight eighths.</div>'+
  '<div class="scan-chart" aria-hidden="true"></div><div class="scan-caption"><span>Each row covers ⅛ of the inputs</span><span>Time →</span></div>'+
  '<label class="slider-label"><span class="between">Time step <output for="scan-time"></output></span><input type="range" min="1" max="15" value="5" aria-label="Time step" id="scan-time"></label>'+
  '<label class="slider-label"><span class="between">Input group <output for="scan-row"></output></span><input type="range" min="1" max="8" value="4" aria-label="Input group" id="scan-row"></label>'+
@@ -59,63 +71,4 @@ function mountModes(){
  buttons.forEach((b,j)=>b.onclick=()=>{mode=j;update()})
  time.oninput=row.oninput=update
  update()
-}
-
-const examTopics=['Definitions and applications','Combining limits','Bounds and dependence','Almost sure convergence','A heavy-tailed distribution']
-const partName=q=>'Q'+q.code[0]+'('+q.code[1]+')'
-const examLink=q=>'#exam/'+q.code
-const solvedPart=q=>state.exam2018?.[q.code]===true
-function relatedParts(id){
- const matches=paper.filter(q=>q.lessons.includes(id))
- return matches.length?'<div class="paper-links"><span>2018 practice</span>'+matches.map(q=>
-  '<a class="lesson-ref-link" href="'+examLink(q)+'" title="'+q.title+'">'+partName(q)+'</a>').join('')+'</div>':''
-}
-function examEntry(){
- const done=paper.filter(solvedPart).length
- return '<section class="exam-entry"><div><div class="minilabel">SS 9657 · 2018 final</div><h2>Past paper practice</h2>'+
-  '<p>17 parts with hints and worked answers · '+done+' marked solved</p></div><a href="#exam" class="btn">'+I('BookOpen')+'Open practice set</a></section>'
-}
-function examReview(code){
- const pos=paper.findIndex(q=>q.code===code)
- if(pos<0){
-  const done=paper.filter(solvedPart).length,next=paper.find(q=>!solvedPart(q))
-  main.innerHTML='<div class="frame exam-index"><a class="textbtn" href="#practice">← All practice</a>'+
-   inside('2018 final practice','These 17 exercises follow the topics and marks of the 2018 SS 9657 paper. The prompts are adapted. These worked answers are unofficial study notes. One past paper cannot predict the next exam.','5 questions · 100 marks · 3 hours')+
-   '<div class="between exam-count"><div><strong>'+done+' of '+paper.length+' parts marked solved</strong><p>Try each part on paper before opening the hint.</p></div><a class="btn primary" href="'+examLink(next||paper[0])+'">'+(next?(done?'Continue':'Start practice'):'Review again')+'</a></div>'+
-   examTopics.map((topic,j)=>{
-    const parts=paper.filter(q=>Number(q.code[0])===j+1)
-    return '<section class="paper-group"><div class="between"><h2>'+topic+'</h2><span>'+parts.reduce((n,q)=>n+q.marks,0)+' marks</span></div>'+
-     parts.map(q=>'<a class="paper-row" href="'+examLink(q)+'"><strong>'+partName(q)+'</strong><span>'+q.title+'</span><span>'+(solvedPart(q)?'<span class="solved" aria-label="Solved">'+I('CircleCheck')+' Solved</span>':'')+q.marks+' marks</span></a>').join('')+'</section>'
-   }).join('')+'<p class="footnote">Your self-assessment stays in this browser, separate from quiz scores and the daily checklist.</p></div>'
-  return
- }
- const q=paper[pos], prev=paper[pos-1],next=paper[pos+1]
- const links=q.lessons.map(id=>{
-  const i=lessons.findIndex(l=>l.id===id)
-  return '<a class="lesson-ref-link" href="'+linkTo(i)+'">'+nLabel(i)+' · '+lessons[i].short+'</a>'
- }).join('')
- main.innerHTML='<section class="frame test exam-question"><div class="between"><a class="textbtn" href="#exam">← 2018 final practice</a><span class="tracker">Part '+(pos+1)+' of '+paper.length+'</span></div>'+
-  '<h1>'+q.title+'</h1><article class="problem"><div class="between ref-row"><div class="minilabel">'+partName(q)+' · '+q.marks+' marks</div>'+definitionButton('')+'</div>'+
-  '<div class="prose paper-prompt">'+q.prompt+'</div>'+
-  '<details><summary>Hint '+I('ChevronDown')+'</summary><div class="prose">'+q.hint+'</div></details>'+
-  '<details><summary>Worked answer '+I('ChevronDown')+'</summary><div class="prose read-rule"><strong>Key idea</strong> '+q.method+'</div>'+
-  '<ol class="steps">'+proofHTML(q.steps)+'</ol><div class="prose answer-check"><strong>Check your work</strong> '+q.check+'</div></details>'+
-  '<div class="paper-links"><span>Review</span>'+links+
-  (['1c','1d'].includes(code)?'<a class="lesson-ref-link" href="#lesson/probability-law/modes">Explore the grid</a>':'')+'</div>'+
-  '<button type="button" class="btn slim" id="exam-done"></button></article>'+
-  '<div class="between exam-controls"><a class="btn" href="'+(prev?examLink(prev):'#exam')+'">'+(prev?'← '+partName(prev):'All parts')+'</a>'+
-  '<a class="btn primary" href="'+(next?examLink(next):'#exam')+'">'+(next?'Next · '+partName(next):'View progress')+'</a></div></section>'
- const mark=$('#exam-done')
- function update(){
-  mark.setAttribute('aria-pressed',solvedPart(q))
-  mark.innerHTML=solvedPart(q)?I('CircleCheck')+'Solved':I('Check')+'Mark as solved'
- }
- mark.onclick=()=>{
-  state.exam2018??={}
-  if(solvedPart(q))delete state.exam2018[q.code]
-  else state.exam2018[q.code]=true
-  storeState();update()
- }
- update()
- $$('.exam-question details').forEach(d=>d.ontoggle=()=>{if(d.open)fitMath(d)})
 }
