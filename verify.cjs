@@ -2,7 +2,7 @@ const fs=require('node:fs'), assert=require('node:assert/strict')
 const read=f=>fs.readFileSync('dist/'+f,'utf8')
 const data=read('content.js'),app=read('app.js'),definitions=read('definitions.js'),plan=read('plan.js')
 const api=Function(data+'\n'+read('plots.js')+'\n'+read('labs.js')+'\n'+definitions+
- '\nreturn {lessons,notes,checks,recalls,corrections,units,controls,labs,labControls,rng,Phi,binomialLaw,largestGap,terms,guides,searchText,searchDefinitions,outcomeTable}')()
+ '\nreturn {lessons,notes,checks,recalls,corrections,units,controls,labs,labControls,rng,Phi,binomialLaw,largestGap,terms,guides,searchText,searchDefinitions,outcomeTable,cfCoordinates,cfDiagram,cfExplanation}')()
 const {terms,guides,searchText,searchDefinitions,outcomeTable}=api
 const {lessons,notes,checks,recalls,corrections,units,labs,controls,labControls,rng,Phi,binomialLaw,largestGap}=api
 const ids=lessons.map(l=>l.id)
@@ -40,12 +40,27 @@ assert.equal(notes.length,lessons.length)
 assert.equal(checks.length,lessons.length)
 assert.equal(checks.flat().length,63)
 assert.equal(recalls.length,23)
+function checkContext(intro,name){
+ for(const label of ['goal','why','idea','connections'])assert.ok(intro[label]?.length>30,name+' '+label)
+ assert.match(intro.connections,/class="lesson-ref-link"/,name)
+}
+assert.doesNotMatch(data,/\{\{[a-z-]+\}\}/)
+const links=[...JSON.stringify([notes,recalls]).replaceAll('\\','').matchAll(/href="#lesson\/([^"]+)">Lesson (\d+)<\/a>/g)]
+assert.ok(links.length>=notes.length)
+for(const [,slug,num] of links)assert.equal(ids[Number(num)-1],slug)
+assert.equal(notes[1].momentRows.length,4)
+assert.match(notes[1].warmup[1],/Bernoulli/)
+assert.equal(new Set(notes.map(note=>note.context.goal)).size,notes.length)
+assert.match(app,/proofIntro\(note\.context,note\.warmup\).*<ol class="steps"/)
+assert.match(app,/Worked solution .*<\/summary>.*proofIntro\(context\|\|notes\[i\].context\)/)
+assert.equal(recalls.filter(row=>row[6]).length,3)
 assert.equal(corrections.length,22)
 assert.ok(data.startsWith(fs.readFileSync('topics.js','utf8')))
 assert.doesNotMatch(data,/\$|<merror|<script|\.heic/i)
 const coverage=new Set()
 for(const [i,l] of lessons.entries()){
  const n=notes[i]
+ checkContext(n.context,l.id)
  if(i>=6)assert.equal(n.key,l.id)
  for(const field of ['intro','concept','rule','lab','prompt','proof','trap'])assert.ok(n[field],l.id+' '+field)
  for(const part of [...n.steps,...n.more])assert.ok(part.length===2&&part.every(Boolean),l.id)
@@ -63,8 +78,9 @@ for(const [i,l] of lessons.entries()){
  }
 }
 assert.equal(coverage.size,61)
-for(const [i,title,q,hint,answer,term] of recalls){
+for(const [i,title,q,hint,answer,term,context] of recalls){
  assert.ok(lessons[i]&&title&&q&&hint&&(answer||notes[i].steps.length))
+ checkContext(answer?context:notes[i].context,title)
  if(term)assert.ok(terms[term],title)
 }
 for(const [pages,id,type,title,body] of corrections)assert.ok(pages&&ids.includes(id)&&type&&title&&body)
@@ -116,6 +132,20 @@ for(const name of ['SS9657_Convergence_01.pdf','SS9657_Convergence_02.pdf']){
 }
 assert.ok(!fs.readdirSync('dist',{recursive:true}).some(s=>/\.heic$|convergence notes/i.test(s)))
 const close=(got,want)=>assert.ok(Math.abs(got-want)<1e-11,got+' vs '+want)
+const cf=notes[0].cf
+assert.equal(cf.facts.length,3)
+assert.deepEqual(cf.turns.map(([turn])=>turn),[0,1,-1,2])
+assert.match(api.cfExplanation(cf,true),/cf-angles/)
+assert.match(api.cfExplanation(cf,false),/#lesson\/characteristic-functions\/three-rules/)
+for(const [turn,label,explanation] of cf.turns){
+ const {x,y,a,b}=api.cfCoordinates(turn),mirror=api.cfCoordinates(-turn)
+ close(x,Math.cos(turn*Math.PI/2));close(y,Math.sin(turn*Math.PI/2))
+ close(a,(1+x)/2);close(b,y/2)
+ close(mirror.a,a);close(mirror.b,-b)
+ close(Math.hypot(a,b),[1,Math.SQRT1_2,0][Math.abs(turn)])
+ assert.ok(label&&explanation.includes('<math'))
+ assert.doesNotMatch(api.cfDiagram(turn),/undefined|NaN|Infinity/)
+}
 for(const [z,p] of [[0,.5],[1,.841344746068543],[2,.977249868051821],[4,.999968328758167]]){
  close(Phi(z),p);close(Phi(-z),1-p)
 }
@@ -154,3 +184,4 @@ for(const [id,lab] of Object.entries(labs)){
 }
 console.log('Verified 61 photos, 21 lessons, 63 questions, 23 proof prompts, 22 note checks, assets and '+draws+' chart cases.')
 console.log('Verified '+references.size+' definitions and '+Object.values(guides).flatMap(g=>g.symbols).length+' lesson notation entries.')
+console.log('Verified all guided and practice proof introductions and '+links.length+' lesson links.')

@@ -31,6 +31,7 @@ The local site has 21 lessons with interactive examples, guided proofs and exam 
 | --- | --- |
 | `topics.js` | Lesson IDs, order, titles, source page references, estimated minutes and chart colors |
 | `content.py` | Authoring source for explanations, equations, guided proofs, checks and written prompts |
+| `proof_contexts.py` | Goals, motivations, strategies and links for all guided proofs and separate practice solutions |
 | `continuation.py` | CLT supplement and lessons 7–21. Each block separates fields with a line of three dashes |
 | `definitions.py` | Searchable terms, aliases and the meaning of symbols in each lesson |
 | `dist/definitions.js` | Lesson symbol keys, definition lookup and the Bernoulli outcome table |
@@ -52,6 +53,7 @@ Introduce each new variable or distribution in the text where it first appears. 
 
 1. Read the new notes carefully. Map sections to their source pages, identify missing assumptions, and distinguish extra teaching examples from lecture content. Preserve correct theorem conditions and notation.
 2. Append stable IDs in `topics.js`. Follow the `lesson()` format in `continuation.py`. Each check stores the correct answer first and the browser shuffles choices. The final field supplies a written prompt and hint. The guided proof is reused as the solution.
+   Add the proof introduction under the same ID in `proof_contexts.py`. Use `{{lesson-id}}` for a numbered link. Give any separate practice solution its own introduction as the seventh prompt field. To open the guided proof directly, use `#lesson/<id>/proof`.
 3. Add an illustration, a meaningful interactive experiment, controls and accessible results. Add a lab and a thumbnail to `dist/labs.js` using the same lesson ID. Keep the first six experiments in `dist/plots.js`.
 4. Update formula selections, photo ranges, and the coverage assertions in `verify.cjs`. Keep the two PDF ranges clearly labelled. Bump asset versions in `dist/index.html` to refresh cached previews.
 5. Preserve hash links and local storage keys `limitlab-v1` and `limitlab-tone`. Do not reset a learner’s progress. Keep uploaded note photos outside the published directory, and exclude unrelated personal details.

@@ -124,13 +124,17 @@ guide('characteristic-functions', 'variable law bernoulli complex mean cf modulu
 $X,x,p$ :: $X$ is the random observation and $x$ one possible value. In this lab $p$ is the chance of a 1. The chance of a 0 is $1-p$.
 $i,t,e^{itx}$ :: $i^2=-1$. Choose an angle per unit $t$ in radians. A value $x$ rotates the point 1 by $tx$. The real and imaginary axes give its horizontal and vertical coordinates.
 $\varphi_X(t),\mathbb E$ :: Read “phi of X at t.” The expectation averages those points with the probabilities of their inputs. The average can be inside the circle.
+$z,|z|,\bar z$ :: Write a complex point as $z=a+ib$ with horizontal coordinate $a$ and vertical coordinate $b$. The bars give a distance, $|z|=\sqrt{a^2+b^2}$. The overbar gives a reflected point, $\bar z=a-ib$. For example, $|3+4i|=5$ and $\overline{3+4i}=3-4i$.
 $a,b,c,Y$ :: In the rules for sums, $a$ is a fixed shift, $b$ a multiplier, $c$ a fixed value and $Y$ another random variable.
 $F_X,\mu,\sigma^2$ :: $F_X(x)$ counts probability up to $x$. The normal example has mean $\mu$ and variance $\sigma^2$. “a.s.” means with probability one.
 $t_j,z_j,\bar z_j$ :: Bochner’s test picks a finite list of frequencies and complex weights. A bar on a complex number reverses the sign of its imaginary part. $j,k$ run over pairs of list positions.
 $h,\sup_t$ :: The proof changes frequency from $t$ to $t+h$. The supremum measures the worst change over every starting $t$.
 """)
-guide('moments', 'moment cf derivative sign complex modulus mean variance order power dct', r"""
+guide('moments', 'moment cf derivative sign complex modulus mean variance order power dct bernoulli iid sample levy wlln clt', r"""
 $X,\mu,\sigma^2$ :: $X$ is a draw, $\mu$ its mean and $\sigma^2$ its variance. $\mathbb E[X^2]$ averages the squares before centering.
+$p,i,t$ :: The coin gives a 1 with probability $p$ and a 0 otherwise. The imaginary unit satisfies $i^2=-1$. The real frequency $t$ determines the angle $tx$ for a draw of size $x$.
+$Q_h,r(u)$ :: $Q_h$ is the change in the CF divided by the change $h$ in frequency. The error of the linear approximation at $u$ is $r(u)=\varphi_X(u)-1-i\mu u$.
+$\bar X_n$ :: The sample mean adds $n$ independent draws from the same distribution and divides their sum by $n$. The frequency in each factor of its CF is $t/n$.
 $k,j,j!$ :: $k$ is the highest derivative order being used. $j$ runs from 0 to $k$ in the expansion. The factorial $j!$ is the product from 1 through $j$, with $0!=1$.
 $\varphi_X^{(k)}(t)$ :: The kth derivative of the characteristic function with respect to frequency $t$. Each differentiation of the exponential brings down one factor $iX$.
 $n,u,h$ :: $n$ is the number of independent terms in a sum. The lab uses the smaller frequency $u=t/\sqrt n$. The proof uses $h$ for a small change in frequency.

@@ -259,3 +259,48 @@ function experiment(i){
  }
  drawPage=display
 }
+
+function cfExplanation(cf,interactive){
+ const title=interactive?'<h2>'+cf.title+'</h2>':'<h3>'+cf.title+'</h3>'
+ const facts=cf.facts.map(([heading,body],i)=>
+  '<li class="step"><span class="num" aria-hidden="true">'+(i+1)+'</span><div><h4>'+heading+'</h4><div class="prose">'+body+'</div></div></li>'
+ ).join('')
+ const example=interactive?
+  '<figure class="cf-example"><figcaption><h3>Watch the midpoint move</h3><div class="prose">'+cf.example+'</div></figcaption>'+
+  '<div class="cf-angles" role="group" aria-label="Choose a frequency">'+cf.turns.map(([,label])=>'<button type="button">t = '+label+'</button>').join('')+'</div>'+
+  '<div class="cf-result" aria-live="polite" aria-atomic="true"></div></figure>':
+  '<a href="#lesson/characteristic-functions/three-rules" class="textbtn">Explore the midpoint on the circle</a>'
+ return '<section class="concept cf-rules" id="three-rules">'+title+'<div class="prose">'+cf.intro+'</div><ol>'+facts+'</ol>'+example+'</section>'
+}
+
+// Quarter turns give exact axis points, including exact cancellation at pi.
+function cfCoordinates(turn){
+ const [x,y]=[[1,0],[0,1],[-1,0],[0,-1]][(turn+4)%4]
+ return {x,y,a:(1+x)/2,b:y/2}
+}
+function cfDiagram(turn){
+ const {x,y,a,b}=cfCoordinates(turn)
+ const X=u=>137+92*u,Y=v=>126-92*v
+ const point=(x,y,r,cls)=>'<circle class="'+cls+'" cx="'+X(x)+'" cy="'+Y(y)+'" r="'+r+'"/>'
+ const segment=(x1,y1,x2,y2,cls)=>'<line class="'+cls+'" x1="'+X(x1)+'" y1="'+Y(y1)+'" x2="'+X(x2)+'" y2="'+Y(y2)+'"/>'
+ const tag=(x,y,text,cls='')=>'<text x="'+x+'" y="'+y+'" class="'+cls+'">'+text+'</text>'
+ const mirror=b?segment(a,b,a,-b,'cf-axis cf-mirror')+point(a,-b,5,'cf-ghost')+
+    tag(X(a)+60,Y(-b)+5,'φ(−t)','cf-opposite'):''
+ return '<svg viewBox="0 0 274 252" aria-hidden="true" class="cf-circle">'+
+  point(0,0,92,'cf-rim')+segment(-1.13,0,1.13,0,'cf-axis')+segment(0,-1.12,0,1.12,'cf-axis')+
+  tag(137,17,'i')+tag(137,245,'−i')+tag(21,131,'−1')+tag(253,131,'1')+tag(124,145,'0')+
+  segment(1,0,x,y,'cf-chord')+mirror+segment(0,0,a,b,'cf-radius')+
+  point(1,0,6,'cf-outcome')+(x!==1?point(x,y,6,'cf-outcome'):'')+
+  point(a,b,5.5,'cf-mean')+tag(X(a)+(b?59:0),Y(b)+(b?5:-15),'φ(t)','cf-current')+'</svg>'
+}
+function mountCFExample(cf){
+ const result=$('.cf-result'),buttons=$$('.cf-angles button')
+ function show(index){
+  const [turn,,explanation]=cf.turns[index]
+  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
+  result.innerHTML=cfDiagram(turn)+'<div class="prose">'+explanation+'</div>'
+  fitMath(result)
+ }
+ buttons.forEach((button,index)=>button.onclick=()=>show(index))
+ show(cf.turns.findIndex(([turn])=>turn===1))
+}
