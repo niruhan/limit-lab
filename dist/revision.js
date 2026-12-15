@@ -33,13 +33,14 @@ const modeNames=['In probability','Almost surely','In Lᵣ','In distribution']
 function modeExplorer(){
  return '<section class="lab mode-explorer" id="modes">'+
  '<div class="minilabel">'+I('Activity')+'Four modes of convergence</div><h2>Read down a column or across a row</h2>'+
- '<div class="prose">Draw one uniform number between 0 and 1 and reuse it at every step. The target output is 0. A moving window flags an error (1) if the number is inside. Start at the left edge and scan the whole interval, then its two halves, then four quarters, then eight eighths.</div>'+
+ '<div class="prose">Can errors become rare at each time but still happen forever? Draw one uniform number in [0, 1) and reuse it. A moving interval gives 1 when it contains your number and 0 otherwise. Each column is one time step. Each row follows one group of inputs.</div>'+
+ '<div class="lab-try prose"><strong>Try this</strong> Keep group 4 selected. Compare steps 5 and 11 in the probability view, then choose Almost surely. The highlight switches from a column to a row.</div>'+
  '<div class="scan-chart" aria-hidden="true"></div><div class="scan-caption"><span>Each row covers ⅛ of the inputs</span><span>Time →</span></div>'+
  '<label class="slider-label"><span class="between">Time step <output for="scan-time"></output></span><input type="range" min="1" max="15" value="5" aria-label="Time step" id="scan-time"></label>'+
  '<label class="slider-label"><span class="between">Input group <output for="scan-row"></output></span><input type="range" min="1" max="8" value="4" aria-label="Input group" id="scan-row"></label>'+
  '<div class="topics" role="group" aria-label="Choose a convergence test">'+modeNames.map((name,i)=>'<button type="button" aria-pressed="'+(i===0)+'">'+name+'</button>').join('')+'</div>'+
  '<div class="scan-reading prose" aria-live="polite"></div>'+
- '<p class="footnote">Rows run from low to high inputs. The grid shows the first 15 steps exactly. Each row represents an interval of possible inputs. Later scans split those intervals further. Every fixed input still gets flagged once per scan.</p></section>'
+ '<div class="lab-lesson"><h3>'+I('Lightbulb')+'Why the answers differ</h3><div class="prose">The first scan covers the whole interval in one step. The next scans visit the two halves, then the four quarters, then the eight eighths. Each new scan halves the fraction of ones in a column. Each fixed input still sees a 1 once per scan. That is why convergence in probability can hold while almost sure convergence fails. <a class="lesson-ref-link" href="#lesson/almost-sure/experiment">Follow one input in Lesson 12</a>.</div></div></section>'
 }
 function mountModes(){
  const time=$('#scan-time'), row=$('#scan-row'), buttons=$$('#modes .topics button')

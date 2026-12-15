@@ -134,7 +134,32 @@ math[display=inline]{display:inline math;max-width:none;vertical-align:baseline}
 .lab .prose{font-size:1rem;line-height:1.67}.legend{display:flex;align-items:center;gap:18px;justify-content:center;color:var(--soft);font-size:.89rem;flex-wrap:wrap;margin:23px 0 9px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend span:before{content:"";width:15px;border-top:3px solid var(--tone);border-radius:9px}.legend span:nth-child(2):before{border-top:2px dashed var(--secondary,var(--warning))}
-#labchart{width:100%;height:265px;display:block}
+.plot-area canvas{width:100%;height:265px;display:block;min-width:0}
+.plot-area.paired{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.paired canvas{height:220px}
+.lab-try{margin-top:14px}
+.lab-try strong{color:var(--tone);margin-right:5px}
+.comparisons{display:flex;gap:7px 9px;flex-wrap:wrap;margin:5px 0 18px}
+.comparisons button{border:1px solid var(--line2);border-radius:8px;min-height:37px;padding:6px 13px;font-size:.92rem;color:var(--soft);font-variant-numeric:tabular-nums}
+.comparisons button:hover,.comparisons button[aria-pressed=true]{border-color:var(--tone);color:var(--tone);background:color-mix(in srgb,var(--tone) 8%,var(--panel))}
+.lab-lesson{border-left:3px solid var(--tone);padding-left:17px;margin:19px 0 0}
+.lab-lesson h3{font-size:1.05rem;display:flex;align-items:center;gap:7px;color:var(--tone);margin-bottom:7px;letter-spacing:-.01em}
+.lab-lesson .eq{margin:11px 0}
+.lab-lesson .prose p{margin:0 0 11px}
+.lab-lesson .eq math{font-size:1.12em}
+.paired-readout{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.paired-readout b{display:block}
+.distance{height:8px;border-radius:4px;background:var(--line2);position:relative;margin-top:18px}
+.distance i{display:block;background:var(--tone);height:100%;border-radius:inherit}
+.distance:after{content:"";position:absolute;left:66.6667%;top:-5px;height:18px;border-left:3px solid var(--secondary)}
+.distance-key{display:flex;justify-content:space-between;gap:6px;margin-top:7px;color:var(--tone);font-size:.91rem}
+.distance-key span+span{color:var(--secondary)}
+@media(max-width:1070px) and (min-width:901px),(max-width:680px){
+ .plot-area.paired,.paired-readout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .plot-area.paired canvas{height:190px}
+ .comparisons button{font-size:.89rem;padding:5px 10px;min-height:40px}
+ .lab-lesson{padding-left:12px}
+}
 .controls{display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:34px;margin:22px 0 11px}
 .slider-label{font-size:.95rem;color:var(--soft);display:block}
 .slider-label output{color:var(--tone);font-weight:bold;font-variant-numeric:tabular-nums}.variable{--range:var(--tone)!important}

@@ -15,10 +15,11 @@ $$\phi_X(t)=\mathbb E[e^{itX}].$$
 For an observed value $x$, [[complex|Euler’s identity]] gives $e^{itx}=\cos(tx)+i\sin(tx)$. Plot the cosine horizontally and the sine vertically. The angle is $tx$ in radians. Every point has distance 1 from the origin, so the average exists even if $X$ has no finite mean. At $t=0$ every point is 1, so $\phi_X(0)=1$.""",
     lab=r"""Why are there two points?""",
     prompt=r"""Read $X\sim\mathrm{Bernoulli}(p)$ as “$X$ is one [[bernoulli|Bernoulli trial]] with success probability $p$.” A success gives $X=1$ with probability $p$. A failure gives $X=0$ with probability $1-p$. Substitute each value into $e^{itX}$ to see where it lands.""",
+    tryIt=r"""At $t=\pi$ the points are opposite. Set $p=1/2$, then change just $p$. Watch where the weighted average lands.""",
+    takeaway=r"""The average lies on the segment between the two points, so its distance from zero is at most 1. This is the bound $|\phi_X(t)|\le1$. Equal weights on opposite points give zero. At $t=0$ the points coincide at 1 for every $p$.""",
     outcomes=[('$X=0$', '$1-p$', '$e^{it\\cdot 0}=e^0=1$'), ('$X=1$', '$p$', '$e^{it\\cdot 1}=e^{it}$')],
     combine=r"""The first point stays at 1. The second rotates as $t$ changes. When $t$ is a multiple of $2\pi$, the two points coincide. For $p=0$ or $p=1$, only one row has positive probability. Multiply each point by its probability, then add.
-$$\phi_X(t)=(1-p)\cdot1+p\,e^{it}.$$
-Try $t=\pi$. The second point becomes $-1$. What value of $p$ makes the two contributions cancel?""",
+$$\phi_X(t)=(1-p)\cdot1+p\,e^{it}.$$""",
     more=[
         ('The rules for sums', r"""We need the characteristic function of a whole average in {{weak-law}}. First see what happens to a single draw when we shift, scale or add it to an independent draw. Adding a fixed number $a$ rotates the average by angle $at$. Multiplying $X$ by a fixed number $b$ replaces $t$ by $bt$. For a second variable $Y$, [[iid|independence]] lets us multiply the two characteristic functions.
 $$\phi_{a+bX}(t)=e^{iat}\phi_X(bt)$$
@@ -59,8 +60,10 @@ At zero the exponential becomes 1. The table assumes the corresponding absolute 
         ("$\\phi_X''(0)=-\\mathbb E[X^2]$", r"""Negative of the raw second moment"""),
         ('$\\phi_X^{(k)}(0)=i^k\\mathbb E[X^k]$', r"""The $k$th raw moment times $i^k$"""),
     ],
-    lab=r"""See the quadratic term near zero""",
-    prompt=r"""A standard normal variable $X$ has mean zero and variance one. Its characteristic function is $\phi_X(u)=e^{-u^2/2}$. Compare this value with $1-u^2/2$ at $u=t/\sqrt n$, the frequency used in the CLT proof. Increase $n$ while keeping $t$ fixed.""",
+    lab=r"""Why does the quadratic approximation work?""",
+    prompt=r"""For $X\sim N(0,1)$ the solid curve is $\phi_X(u)=e^{-u^2/2}$. The dashed curve keeps just $1-u^2/2$ from the Taylor expansion. The dots compare the two heights at $u=t/\sqrt n$.""",
+    tryIt=r"""Keep $t=3$ and change $n$ from 4 to 100. The dots move toward $u=0$. What happens to their vertical separation?""",
+    takeaway=r"""Near zero the gap is $o(u^2)$. For fixed $t$ and $u=t/\sqrt n$, that error is $o(1/n)$. This is why the quadratic term survives in the CLT proof in {{clt}} while the remainder vanishes after taking the $n$th power.""",
     more=[
         ('Two Taylor expansions', r"""If $\mathbb E|X|^k<\infty$, the expansion about zero is
 $$\phi_X(u)=\sum_{j=0}^k\frac{(iu)^j}{j!}\mathbb E[X^j]+o(u^k).$$
@@ -93,8 +96,14 @@ $$X_n\xrightarrow{D}X\iff F_{X_n}(x)\to F_X(x)\quad\text{for every }x\in C_X.$$
 The continuity theorem gives another way to check this using characteristic functions.
 $$X_n\xrightarrow{D}X\iff \phi_{X_n}(t)\to\phi_X(t)\quad\text{for every }t\in\mathbb R.$$
 If you only know that $\phi_{X_n}(t)\to\phi(t)$ for every $t$, check that $\phi$ is continuous at zero. Then there is a random variable $X$ with characteristic function $\phi$ and $X_n\xrightarrow{D}X$.""",
-    lab=r"""Recognize the constant limit""",
-    prompt=r"""For independent standard normal observations, the sample mean has mean zero and variance $1/n$. Compare its characteristic function $e^{-t^2/(2n)}$ with $1$, the characteristic function of the constant zero. Watch what happens at the fixed frequency $t=1$.""",
+    lab=r"""Why does a curve approaching 1 mean a limit of 0?""",
+    prompt=r"""Average $n$ independent $N(0,1)$ draws. Their mean $\bar X_n$ has distribution $N(0,1/n)$. Both graphs describe this same random variable. The first shows $\phi_{\bar X_n}(t)=e^{-t^2/(2n)}$ at each frequency $t$. The second shows $\mathbb P(\bar X_n\le x)$ at each cutoff $x$. The dashed curves describe a variable that always equals zero.""",
+    tryIt=r"""Leave $t=1$ fixed. Compare $n=1$ and $n=93$. The dot rises toward 1 while the probabilities change more sharply around $x=0$. Choose another $t$ and repeat.""",
+    takeaway=r"""<p>Recall the circle in {{characteristic-functions}}. For fixed $t$, as the means cluster near zero, the angles $t\bar X_n$ get small. Most arrows point close to 1, so their average approaches 1.</p>
+
+The continuity theorem lets us reason back from the curve to the distribution. For every fixed real $t$, the exponent $-t^2/(2n)$ tends to zero. The limit $e^0=1$ is continuous at $t=0$. It is the characteristic function of the constant zero because $e^{it\cdot0}=1$ for every $t$.
+$$\phi_{\bar X_n}(t)\to1=\phi_0(t)\quad\Longrightarrow\quad\bar X_n\xrightarrow{D}0.$$
+One dot illustrates a single frequency. The formula establishes the limit for every fixed $t$. In {{weak-law}} the same argument identifies the constant $\mu$.""",
     more=[
         ('Why the forward direction works', r"""If $X_n\xrightarrow{D}X$, why must $\phi_{X_n}(t)\to\phi_X(t)$ for every fixed $t$? Recall the circle averages in {{characteristic-functions}}. Check the two coordinates separately. Convergence in distribution gives convergence of expectations against bounded continuous test functions. Apply this to $\cos(tx)$ and $\sin(tx)$ and combine their limits. There is no requirement that the $X_n$ be independent."""),
     ],
@@ -117,7 +126,9 @@ lesson('weak-law',
 $$\bar X_n=\frac1n\sum_{j=1}^n X_j\xrightarrow{P}\mu.$$
 This means $\mathbb P(|\bar X_n-\mu|>\varepsilon)\to0$ for every fixed $\varepsilon>0$.""",
     lab=r"""How often does the mean miss?""",
-    prompt=r"""Code a fair toss as a [[bernoulli|Bernoulli]] draw with $p=1/2$. Heads gives 1 and tails gives 0, so the sum counts heads and the mean is their fraction. For heads, tails, heads, the running means are $1,1/2,2/3$. The lines show five runs from 500 independent experiments. The shaded band is the interval within $\varepsilon$ of 0.5. Increase $n$ and check how many of all 500 final means fall outside.""",
+    prompt=r"""For a fair toss, record heads as 1 and tails as 0. The running mean is the fraction of heads. Five lines show five of 500 simulated runs. The shaded band contains means within $\varepsilon$ of the true mean $1/2$.""",
+    tryIt=r"""Keep $\varepsilon=0.1$. Compare 20 and 500 tosses. The count below the graph uses all 500 runs. Only the endpoint at the selected $n$ matters, even if a line left the band earlier.""",
+    takeaway=r"""The fraction outside estimates $\mathbb P(|\bar X_n-1/2|>\varepsilon)$. The weak law says this probability tends to zero for each fixed $\varepsilon>0$. It can fluctuate at finite $n$. Following one entire path asks a different question, studied in {{almost-sure}}.""",
     more=[
         ('Why inspect the characteristic function near zero?', r"""The continuity theorem tests each fixed $t$, but the argument of each factor is $t/n$. As $n$ grows, that argument approaches zero for any fixed frequency. The linear Taylor expansion is enough because there are $n$ factors."""),
         ('Constant limits are special', r"""{{levy}} gives convergence in distribution. To finish the weak law we need a small probability of being far from the mean. A constant target lets us bridge the gap that appears in {{probability-law}}. If $X_n\xrightarrow{D}c$ for a constant $c$, evaluate the distribution functions at $c-\varepsilon$ and $c+\varepsilon$. Both are continuity points of the limiting distribution function.
@@ -154,8 +165,10 @@ lesson('sample-variance',
 $$S_n^2=\hat\sigma_n^2=\frac1n\sum_{j=1}^n(X_j-\bar X_n)^2$$
 $$=\frac1n\sum_{j=1}^n(X_j-\mu)^2-(\bar X_n-\mu)^2.$$
 The first term is an average of i.i.d. variables. The second is the cost of estimating the center.""",
-    lab=r"""Change the center of the residuals""",
-    prompt=r"""For data 1 and 3 with population mean 0, the observed mean is 2. The average squared distance to 0 is $(1+9)/2=5$. Around 2 it is $(1+1)/2=1$. The drop is $2^2=4$. Now switch centers on a simulated [[normal|standard normal]] sample, whose population mean is 0 and variance is 1.""",
+    lab=r"""What changes when we estimate the center?""",
+    prompt=r"""The dots are a [[normal|standard normal]] sample with true mean $\mu=0$. Each vertical segment measures the distance from a draw to the dashed center. Square these lengths and average to get the value below.""",
+    tryIt=r"""Switch between the two centers on the same data. For a tiny example, the values 1 and 3 give average squared distances 5 about 0 and 1 about their mean 2.""",
+    takeaway=r"""Using $\bar X_n$ reduces the average squared distance by exactly $(\bar X_n-\mu)^2$. In the example the drop is $2^2=4$. The weak law makes that correction vanish in probability, which explains the subtraction in the proof of variance consistency.""",
     more=[
         ('A useful estimator pattern', r"""Can we reuse {{weak-law}} for an estimator that is only approximately an average? Separate out a vanishing error, as in {{slutsky}}. Suppose $\hat\theta_n=n^{-1}\sum_{j=1}^n g(X_j)+R_n$ for a fixed measurable $g$. If $\mathbb E|g(X_1)|<\infty$, $\mathbb E g(X_1)=\theta$ and $R_n\xrightarrow{P}0$, then $\hat\theta_n\xrightarrow{P}\theta$. The remainder can depend on the data."""),
         ('Connect to the influence function notation', r"""The [[influence|influence function]] measures one observation’s contribution to the centered error. For variance, the centered form uses $\mathrm{IF}(x)=(x-\mu)^2-\sigma^2$. Then
@@ -186,8 +199,10 @@ $$Y_n=\frac{\sum_{j=1}^n(X_j-\mu)}{\sqrt n}=\sqrt n(\bar X_n-\mu).$$
 $$Y_n\xrightarrow{D}N(0,\sigma^2).$$
 Read the arrow as [[weak|convergence in distribution]]. The limiting normal distribution has mean zero and variance $\sigma^2$. Dividing $Y_n$ by $\sigma$ gives the standardized version used on photo 38.
 $$\frac{\sqrt n(\bar X_n-\mu)}{\sigma}\xrightarrow{D}N(0,1).$$""",
-    lab=r"""Compare the two CLT scales""",
-    prompt=r"""Use the fair signs from the notes. Each independent observation is $-1$ or $1$ with equal probability, so its mean is zero and its variance is one. Each of 4,000 runs gives a mean. Compare the mean with $\sqrt n$ times the mean. Each bar’s area is the fraction in that interval. The dashed normal curve is a reference for the limiting shape.""",
+    lab=r"""What does multiplying by the square root of n reveal?""",
+    prompt=r"""Each draw is equally likely to be $-1$ or $1$, so $\mu=0$ and $\sigma=1$. Each of 4,000 runs produces a sample mean. The area of a bar is the fraction of runs in that bin. The dashed curve shows the normal approximation.""",
+    tryIt=r"""In Sample means, compare $n=4$ and $n=64$. Then choose Standardized errors and repeat. Watch the horizontal spread within each view.""",
+    takeaway=r"""The weak law explains why $\bar X_n$ concentrates at 0. The CLT magnifies the error by $\sqrt n$, keeping its standard deviation at 1. The result $\sqrt n\,\bar X_n\xrightarrow{D}N(0,1)$ describes the limiting shape. Finite samples of signs still give discrete values.""",
     more=[
         ('Why a square root?', r"""By independence the variance of the centered sum is $n\sigma^2$. Dividing the sum by $\sqrt n$ divides this variance by $n$, so $\operatorname{Var}(Y_n)=\sigma^2$. Equivalently, the [[root|standard error]] of $\bar X_n$ is $\sigma/\sqrt n$. If $\sigma=0$, each observation equals $\mu$ almost surely, so $Y_n=0$ and standardization by $\sigma$ is impossible."""),
         ('Interpret the approximation', r"""For large $n$, the CLT suggests $\bar X_n$ is approximately $N(\mu,\sigma^2/n)$. For normal observations this is exact for each $n$. The third absolute moment enters the approximation bound in {{berry-esseen}}."""),
@@ -219,8 +234,10 @@ $$Y_n=\frac{\sum_{j=1}^n(X_j-\mu)}{n^{1/r}}=n^{1-1/r}(\bar X_n-\mu).$$
 $$Y_n\xrightarrow{D}0\quad\Longleftrightarrow\quad Y_n\xrightarrow{P}0.$$
 The two conclusions are equivalent because the limit is a constant.
 In [[op|little-o notation]], $\bar X_n-\mu=o_p(n^{1/r-1})$ says the error divided by this scale vanishes in probability. The endpoint $r=1$ gives the WLLN. At $r=2$ with finite positive variance, the CLT gives a nondegenerate limit instead.""",
-    lab=r"""Compare the fractional and CLT scales""",
-    prompt=r"""For the finite-variance comparison take standard deviation one. The standard deviation of the centered sum is $\sqrt n$. Dividing by $n^{1/r}$ gives a spread of $n^{1/2-1/r}$. Compare it to the spread at $r=2$. The result for $r<2$ itself only assumes a finite $r$th absolute moment.""",
+    lab=r"""Which divisor makes the fluctuations disappear?""",
+    prompt=r"""For this example each independent draw has variance 1. The centered sum has standard deviation $\sqrt n$. After division by $n^{1/r}$, its spread is $n^{1/2-1/r}$. The dashed line shows the CLT spread of 1. Each step right multiplies $n$ by ten.""",
+    tryIt=r"""Choose $r=1.5$ and move $n$ toward 1,000. Then switch to $r=2$. The curves now coincide.""",
+    takeaway=r"""When $r<2$, the divisor grows faster than $\sqrt n$, so the spread shrinks. At $r=2$ the CLT fluctuations remain. This picture uses finite variance to show the scales. The class proof only needs $\mathbb E|X_1|^r<\infty$ for the fractional rate.""",
     more=[
         ('The starting point on photo 12', r"""The notes use the centered expansion $\phi_{X_1-\mu}(v)=1+o(|v|^r)$ for $1\le r<2$ when $\mathbb E|X_1|^r<\infty$. At $r=1$, the mean-zero linear term vanishes in {{moments}}. The fractional expansion is stated in class."""),
     ],
@@ -245,8 +262,10 @@ lesson('stochastic-order',
     rule=r"""Let $X_n$ be a random quantity at size $n$. Choose a positive, nonrandom scale $a_n$ and take the ratio $Z_n=X_n/a_n$. Then $X_n=o_p(a_n)$ means $\mathbb P(|Z_n|>\varepsilon)\to0$ for every $\varepsilon>0$. $X_n=O_p(a_n)$ means $Z_n$ is [[tight|bounded in probability]]. This means that for every $\eta>0$ there exist $M<\infty$ and $N$ such that
 $$\mathbb P(|Z_n|>M)<\eta\quad(n\ge N).$$
 For deterministic sequences the [[op|orders in probability]] reduce to little-o and big-O. On photo 17 a Bernoulli variable is bounded by 1, and a [[binomial|binomial count]] in a fixed number of trials is bounded by that number. A fixed threshold tests vanishing. For $O_p(1)$ the cutoff can depend on the allowed tail probability.""",
-    lab=r"""Compare two error scales""",
-    prompt=r"""The sample mean under the CLT has errors of order $n^{-1/2}$. Compare this scale with the constant scale 1. The curve shows the sizes of the denominators $a_n$ in the definition. Decide what happens to the error after dividing it by each one.""",
+    lab=r"""What makes an error small relative to a scale?""",
+    prompt=r"""Imagine a sample mean with standard error $1/\sqrt n$. The curves show two choices of the divisor $a_n$ used to judge the error $\bar X_n-\mu$. The dot marks the shrinking divisor at the selected sample size.""",
+    tryIt=r"""At $n=100$ the standard error is 0.1. Divide an error of 0.1 first by 1, then by 0.1. The same error looks small on one scale and ordinary on the other.""",
+    takeaway=r"""The weak law gives $\bar X_n-\mu=o_p(1)$. Dividing by $1/\sqrt n$ leaves the CLT fluctuation, bounded in probability with a nondegenerate normal limit when $0<\sigma^2<\infty$. Thus the error is $O_p(n^{-1/2})$ but not $o_p(n^{-1/2})$.""",
     more=[
         ('Read a rate from the CLT', r"""To distinguish a typical fluctuation from a negligible one, ask what remains after the scaling in {{clt}}. If $\sqrt n(\bar X_n-\mu)$ converges in distribution to a normal variable with positive variance, then $\bar X_n-\mu=O_p(n^{-1/2})$. It cannot be $o_p(n^{-1/2})$ since that would force a degenerate limit. A sequence bounded in probability times a vanishing deterministic sequence is $o_p(1)$."""),
         ('The product rule on photo 46', r"""If $A_n=o_p(1)$ and $X_n=O_p(1)$, then $A_n X_n=o_p(1)$. In {{slutsky}} this is the step that removes the small error in a multiplier."""),
@@ -269,8 +288,10 @@ lesson('berry-esseen',
     rule=r"""For [[iid|i.i.d.]] observations with mean $\mu$, variance $0<\sigma^2<\infty$ and $\mathbb E|X_1-\mu|^3<\infty$, set $Y_n=\sqrt n(\bar X_n-\mu)$. Compare its [[cdf|distribution function]] with that of $Z\sim N(0,\sigma^2)$. The [[sup|supremum]] measures the largest vertical gap over all cutoffs $x$.
 $$D_n=\sup_x|\mathbb P(Y_n\le x)-\mathbb P(Z\le x)|=O(1/\sqrt n).$$
 For a fixed population this means $D_n\le C/\sqrt n$ for some finite constant $C$ and all sufficiently large $n$.""",
-    lab=r"""How fast does the bound shrink?""",
-    prompt=r"""The graph shows the sample size factor $1/\sqrt n$. Try increasing the sample size from 25 to 100. The actual distribution function gap can be smaller.""",
+    lab=r"""How much more data halves the error bound?""",
+    prompt=r"""The CLT gives a limiting distribution. Berry–Esseen bounds $D_n$, the largest vertical gap between two distribution functions. Here the solid curve is the sample size factor $1/\sqrt n$ in the upper bound $C/\sqrt n$. The dashed line marks its value at $n=25$.""",
+    tryIt=r"""Compare 25, 100 and 400 observations. Each step multiplies $n$ by four. Watch the height of the dot halve.""",
+    takeaway=r"""For a fixed population the same constant $C$ applies throughout. With the stated third moment and variance conditions, the bound falls from $0.2C$ to $0.1C$ to $0.05C$. The actual gap can be smaller, even zero for a normal population.""",
     more=[],
     proofPages=r"""15, 18""",
     proof=r"""Use the normal approximation bound""",
@@ -293,8 +314,10 @@ The second arrow means that the [[cdf|distribution functions]] satisfy $F_{X_n}(
 For a constant $c$ the implication works in both directions.
 $$X_n\xrightarrow{P}c\quad\Longleftrightarrow\quad X_n\xrightarrow{D}c.$$
 The distribution function of the constant $c$ jumps only at $c$, so $C_c=\mathbb R\setminus\{c\}$. Both $c-\varepsilon$ and $c+\varepsilon$ are in $C_c$, with values 0 and 1 respectively.""",
-    lab=r"""Same distribution, different values""",
-    prompt=r"""Compare the fair sign $X$ with its negative $X_n=-X$. The two distribution functions coincide for every $n$. Move the tolerance $\varepsilon$ to test the event $|X_n-X|>\varepsilon$.""",
+    lab=r"""Can the distributions agree while the values disagree?""",
+    prompt=r"""Let $X$ be a fair sign, either $-1$ or $1$. Set $X_n=-X$ for every $n$. The two distribution functions lie exactly on top of one another. At a jump, the filled dot gives the value at the cutoff. The open circle shows the value just before it.""",
+    tryIt=r"""If $X=1$ then $X_n=-1$, and vice versa. Compare the distance 2 with tolerances 1, 2 and 3. Watch the error probability below the graph.""",
+    takeaway=r"""The matching distribution functions give $X_n\xrightarrow{D}X$. Yet for $\varepsilon=1$ the error probability is 1 at every $n$. This one tolerance disproves convergence in probability. The distinction is between comparing distributions and comparing values on the same outcome.""",
     more=[
         ('Reverse the signs', r"""Let $X$ equal $-1$ or $1$ with probability $1/2$ each. Put $X_n=-X$ for every $n$. Flipping the sign swaps two equally likely values. Write $X_n\overset{D}{=}X$ for equality in distribution at each $n$. Their distribution functions agree everywhere, so $X_n\xrightarrow{D}X$. Yet $|X_n-X|=2$ almost surely. This rules out convergence in probability."""),
         ('Why the CLT arrow matters', r"""The conclusion in {{clt}} compares distributions. It gives no general right to subtract a random limit and claim the difference tends to zero in probability. The constant limit in {{weak-law}} allows exactly that step."""),
@@ -324,8 +347,10 @@ $$X_n\xrightarrow{L_r}X\iff\mathbb E|X_n-X|^r\to0.$$
 Here $I(A)$ equals 1 if event $A$ occurs and 0 otherwise. For $Z=X_n-X$ we have $\varepsilon^r I(|Z|>\varepsilon)\le |Z|^r$. Taking expectations gives
 $$\mathbb P(|X_n-X|>\varepsilon)\le\frac{\mathbb E|X_n-X|^r}{\varepsilon^r}.$$
 Thus $X_n\xrightarrow{L_r}X$ implies $X_n\xrightarrow{P}X$. For $r=2$ this is mean square convergence. An i.i.d. sample mean with finite variance has mean squared error (MSE) $\sigma^2/n$ about $\mu$.""",
-    lab=r"""Follow a shrinking spike""",
-    prompt=r"""Draw one [[uniform|uniform]] number $U$ on $[0,1]$ and keep it for every $n$. The [[indicator|indicator]] in $X_n=n\,I(U\le 1/n)$ equals 1 when $U\le1/n$ and 0 otherwise. At $n=4$, the value is 4 with probability $1/4$ and 0 otherwise. The shaded area is height $n^r$ times width $1/n$, the expected powered size.""",
+    lab=r"""Can a rare spike keep the average error large?""",
+    prompt=r"""Draw $U$ uniformly on $[0,1]$ once. The variable $X_n=n\,I(U\le1/n)$ equals $n$ on an interval of width $1/n$ and zero elsewhere. The graph shows $|X_n|^r$. Its shaded area is the expectation because $U$ has density 1.""",
+    tryIt=r"""Keep $r=1$ and increase $n$. The width shrinks as the height grows. Compare the numerical area for $r=1/2$, 1 and 2. The vertical axis rescales.""",
+    takeaway=r"""The hit probability $1/n$ goes to zero, so $X_n\xrightarrow{P}0$. But $\mathbb E|X_n|^r=n^{r-1}$ tends to zero only for $0<r<1$. At $r=1$ the area stays 1, giving a counterexample to the reverse of the Markov implication.""",
     more=[
         ('One counterexample, three regimes', r"""To see whether almost sure convergence from {{almost-sure}} controls moments, compare the shrinking probability of a spike with its growing size. Every fixed $U>0$ eventually lies outside the spike, so $X_n\xrightarrow{\mathrm{a.s.}}0$. For $0<\varepsilon<1$, the error probability is $1/n$. But $\mathbb E|X_n|^r=n^{r-1}$. It vanishes for $r<1$, stays one at $r=1$, and diverges for $r>1$."""),
         ('Tail tests · stated on photo 25', r"""For any $r>0$, the criterion is $$\mathbb E|X|^r<\infty\iff\sum_{n=1}^\infty n^{r-1}\mathbb P(|X|>n)<\infty.$$ For $r=1$ this is exactly the series needed to truncate observations in the strong law."""),
@@ -354,8 +379,10 @@ $$X_n\xrightarrow{\mathrm{a.s.}}X\iff \mathbb P(\{\omega:X_n(\omega)\to X(\omega
 Equivalently, for every $\varepsilon>0$,
 $$\lim_{k\to\infty}\mathbb P\left(\bigcup_{n\ge k}A_n(\varepsilon)\right)=0.$$
 The union means at least one failure at or after $k$. Its probability bounds $\mathbb P(A_k(\varepsilon))$, proving almost sure convergence implies convergence in probability.""",
-    lab=r"""Run the typewriter sequence""",
-    prompt=r"""Row $m$ splits $[0,1)$ into $2^m$ equal intervals. Scan left to right. At time $n=2^m+j$, the [[indicator|indicator]] $X_n(u)$ is 1 inside interval $j$ and 0 outside, counting from $j=0$. At $n=5=4+1$ the active interval is $[1/4,1/2)$. A fixed outcome $u=0.41$ is hit. Find its next hit.""",
+    lab=r"""How can rare errors return forever?""",
+    prompt=r"""Each row $m$ splits $[0,1)$ into $2^m$ equal intervals. Time scans each row from left to right, then moves up. The active interval is where $X_n=1$. Elsewhere it is zero. The dashed line follows the same outcome $u$ through every row.""",
+    tryIt=r"""Fix $u=0.41$. Compare times 5, 6 and 11. The active interval hits this outcome, moves away, then hits again in a narrower row.""",
+    takeaway=r"""The chance of a hit at a given time falls to zero because the interval width is $2^{-m}$. But every fixed $u$ gets hit once per row forever. Thus $X_n\xrightarrow{P}0$ while almost sure convergence to 0 fails. See the same pattern in {{probability-law}}.""",
     more=[
         ('Why the converse fails', r"""We want an example that passes the single-time test in {{probability-law}} but keeps failing on every path. Revisit the moving intervals in the lab. For $0\le j<2^m$, use $[j/2^m,(j+1)/2^m)$. Exactly one interval per row contains any given outcome. Under uniform measure, $\mathbb E|X_n|^r=2^{-m}\to0$ for every $r>0$. Yet each path hits 1 once in every row and 0 infinitely often."""),
         ('Keep the arrows straight', r"""Almost sure convergence and $L_r$ convergence both imply convergence in probability, which implies convergence in distribution. Neither of the first two implies the other in general. Compare the typewriter with $n\,I(U\le1/n)$ at $r=1$."""),
@@ -383,8 +410,10 @@ $$\sum_n\mathbb P(A_n)<\infty\ \Longrightarrow\ \mathbb P(A)=0.$$
 For mutually independent events,
 $$\sum_n\mathbb P(A_n)=\infty\ \Longrightarrow\ \mathbb P(A)=1.$$
 For the first result, bound the probability of each tail union by its tail sum and let the starting index tend to infinity.""",
-    lab=r"""Which bound is summable?""",
-    prompt=r"""Compare the factors $1/n$ from the second moment and $1/n^2$ from the fourth moment. Add the first $N$ terms of each bound. Which one stays bounded as the number of terms grows?""",
+    lab=r"""Why does the fourth moment help?""",
+    prompt=r"""Each height adds the first $N$ terms of a possible probability bound. The solid curve adds $1/n$. The dashed curve adds $1/n^2$. The two dots compare their totals for the same $N$.""",
+    tryIt=r"""Increase $N$ from 10 to 300. Both individual terms shrink, but only the dashed total approaches a finite number.""",
+    takeaway=r"""In the fourth moment argument, the error probabilities are bounded by a constant times $1/n^2$. Their sum is finite, so the first Borel–Cantelli lemma rules out infinitely many misses almost surely. A divergent upper bound like $1/n$ alone gives no conclusion about the actual sum.""",
     more=[
         ('Fourth moment argument · Photo 33', r"""For i.i.d. observations of mean $\mu$ and finite fourth moment, use the estimate $\mathbb E|\bar X_n-\mu|^4=O(n^{-2})$ from the notes. Markov’s inequality gives $$\mathbb P(|\bar X_n-\mu|>\varepsilon)\le\frac{\mathbb E|\bar X_n-\mu|^4}{\varepsilon^4}=O(n^{-2}).$$ The series converges. By the first lemma the error exceeds $1/m$ only finitely often almost surely for each integer $m\ge1$. Taking their countable intersection proves the strong law in this case."""),
     ],
@@ -410,8 +439,10 @@ lesson('mapping',
     rule=r"""Let $g$ be a continuous real function. If $X_n$ converges to $X$ almost surely, in probability or in distribution, then $g(X_n)$ converges to $g(X)$ in the same mode. Write $Z_n=\sqrt n(\bar X_n-\mu)/\sigma$ for the standardized mean in {{clt}}, take $g(x)=x^2$.
 $$Z_n\xrightarrow{D}N(0,1)\ \Longrightarrow\ Z_n^2=\frac{n(\bar X_n-\mu)^2}{\sigma^2}\xrightarrow{D}\chi_1^2.$$
 The [[chisq|chi-square distribution]] with one degree of freedom is the distribution of a squared standard normal.""",
-    lab=r"""Square the standardized statistic""",
-    prompt=r"""The horizontal axis is a possible value $z$ of the standardized statistic. Move between a negative and a positive value of the same size. Both map to the same value $z^2$.""",
+    lab=r"""What happens to the CLT when we square the statistic?""",
+    prompt=r"""The horizontal coordinate $z$ is a possible value of the standardized mean $Z_n$. The solid curve sends it to height $g(z)=z^2$. The dashed guide connects the input to its output.""",
+    tryIt=r"""Try $-1.5$ and $1.5$. Both give 2.25. Now nudge the input slightly and see how the output changes without a jump.""",
+    takeaway=r"""Squaring is continuous. The continuous mapping theorem lets us square the limiting variable too. If $Z_n\xrightarrow{D}Z$ with $Z\sim N(0,1)$, then $Z_n^2\xrightarrow{D}Z^2$. A squared standard normal has distribution $\chi_1^2$.""",
     more=[
         ('Arithmetic on photos 34–36', r"""Addition and subtraction preserve almost sure, probability and $L_r$ convergence of the two inputs. Products work almost surely and in probability. For the almost sure case, intersect the two events of probability one and use ordinary arithmetic on each path. For $L_r$ products, the individual moment assumptions alone are insufficient."""),
         ('Independent sums in distribution', r"""If $X_n$ and $Y_n$ are independent for each $n$, with limits in distribution $X,Y$ taken independent, $$\phi_{X_n+Y_n}(t)=\phi_{X_n}(t)\phi_{Y_n}(t)\to\phi_X(t)\phi_Y(t).$$ By {{levy}} the sum converges in distribution to $X+Y$. Separate limits in distribution alone leave the dependence unspecified."""),
@@ -440,8 +471,10 @@ lesson('slutsky',
     rule=r"""Start with a statistic $X_n$ that [[weak|converges in distribution]] to $X$. Multiply by $A_n$ and shift by $B_n$. Assume $A_n\xrightarrow{P}a$ and $B_n\xrightarrow{P}b$, meaning these two errors relative to the fixed numbers $a,b$ vanish in probability. Then
 $$A_nX_n+B_n\xrightarrow{D}aX+b.$$
 The sequences can be dependent. Division works if the limiting denominator is nonzero, by applying continuous mapping to the reciprocal first.""",
-    lab=r"""The two distribution function bounds in case 1""",
-    prompt=r"""Follow the bounds with the standard normal distribution function $\Phi$ and a shift of size at most $\varepsilon$, so the bad-event probability is zero. Compare $\Phi(x-\varepsilon)$ and $\Phi(x+\varepsilon)$ with $\Phi(x)$. Reduce $\varepsilon$ to see the gap close.""",
+    lab=r"""How do two bounds trap a shifted distribution?""",
+    prompt=r"""For case 1 take $X\sim N(0,1)$ with distribution function $\Phi$. Shift every value right by $\varepsilon/2$. The solid curve gives $\mathbb P(X+\varepsilon/2\le x)=\Phi(x-\varepsilon/2)$. The dashed curves allow any shift of size at most $\varepsilon$.""",
+    tryIt=r"""Keep the cutoff $x=0$ and shrink $\varepsilon$ from 1 to 0.01. The vertical segment between the bounds shrinks around the solid dot.""",
+    takeaway=r"""Both bounds approach $\Phi(x)$ by continuity. Here the shift always lies within the tolerance. In the proof, a random shift $B_n$ can exceed it, so we also account for $p_n=\mathbb P(|B_n|>\varepsilon)$. Let $n$ grow first so $p_n$ vanishes, then shrink $\varepsilon$.""",
     more=[],
     proofPages=r"""42–47""",
     proof=r"""Prove all three cases of Slutsky’s theorem""",
@@ -468,8 +501,10 @@ lesson('studentization',
     rule=r"""A parameter $\theta$ is the fixed quantity of interest. Its [[estimator|estimator]] $\hat\theta_n$ is computed from $n$ observations. Weak consistency means $\hat\theta_n\xrightarrow{P}\theta$. Strong consistency means $\hat\theta_n\xrightarrow{\mathrm{a.s.}}\theta$. For i.i.d. observations with $0<\sigma^2<\infty$ let $S_n^2=n^{-1}\sum_i(X_i-\bar X_n)^2$. Then
 $$\frac{\sqrt n(\bar X_n-\mu)}{S_n}\xrightarrow{D}N(0,1).$$
 Define the ratio to be zero when $S_n=0$. This exception has vanishing probability.""",
-    lab=r"""Estimate the denominator""",
-    prompt=r"""Each of 2,000 independent samples contains $n$ [[normal|standard normal]] observations, with $\mu=0$ and $\sigma=1$. Both curves start with the same scaled error. One divides by the true standard deviation 1, the other by the [[samplevar|sample standard deviation]] $S_n$. If $S_n=0.5$, this second error doubles in magnitude. Look for heavier tails at small $n$.""",
+    lab=r"""Can we replace the unknown standard deviation?""",
+    prompt=r"""Each of 2,000 samples contains $n$ independent [[normal|standard normal]] draws. Compare the fraction of runs at or below each cutoff. The dashed curve divides $\sqrt n\,\bar X_n$ by the true $\sigma=1$. The solid curve divides by the [[samplevar|sample standard deviation]] $S_n$.""",
+    tryIt=r"""Compare $n=5$ with $n=80$. Check the percentages outside $[-2,2]$. A small estimate such as $S_n=0.5$ doubles the error and can send it into a tail.""",
+    takeaway=r"""As $n$ increases, $S_n\xrightarrow{P}1$. Slutsky’s theorem in {{slutsky}} explains why both statistics have the same $N(0,1)$ limit even though $S_n$ and the mean use the same data. Simulation noise can leave a small gap.""",
     more=[],
     proofPages=r"""38–39""",
     proof=r"""Prove the studentized CLT""",
@@ -493,8 +528,10 @@ lesson('delta',
     rule=r"""Estimate a fixed parameter $\theta$ with $\hat\theta_n$. Suppose the [[root|scaled error]] $\sqrt n(\hat\theta_n-\theta)$ converges in distribution to $Z\sim N(0,\sigma_\theta^2)$, a normal variable of mean zero and variance $\sigma_\theta^2$. If the transformation $g$ is differentiable near $\theta$ with $g'$ continuous at $\theta$, its local slope $g'(\theta)$ multiplies the limit.
 $$\sqrt n\{g(\hat\theta_n)-g(\theta)\}\xrightarrow{D}g'(\theta)Z.$$
 The [[asymptotic|limiting variance]] is $[g'(\theta)]^2\sigma_\theta^2$. If the derivative is zero, the first-order limit is the constant zero.""",
-    lab=r"""Scale the limiting distribution""",
-    prompt=r"""Set the original limiting variance $\sigma_\theta^2$ to 1. Move the slope $g'(\theta)$. Compare the multiplier on $Z$ to the multiplier on its variance.""",
+    lab=r"""Why is the slope squared in the variance?""",
+    prompt=r"""Let the scaled estimation error have limit $Z\sim N(0,1)$. The horizontal axis is the slope $m=g^\prime(\theta)$. The straight line gives the multiplier on $Z$, and the parabola gives the multiplier on its variance.""",
+    tryIt=r"""Compare $m=-1.5$ with $m=1.5$. The sign of the multiplier flips but the variance stays 2.25. Then try zero.""",
+    takeaway=r"""The mean value theorem turns the transformed error into a slope times the original error. Slutsky gives the limit $mZ$. Since $\operatorname{Var}(mZ)=m^2\operatorname{Var}(Z)$, the variance multiplier is $m^2$. A zero slope makes the first-order limit constant.""",
     more=[],
     proofPages=r"""39–41""",
     proof=r"""First-order delta method by the mean value theorem""",
@@ -516,8 +553,10 @@ lesson('strong-law',
     intro=r"""Can a single observation keep changing the average by a fixed amount? This question gives the necessary condition for the strong law and suggests how to prove sufficiency.""",
     concept=r"""Kolmogorov’s i.i.d. strong law""",
     rule=r"""For [[iid|i.i.d.]] real observations, the average $\bar X_n$ [[as|converges almost surely]] to some finite constant if and only if $\mathbb E|X_1|<\infty$. Then $\bar X_n\xrightarrow{\mathrm{a.s.}}\mu$ where $\mu=\mathbb E X_1$. The weak law uses convergence in probability. The strong law uses almost sure convergence. The definitions themselves do not require independence.""",
-    lab=r"""Truncate at the observation index""",
-    prompt=r"""For a nonnegative observation of size $x$, the rule $Y_i=X_i\,I(X_i\le i)$ keeps it up to the cutoff $i$. Move $i$ across the observed value. Equality keeps the observation.""",
+    lab=r"""Which observations does truncation change?""",
+    prompt=r"""In the nonnegative part of the strong law proof, the cutoff is the observation index $i$. The horizontal coordinate $x$ is one possible value of $X_i$. The height is $Y_i=X_i\,I(X_i\le i)$, the value kept in the sum.""",
+    tryIt=r"""Use $x=12$. At $i=8$ the output is zero. Move the cutoff to 12. The filled dot at equality tells you to keep the whole observation.""",
+    takeaway=r"""For nonnegative i.i.d. draws of finite mean, the tail sum $\sum_i\mathbb P(X_i>i)$ is finite. By {{borel-cantelli}}, only finitely many observations are changed almost surely. Their total contribution divided by $n$ tends to zero, so the two averages share the same limit.""",
     more=[],
     proofPages=r"""50–54""",
     proof=r"""Strong law · Necessity and truncation""",
@@ -543,8 +582,10 @@ lesson('subsequences',
     rule=r"""Let $X_i$ be nonnegative [[iid|i.i.d.]] observations of finite mean $\mu$. The truncated observation $Y_i=X_i\,I(X_i\le i)$ keeps the value up to $i$ and becomes zero above it. Pick a ratio $\alpha>1$. The kth checkpoint $\beta_k=\lfloor\alpha^k\rfloor$ rounds $\alpha^k$ down to an integer. Our aim is $\bar X_n\xrightarrow{\mathrm{a.s.}}\mu$. First show
 $$\sum_{k\ge1}\frac{\mathbb E[X_1^2\,I(X_1\le \beta_k)]}{\beta_k}<\infty.$$
 The series trades one power of the observation for the reciprocal of its first eligible index.""",
-    lab=r"""Fill the gaps between checkpoints""",
-    prompt=r"""With $\alpha=2$ the [[floor|geometric checkpoints]] are 2, 4, 8, 16 and so on. The example alternates 2 and 0. At $n=5$ the first five values add to 6, giving average $6/5$. The sums at 4 and 8 are 4 and 8. Bounding both the sum and its divisor gives $4/8\le6/5\le8/4$. Move $\alpha$ toward one to narrow the bounds.""",
+    lab=r"""How do checkpoints control the averages in between?""",
+    prompt=r"""The data alternate 2 and 0. The line is their running mean. Dots mark [[floor|checkpoints]] $\beta_k=\lfloor\alpha^k\rfloor$. The shaded band uses the sums at neighboring checkpoints to bound every mean between them.""",
+    tryIt=r"""Choose $\alpha=2$ and $n=5$. The sums at 4 and 8 are 4 and 8. The fifth mean is trapped between $4/8$ and $8/4$. Move $\alpha$ toward 1 to bring the checkpoints closer.""",
+    takeaway=r"""Nonnegative observations make the partial sums nondecreasing even when the averages fall. Once the checkpoint averages converge to $\mu$, the limiting bounds are $\mu/\alpha$ and $\alpha\mu$. Letting $\alpha$ decrease to 1 squeezes the full sequence to $\mu$.""",
     more=[
         ('Why a subsequence alone is insufficient', r"""Can {{borel-cantelli}} turn a weak law into a strong law by checking only some sample sizes? With finite variance, Chebyshev gives $O(k^{-2})$ along $n=k^2$. The first lemma then yields convergence on those indices. A sequence can behave differently between them, so a separate interpolation step is essential. The geometric argument works with just a first moment."""),
         ('Handle the floor explicitly', r"""We need integer sample sizes for {{borel-cantelli}}. Check that rounding preserves both geometric decay and the ratio between neighboring checkpoints. For $u\ge1$, $u/2\le\lfloor u\rfloor\le u$. Thus $1/\beta_k\le2\alpha^{-k}$ and $\beta_{k+1}/\beta_k\to\alpha$. Some initial checkpoints can repeat. They eventually increase strictly and repetitions do not affect convergence."""),
@@ -575,8 +616,10 @@ $$L(\theta\mid x)=\log\mathcal L(\theta\mid x)=\sum_{i=1}^n\log f(x_i,\theta).$$
 A [[mle|maximum likelihood estimate]] $\hat\theta_n$ maximizes the likelihood. Taking logs preserves the maximizer. In a differentiable scalar model the [[score|score]] $L_1$ is the derivative of $L$ with respect to $\theta$. At an interior maximum with positive likelihood,
 $$L_1(\hat\theta_n\mid x)=\left.\frac{d}{d\theta}L(\theta\mid x)\right|_{\theta=\hat\theta_n}=0.$$
 Check the boundary and global optimality separately.""",
-    lab=r"""Turn products into sums""",
-    prompt=r"""At one fixed parameter, let $f_1$ and $f_2$ be the two positive mass or density values for two independent observations. Compare the product $f_1 f_2$ with its natural logarithm $\log f_1+\log f_2$. Move either value and check that the two quantities always increase together.""",
+    lab=r"""Why does taking logs preserve the best parameter?""",
+    prompt=r"""For two independent observations, write $f_1$ and $f_2$ for their positive masses or densities at a candidate parameter. The solid curve shows their product. The dashed curve shows its logarithm. The dots use the selected $f_1$ on the horizontal axis.""",
+    tryIt=r"""Hold $f_2=0.5$ fixed. Increase $f_1$ from 0.2 to 0.8. The product rises from 0.1 to 0.4. The log values are negative but rise in the same order.""",
+    takeaway=r"""The logarithm is strictly increasing, so the candidate with the greatest likelihood also maximizes the sum of the logs. In a fitted model the data stay fixed and changing $\theta$ can change both factors. Here you vary them separately to see the arithmetic.""",
     more=[
         ('What the strong law gives · Photos 59 and 61', r"""Now treat the data $X=(X_1,\ldots,X_n)$ as random. For each fixed candidate $\theta$, assume $\mathbb E_{\theta_0}|\log f(X_1,\theta)|<\infty$. The log likelihood is a sum of i.i.d. terms under the true distribution. By {{subsequences}}, $$\frac{L(\theta\mid X)}n\xrightarrow{\mathrm{a.s.}}\mathbb E_{\theta_0}[\log f(X_1,\theta)].$$ This controls the value at a fixed candidate. Consistency of the maximizing parameter needs additional assumptions."""),
         ('Large-sample statement · Photo 59', r"""In a regular one-parameter model with positive finite Fisher information $I_{\theta_0}$ per observation, the notes state $$\sqrt n(\hat\theta_n-\theta_0)\xrightarrow{D}N(0,1/I_{\theta_0}).$$ The notes name Taylor expansion and {{slutsky}} as the tools and stop there."""),

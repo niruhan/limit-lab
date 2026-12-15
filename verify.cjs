@@ -3,7 +3,8 @@ const read=f=>fs.readFileSync('dist/'+f,'utf8')
 const data=read('content.js'),app=read('app.js'),definitions=read('definitions.js'),plan=read('plan.js')
 const revision=read('revision.js')
 const api=Function(data+'\n'+read('plots.js')+'\n'+read('labs.js')+'\n'+definitions+'\n'+revision+
- '\nreturn {lessons,notes,checks,recalls,corrections,units,controls,labs,labControls,rng,Phi,terms,guides,searchText,searchDefinitions,outcomeTable,flaggedRows,convergenceKey,modeNames}')()
+ '\nfunction I(){return ""}\nreturn {lessons,notes,checks,recalls,corrections,units,controls,labs,labControls,rng,Phi,terms,guides,searchText,searchDefinitions,outcomeTable,flaggedRows,convergenceKey,modeNames,labPanel,comparisons}')()
+const {comparisons,labPanel}=api
 const {terms,guides,searchText,searchDefinitions,outcomeTable}=api
 const {lessons,notes,checks,recalls,corrections,units,labs,controls,labControls,rng,Phi}=api
 const ids=lessons.map(l=>l.id)
@@ -14,6 +15,7 @@ for(const width of [1,2,4,8]){
  for(let row=0;row<8;row++)assert.equal(scan.filter(col=>col[row]).length,1)
 }
 assert.deepEqual(Object.keys(guides),ids)
+assert.deepEqual(Object.keys(comparisons),ids)
 const references=new Set()
 for(const [i,id] of ids.entries()){
  const guide=guides[id]
@@ -92,7 +94,20 @@ for(const [i,l] of lessons.entries()){
  if(n.steps.length)checkContext(n.context,l.id)
  else assert.ok(n.focus&&!n.context,l.id)
  if(i>=6)assert.equal(n.key,l.id)
- for(const field of ['intro','concept','rule','lab','prompt','proof','trap'])assert.ok(n[field],l.id+' '+field)
+ for(const field of ['intro','concept','rule','lab','prompt','proof','trap','tryIt','takeaway'])assert.ok(n[field],l.id+' '+field)
+ const panel=labPanel(i)
+ assert.ok(panel.includes(n.tryIt)&&panel.includes(n.takeaway),l.id)
+ assert.equal(panel.includes('id="limit-chart"'),l.id==='levy')
+ const sliders=(labControls[i]||labs[l.id].controls).filter(a=>a.length>2)
+ assert.ok(comparisons[l.id].length>=2)
+ for(const [label,...values] of comparisons[l.id]){
+  assert.ok(panel.includes(label)&&values.length<=sliders.length&&values.some(Number.isFinite),l.id)
+  values.forEach((v,j)=>{
+   if(v===null)return
+   const [,lo,hi,step]=sliders[j],tick=(v-lo)/step
+   assert.ok(v>=lo&&v<=hi&&Math.abs(tick-Math.round(tick))<1e-8,l.id+' '+label)
+  })
+ }
  for(const part of [...n.steps,...n.more])assert.ok(part.length===2&&part.every(Boolean),l.id)
  assert.ok(!n.steps.length||n.steps.length>=3,l.id)
  assert.ok(controls(i).includes('type="range"'),l.id)
@@ -280,9 +295,10 @@ for(const [id,lab] of Object.entries(labs)){
  assert.equal(lab.legend.length,2)
  const defaults=lab.controls.map(row=>row[4])
  const corners=lab.controls.reduce((acc,row)=>acc.flatMap(v=>[v.concat(row[1]),v.concat(row[2])]),[[]])
- for(const v of [defaults,...corners]){
+ const presets=comparisons[id].map(([, ...values])=>defaults.map((value,j)=>values[j]??value))
+ for(const v of [defaults,...corners,...presets]){
   let output=''
-  lab.draw({v,chart,c,main:'#abcdef',sec:'#cdefab',soft:'#aabbcc',sample,say:s=>output=s})
+  lab.draw({v,chart,c,main:'#abcdef',sec:'#cdefab',soft:'#aabbcc',bg:'#ffffff',sample,say:s=>output=s})
   assert.ok(output&&!/undefined|NaN|Infinity/.test(output),id+' '+output)
   draws++
  }

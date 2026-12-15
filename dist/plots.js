@@ -16,6 +16,7 @@ function line(c,points,stroke,width=1,dash=[]){
  c.beginPath();for(const [x,y] of points)c.lineTo(x,y);c.strokeStyle=stroke;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])
 }
 function dot(c,x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+function openDot(c,x,y,color,bg){dot(c,x,y,4.5,color);dot(c,x,y,2.8,bg)}
 function label(c,x,y,text,color,size=13,align='center',family='DM, sans-serif'){
  c.fillStyle=color;c.font=size+'px '+family;c.textAlign=align;c.fillText(text,x,y)
 }
@@ -97,15 +98,16 @@ function cardArt(el,id){
  }else if(id===1){
    axis(171,63)
    const fn=(f,b)=>many(-b,b,140,x=>[171+x*32,63-37*f(x)])
-   stroke(fn(x=>1-x*x/2,2.08),.77,1.5,[4,4]);stroke(fn(x=>1-x*x/2+x**4/24,3.51),.57,1.5,[4,4])
-   glow(fn(Math.cos,4.48));pt(171,26,3.3)
-   pt(171+16*Math.PI,63,2.3);pt(171-16*Math.PI,63,2.3)
+   stroke(fn(x=>1-x*x/2,2.08),.77,1.5,[4,4]);glow(fn(gauss,4.48))
+   stroke([[219,63-37*gauss(1.5)],[219,63-37*(1-1.5**2/2)]],.9,1,[2,2])
+   pt(219,63-37*gauss(1.5));pt(219,63-37*(1-1.5**2/2))
  }else if(id===2){
    axis(171,98)
-   for(let z=0;z<6;z++){
-     const pts=many(31,311,175,x=>[x,98-81*gauss((x-171)/[82,60,43,29,17,8][z])])
-     shade(pts,98);if(z===0)glow(pts);else stroke(pts,.6+z*.07,1.35)
-   }pt(171,17,3.5)
+   for(const n of [1,2,4,10,93]){
+     const pts=many(31,311,175,x=>[x,98-77*gauss((x-171)/(47*Math.sqrt(n)))])
+     if(n===10)glow(pts);else stroke(pts,.65,1.35)
+   }
+   stroke([[31,21],[311,21]],1,1.5,[4,4]);pt(218,98-77*gauss(1/Math.sqrt(10)))
  }else if(id===3){
    axis(31,59)
    for(let j=0;j<4;j++){let sum=0;const pts=many(0,1,185,(x,i)=>{sum+=Math.sin((i+21)*(i*1.9+j*2+5))*1.05;return [31+x*280,59+clamp((sum/(i+5))*116,-47,47)]});if(j==0)glow(pts);else stroke(pts,.47,1.4)}
@@ -125,11 +127,53 @@ function cardArt(el,id){
 const labControls=[
  [['Frequency t',0,6.28,.01,2.4],['Probability p',0,1,.01,.65]],
  [['Sample size n',1,100,1,4],['Fixed frequency t',.5,5,.1,3]],
- [['Sample size n',1,200,1,8]],
+ [['Sample size n',1,200,1,1],['Fixed frequency t',-3,3,.1,1]],
  [['Sample size n',1,500,1,50],['Tolerance ε',.02,.25,.01,.1]],
  [['Population mean','Sample mean'],['Sample size n',3,60,1,12]],
- [['Standardized errors','Sample means'],['Sample size n',1,80,1,3]]
+ [['Standardized errors','Sample means'],['Sample size n',1,80,1,4]]
 ]
+// Each shortcut changes only the indicated sliders. A null keeps the student's
+// selected value, so comparisons can be repeated at a different frequency.
+const atSizes=(...sizes)=>sizes.map(n=>['n = '+n,n])
+const comparisons={
+ 'characteristic-functions':[['t = 0',0],['π, p = ½',3.14,.5],['π, p = ¾',3.14,.75]],
+ moments:atSizes(4,25,100),
+ levy:atSizes(1,10,93),
+ 'weak-law':atSizes(20,100,500),
+ 'sample-variance':atSizes(5,12,60),
+ clt:atSizes(4,16,64),
+ rates:[['r = 1',null,1],['r = 1.5',null,1.5],['r = 2',null,2]],
+ 'stochastic-order':atSizes(4,25,100),
+ 'berry-esseen':atSizes(25,100,400),
+ 'probability-law':[['ε = 1',1],['ε = 2',2],['ε = 3',3]],
+ 'moments-tails':[['r = ½',null,.5],['r = 1',null,1],['r = 2',null,2]],
+ 'almost-sure':atSizes(5,6,11),
+ 'borel-cantelli':[['N = 10',10],['N = 100',100],['N = 300',300]],
+ mapping:[['z = −1.5',-1.5],['z = 0',0],['z = 1.5',1.5]],
+ slutsky:[['ε = 1',1],['ε = 0.1',.1],['ε = 0.01',.01]],
+ studentization:atSizes(5,25,80),
+ delta:[['m = −1.5',-1.5],['m = 0',0],['m = 1.5',1.5]],
+ 'strong-law':[['i = 8',8],['i = 12',12],['i = 16',16]],
+ subsequences:[['α = 2, n = 5',2,5],['α = 1.1, n = 5',1.1,5]],
+ likelihood:[['f₁ = 0.2',.2],['f₁ = 0.5',.5],['f₁ = 0.8',.8]]
+}
+const usesAccent=i=>i%6===2||i===5
+function labPanel(i){
+ const id=lessons[i].id,note=notes[i]
+ const legends=labs[id]?.legend||[['Weighted average','Outcome points'],['Exact value','Quadratic'],['Sample mean','Constant zero'],['Running means','True mean'],['Observations','Selected center'],['Simulated density','Normal approximation']][i]
+ const paired=id==='levy'
+ return '<section class="lab experiment" id="experiment" aria-labelledby="lab-title">'+
+  '<div class="between"><span class="minilabel">'+I('Activity')+'Explore the formula</span><button id="replot" class="textbtn">'+I(canResample(i)?'RefreshCw':'RotateCcw')+(canResample(i)?'New sample':'Reset')+'</button></div>'+
+  '<h2 id="lab-title">'+note.lab+'</h2><div class="prose" id="lab-intro">'+note.prompt+'</div>'+outcomeTable(note)+
+  '<div class="lab-try prose"><strong>Try this</strong> '+note.tryIt+'</div>'+
+  '<div class="legend"><span>'+legends[0]+'</span><span>'+legends[1]+'</span></div>'+
+  '<div class="plot-area'+(paired?' paired':'')+'"><canvas role="img" aria-describedby="lab-intro" id="labchart"></canvas>'+
+  (paired?'<canvas role="img" aria-describedby="lab-intro" id="limit-chart"></canvas>':'')+'</div>'+
+  controls(i)+'<div class="comparisons" role="group" aria-label="Compare settings">'+
+  comparisons[id].map(([label])=>'<button type="button" aria-pressed="false">'+label+'</button>').join('')+'</div>'+
+  '<div id="readout" aria-live="polite" aria-atomic="true"></div>'+
+  '<div class="lab-lesson"><h3>'+I('Lightbulb')+(paired?'How the continuity theorem applies':'Why this matters')+'</h3><div class="prose">'+note.takeaway+'</div></div></section>'
+}
 function controls(i){
  const settings=labControls[i]||labs[lessons[i].id].controls
  return '<div class="controls">'+settings.map((a,j)=>{
@@ -153,8 +197,9 @@ function experiment(i){
  }
  generate()
  const inputs=$$('.variable'),modes=$$('.switch button')
+ const presets=comparisons[lessons[i].id],buttons=$$('.comparisons button')
  function display(){
-  const {c,w,h}=ctxFor(currentLab)
+  const view=ctxFor(currentLab),{c,w,h}=view
   if(w<10)return
   inputs.forEach(input=>{
     const digits=input.step.split('.')[1]?.length||0
@@ -162,11 +207,12 @@ function experiment(i){
     scaleRange(input)
   })
   const v=inputs.map(input=>+input.value)
+  buttons.forEach((button,k)=>button.setAttribute('aria-pressed',presets[k].slice(1).every((value,j)=>value===null||v[j]===value)))
   const css=getComputedStyle(document.documentElement),color=k=>css.getPropertyValue('--'+k).trim()
-  const main=tone()?lessons[i].l:lessons[i].c,sec=i===2||i===5?color('accent'):color('warning'),soft=color('soft'),muted=color('muted'),bg=color('panel'),hr=color('line2')
+  const main=tone()?lessons[i].l:lessons[i].c,sec=usesAccent(i)?color('accent'):color('warning'),soft=color('soft'),muted=color('muted'),bg=color('panel'),hr=color('line2')
   const small=w<460
   const say=(s)=>{readout.innerHTML=s;currentLab.setAttribute('aria-label',notes[i].lab+' '+readout.innerText)}
-  function chart(domain,range,xt,yt,xLabel,yLabel){
+  function chart(domain,range,xt,yt,xLabel,yLabel,{c,w,h}=view){
    const x0=Math.max(39,12+7*Math.max(...yt.map(t=>String(t).length))),x1=w-18,y0=h-41,y1=29,span=x1-x0
    const x=t=>x0+(t-domain[0])*span/(domain[1]-domain[0]), y=t=>y0-(t-range[0])*(y0-y1)/(range[1]-range[0])
    label(c,x0,15,yLabel,muted,13,'left')
@@ -174,7 +220,7 @@ function experiment(i){
    for(const yVal of yt){line(c,[[x0,y(yVal)],[x1,y(yVal)]],hr,.6,[2,5]);label(c,x0-9,y(yVal)+4,yVal,muted,12,'right')}
    line(c,[[x0,y1],[x0,y0],[x1,y0]],hr,1.1)
    label(c,(x0+x1)/2,h-2,xLabel,muted,13)
-   c.save();c.beginPath();c.rect(x0-2,y1-3,span+4,y0-y1+6);c.clip()
+   c.save();c.beginPath();c.rect(x0-5,y1-5,span+10,y0-y1+10);c.clip()
    const plot=(fn,col=main,lw=2.5,dash=[])=>line(c,many(domain[0],domain[1],600,u=>[x(u),y(fn(u))]),col,lw,dash)
    return {x,y,plot}
   }
@@ -211,12 +257,30 @@ function experiment(i){
     plot(gauss);plot(f,sec,2,[6,5])
     line(c,[[x(u),y(-2)],[x(u),y(1.1)]],soft,1,[2,4])
     dot(c,x(u),y(f(u)),4,sec);dot(c,x(u),y(gauss(u)),4.5,main)
-    say('<b>u = '+u.toFixed(3)+'</b> · Normal c.f. = '+gauss(u).toFixed(4)+' · Quadratic = '+f(u).toFixed(4)+'. Absolute error = '+Math.abs(gauss(u)-f(u)).toPrecision(3)+'.'+(f(u)<-2?' The approximation falls below the chart. Increase n to bring it back into view.':''))
+    say('<b>u = '+u.toFixed(3)+'</b> · Exact = '+gauss(u).toFixed(4)+' · Quadratic = '+f(u).toFixed(4)+'. The gap is '+Math.abs(gauss(u)-f(u)).toPrecision(3)+'.'+(f(u)<-2?' The approximation falls below the chart. Increase n to bring it back into view.':''))
   }else if(i===2){
-    const n=v[0],f=t=>gauss(t/Math.sqrt(n))
-    const {x,y,plot}=chart([-3,3],[0,1.08],[-3,-2,-1,0,1,2,3],[0,.25,.5,.75,1],'Frequency t','Characteristic function')
-    plot(()=>1,sec,2,[6,5]);plot(f);dot(c,x(1),y(f(1)),5,main)
-    say('<b>φ<sub>X̄ₙ</sub>(1) = '+f(1).toFixed(4)+'</b>. At each fixed frequency the characteristic function tends to 1, identifying the constant zero.')
+    const [n,t]=v,f=u=>gauss(u/Math.sqrt(n)),height=f(t)
+    const ticks=w<310?[-3,0,3]:[-3,-2,-1,0,1,2,3]
+    const {x,y,plot}=chart([-3,3],[0,1.1],ticks,[0,.5,1],'Frequency t','1   Characteristic function')
+    plot(f);plot(()=>1,sec,2,[6,5])
+    line(c,[[x(t),y(0)],[x(t),y(height)]],soft,1,[3,4])
+    line(c,[[x(t),y(height)],[x(t),y(1)]],main,2)
+    dot(c,x(t),y(height),5,main)
+    // The d.f. of a constant jumps at 0. Draw the two one-sided pieces
+    // separately so the graph never suggests intermediate probabilities.
+    const other=$('#limit-chart'),right=ctxFor(other),rc=right.c
+    const {x:X,y:Y,plot:draw}=chart([-2,2],[-.1,1.1],[-2,-1,0,1,2],[0,.5,1],'Cutoff x','2   Distribution function',right)
+    draw(z=>Phi(z*Math.sqrt(n)))
+    for(const p of [0,1])line(rc,[[X(2*p-2),Y(p)],[X(2*p),Y(p)]],sec,2,[6,5])
+    openDot(rc,X(0),Y(0),sec,bg);dot(rc,X(0),Y(1),4.5,sec)
+    dot(rc,X(0),Y(.5),4.5,main)
+    rc.restore()
+    const gap=t===0?'At t = 0 every characteristic function equals 1. Choose a nonzero t to see the gap.':
+     'Gap to 1 ≈ '+(1-height).toPrecision(3)+'. This dot measures the characteristic function at the chosen frequency.'
+    const value=t===0?' = 1':' ≈ '+height.toFixed(1-height<.00005?5:4)
+    say('<div class="paired-readout"><div><b>1 · φ<sub>X̄ₙ</sub>('+t+')'+value+'</b>'+gap+'</div>'+
+     '<div><b>2 · Standard deviation ≈ '+(1/Math.sqrt(n)).toFixed(3)+'</b>For x &lt; 0 the probability tends to 0. For x &gt; 0 it tends to 1. At x = 0 it stays at ½ by symmetry. The dashed curve jumps to 1 here, so the definition skips this cutoff.</div></div>')
+    other.setAttribute('aria-label','The distribution function of the mean approaches the step for the constant zero. At cutoff zero it stays at one half. For n = '+n+', the standard deviation is '+(1/Math.sqrt(n)).toFixed(3)+'.')
   }else if(i===3){
     const [n,eps]=v,extent=Math.max(20,n),ticks=[1,...[1,2,3,4].map(j=>Math.round(j*extent/4))]
     const {x,y}=chart([1,extent],[0,1],ticks,[0,.25,.5,.75,1],'Number of coin tosses','Running proportion of heads')
@@ -235,20 +299,27 @@ function experiment(i){
     xs.forEach((t,j)=>{line(c,[[x(j+1),y(t)],[x(j+1),y(center)]],main+'a0',2);dot(c,x(j+1),y(t),n>40?3:4,main)})
     say('<b>Average squared distance ≈ '+(m2-(mode?mean*mean:0)).toFixed(4)+'</b> · Center = '+center.toFixed(4)+'.<br>About μ, '+m2.toFixed(4)+'. About the sample mean, '+(m2-mean*mean).toFixed(4)+'. Difference ≈ '+(mean*mean).toFixed(4)+'.')
   }else{
-    const n=v[0],sd=mode?1/Math.sqrt(n):1,mu=0,delta=.2*sd,lo=mu-4*sd,hi=mu+4*sd,f=u=>gauss((u-mu)/sd)/(sd*Math.sqrt(2*Math.PI)),counts=Array(40).fill(0)
-    sample.forEach(s=>{let z=mode?s[n-1]:s[n-1]*Math.sqrt(n),ix=Math.floor((z-lo)/delta);if(ix===40&&z<=hi)ix=39;if(ix>=0&&ix<40)counts[ix]++})
-    const dens=counts.map(a=>a/(sample.length*delta)),top=Math.ceil(Math.max(f(mu),...dens)*11)/10
-    const ticks=[-4,-2,0,2,4].map(z=>+(mu+z*sd).toFixed(2))
-    const {x,y,plot}=chart([lo,hi],[0,top],ticks,[0,+(top/2).toFixed(2),top],mode?'Sample mean':'Standardized error','Density')
+    // Use one bin per possible sum of the fair signs. Keep horizontal units
+    // fixed as n varies so the narrowing of the sample means stays visible.
+    const n=v[0],sd=mode?1/Math.sqrt(n):1,delta=2*sd/Math.sqrt(n),limit=mode?2:4
+    const f=u=>gauss(u/sd)/(sd*Math.sqrt(2*Math.PI)),counts=Array(n+1).fill(0)
+    sample.forEach(s=>counts[Math.round((s[n-1]+1)*n/2)]++)
+    const dens=counts.map(a=>a/(sample.length*delta)),top=Math.ceil(Math.max(f(0),...dens)*11)/10
+    const ticks=[-limit,-limit/2,0,limit/2,limit]
+    const {x,y,plot}=chart([-limit,limit],[0,top],ticks,[0,+(top/2).toFixed(2),top],mode?'Sample mean':'Standardized error','Density')
     c.fillStyle=main+'aa'
-    dens.forEach((val,j)=>c.fillRect(x(lo+j*delta)+.5,y(val),Math.max(1,x(lo+delta)-x(lo)-1),y(0)-y(val)))
+    dens.forEach((val,j)=>c.fillRect(x((j-(n+1)/2)*delta),y(val),x(delta)-x(0),y(0)-y(val)))
     plot(f,sec,2.6,[8,3])
-    say('<b>Standard deviation = '+sd.toFixed(3)+'</b> · '+(mode?'The horizontal scale now follows 1/√n. The reference is N(0, 1/n).':'Scaling keeps the spread at 1. Compare the bars with the standard normal density.')+' Shown within four standard deviations of the center.')
+    say('<b>Standard deviation = '+sd.toFixed(3)+'</b> · '+(mode?'The width shrinks like 1/√n. The dashed curve is the N(0, 1/n) approximation.':'Multiplying by √n keeps the spread at 1. Compare the bars with the standard normal density between −4 and 4.'))
   }
   if(i!==0)c.restore()
  }
  modes.forEach((btn,k)=>btn.onclick=()=>{mode=k;modes.forEach((b,j)=>b.setAttribute('aria-pressed',k===j));display()})
  inputs.forEach(input=>input.oninput=display)
+ buttons.forEach((button,k)=>button.onclick=()=>{
+   presets[k].slice(1).forEach((value,j)=>{if(value!==null)inputs[j].value=value})
+   display()
+ })
  $('#replot').onclick=()=>{
    if(canResample(i)){seed=(seed+104729)>>>0;generate()}
    else{inputs.forEach(x=>x.value=x.defaultValue);if(modes.length)modes[0].click()}
